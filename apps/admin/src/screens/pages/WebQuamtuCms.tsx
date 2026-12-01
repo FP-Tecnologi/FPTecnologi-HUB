@@ -1,6 +1,6 @@
 'use client';
 /*
- * FPTecnologi-HUB — CMS de la web de Quamtu (Web Quamtu → Inicio). Mismo editor que Fimav y Kelqa (CmsEditor): secciones
+ * FPTecnologi-HUB — CMS de la web de Quamtu (Web Quamtu → Inicio, Equipos, Cotizador y Ajustes). Mismo editor que Fimav y Kelqa (CmsEditor): secciones
  * a la izquierda, vista previa de quamtu.com a la derecha. Los valores por defecto y la forma de cada sección viven en
  * la web (apps/quamtu-web/src/lib/cms.ts); se guarda en la API con el marcaId de Quamtu. Solo con la marca Quamtu activa.
  */
@@ -14,23 +14,57 @@ const T = (key: string, label: string): CampoDe => ({ key, label, tipo: 'text' }
 const TA = (key: string, label: string): CampoDe => ({ key, label, tipo: 'textarea' });
 const sec = (key: string, nombre: string, campos: CampoDe[], ancla = ''): Seccion => ({ key, nombre, ancla, campos });
 
+const TD = (label: string, itemLabel: string, t = 'Título', d = 'Descripción'): CampoDe => ({
+  key: 'items', label, tipo: 'lista-objetos', itemLabel, tituloDe: 't',
+  campos: [{ key: 't', label: t, tipo: 'text' }, { key: 'd', label: d, tipo: 'textarea' }],
+});
+const TITULOS = [T('titulo', 'Título — inicio'), T('acento', 'Título — parte con brillo')];
+const NOTA = [T('notaTitulo', 'Recuadro — título'), TA('notaTexto', 'Recuadro — texto')];
+const SUB = 'Los cambios se guardan al instante, pero quamtu.com es una web estática: se ven en la web al volver a compilarla y subirla.';
+
 const INICIO: CmsConfig = {
   pagina: 'inicio',
   titulo: 'Quamtu · Inicio',
-  subtitulo: 'Edita los textos de quamtu.com. Los cambios se publican al guardar. El catálogo de piezas, precios y casos de éxito se cambian en el código.',
+  subtitulo: `Textos de la portada de quamtu.com (según el brochure). ${SUB} El listado de equipos y los logos de casos de éxito se cambian en el código.`,
   previewPath: '/',
   conVisible: false,
   secciones: [
     sec('hero', 'Portada', [T('etiqueta', 'Etiqueta sobre el título'), T('titulo', 'Título — inicio'), T('acento', 'Título — parte con brillo'), T('cierre', 'Título — final'), TA('texto', 'Texto')]),
-    sec('organizaciones', 'Para empresas e instituciones', [T('titulo', 'Título — inicio'), T('acento', 'Título — parte con brillo'), TA('texto', 'Texto'), {
-      key: 'items', label: 'Ventajas', tipo: 'lista-objetos', itemLabel: 'Ventaja', tituloDe: 't',
-      campos: [{ key: 't', label: 'Título', tipo: 'text' }, { key: 'd', label: 'Descripción', tipo: 'textarea' }],
-    }], 'organizaciones'),
+    sec('organizaciones', 'El aliado tecnológico (puntos clave)', [...TITULOS, TA('texto', 'Texto'), TD('Puntos clave', 'Punto'), T('socioTitulo', 'Recuadro — título'), TA('socioTexto', 'Recuadro — texto')], 'organizaciones'),
+    sec('lineas', 'Soluciones de rendimiento (líneas Turing)', [...TITULOS, {
+      key: 'items', label: 'Líneas', tipo: 'lista-objetos', itemLabel: 'Línea', tituloDe: 't',
+      campos: [{ key: 't', label: 'Nombre (ej. TURING WS)', tipo: 'text' }, { key: 's', label: 'Tipo (ej. Workstations)', tipo: 'text' }, { key: 'd', label: 'Descripción', tipo: 'textarea' }],
+    }, ...NOTA], 'lineas'),
+    sec('energia', 'Fuentes 80 Plus', [T('titulo', 'Título'), T('acento', 'Título — parte con brillo'), ...NOTA]),
+    sec('enfriamiento', 'Enfriamiento', [...TITULOS, TA('texto', 'Texto'), TD('Características', 'Característica')]),
+    sec('configuraciones', 'Configuraciones', [...TITULOS, TA('texto', 'Texto'), TD('Grupos', 'Grupo', 'Nombre (ej. Procesador)', 'Opciones (una por línea)')], 'configuraciones'),
+    sec('destacados', 'Equipos destacados', TITULOS),
+    sec('pasos', 'Cómo cotizar', [...TITULOS, TD('Pasos', 'Paso')]),
+    sec('respaldo', 'Respaldo y garantía', [...TITULOS, TA('texto', 'Texto'), T('casosTitulo', 'Título de casos de éxito')], 'respaldo'),
     sec('faq', 'Preguntas frecuentes', [{
       key: 'preguntas', label: 'Preguntas', tipo: 'lista-objetos', itemLabel: 'Pregunta', tituloDe: 'p',
       campos: [{ key: 'p', label: 'Pregunta', tipo: 'text' }, { key: 'r', label: 'Respuesta', tipo: 'textarea' }],
-    }]),
+    }], 'faq'),
+    sec('cierre', 'Cierre (contacto)', [...TITULOS, TA('texto', 'Texto'), T('ubicacion', 'Ubicación central')], 'contacto'),
   ],
+};
+
+const banner = (pagina: string, nombre: string, path: string): CmsConfig => ({
+  pagina,
+  titulo: `Quamtu · ${nombre}`,
+  subtitulo: `Encabezado de la página ${nombre} de quamtu.com. ${SUB}`,
+  previewPath: path,
+  conVisible: false,
+  secciones: [sec('banner', 'Encabezado', [...TITULOS, TA('texto', 'Texto')])],
+});
+
+const AJUSTES: CmsConfig = {
+  pagina: 'ajustes',
+  titulo: 'Quamtu · Ajustes del sitio',
+  subtitulo: `Pie de página de quamtu.com. ${SUB}`,
+  previewPath: '/equipos',
+  conVisible: false,
+  secciones: [sec('pie', 'Pie de página', [T('titulo', 'Franja de ayuda — título'), T('acento', 'Franja de ayuda — parte con brillo'), TA('texto', 'Franja de ayuda — texto'), T('direccion', 'Dirección')], 'pie')],
 };
 
 /** El editor solo con la marca Quamtu activa: así nada se guarda por error en otra marca. */
@@ -49,3 +83,6 @@ function SoloQuamtu({ config }: { config: CmsConfig }) {
 }
 
 export const QuamtuInicioCms = () => <SoloQuamtu config={INICIO} />;
+export const QuamtuEquiposCms = () => <SoloQuamtu config={banner('equipos', 'Equipos', '/equipos')} />;
+export const QuamtuCotizarCms = () => <SoloQuamtu config={banner('cotizar', 'Cotizador', '/cotizar')} />;
+export const QuamtuAjustesCms = () => <SoloQuamtu config={AJUSTES} />;

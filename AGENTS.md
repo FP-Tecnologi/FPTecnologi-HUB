@@ -67,8 +67,8 @@ apps/
                     Contacto, Catálogos PDF y Textos legales (borrador hasta «publicado»)
   imaninki-web/     Next.js 16 — imaninki.com (3008), igual que Kelqa
   imc-web/          Next.js 16 — companyimc.com (3009). Servidor Node (ya no estático): inicio, contacto y ajustes (teléfono, WhatsApp, correo, dirección, horario) se editan en el dashboard (Web IMC) vía `/public/contenido/*` con `HUB_MARCA_ID`; `src/lib/cms.ts` trae los defaults. Lo demás sigue en `src/lib/datos.ts`; formulario por mailto. Fotos del brochure en `public/img`, logos de marcas en `public/marcas`
-  quamtu-web/       Next.js 16 — quamtu.com (3004). Exportación estática: su CMS (solo Inicio) se aplica al recompilar;
-                    tienda/armador/productos aún en el código
+  quamtu-web/       Next.js 16 — quamtu.com (3004). Exportación estática; solo PCs completas por cotización (sin precios ni piezas).
+                    CMS (Web Quamtu: Inicio, Equipos, Cotizador, Ajustes) se aplica al recompilar; equipos en `src/lib/equipos.ts`
 docs/               Documentación de negocio, planificación, despliegue y diagramas
 ```
 
@@ -148,6 +148,6 @@ Backend funcionalmente completo y con hardening básico; Supabase real conectado
 
 - **Desplegar** lo último (checklist en `docs/DESPLIEGUE-CPANEL.md`) y cargar `HUB_API_URL` + `HUB_MARCA_ID` en cada web.
 - **Textos legales de Kelqa/Imaninki**: borrador; revisión legal, razón social/RUC/dirección en Admin → Marcas y activar «Publicar textos legales».
-- **Quamtu**: CMS sin recompilar y tienda/productos en el admin.
+- **Quamtu**: el CMS se ve al recompilar (web estática) y los equipos siguen en el código.
 - **Supabase**: pooler :6543 ≈ 850 ms por consulta vs :5432 ≈ 172 ms (medido desde la PC); decidir puerto, región y unificación. **CDN** solo para archivos (`CDN_URL`).
 - Settings de GitHub (Dependabot, secret scanning, branch protection) requieren rol admin; infra externa (Cloudflare, Sentry) requiere acceso a esas cuentas.

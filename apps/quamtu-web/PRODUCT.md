@@ -13,11 +13,11 @@ web
 
 ## Product Purpose
 
-quamtu.com presenta y vende equipos de cómputo (PC de escritorio y workstations) y componentes de la marca Quamtu (Lima, Perú). Permite armar una PC pieza por pieza en 3D, comprar componentes sueltos, cotizar para una organización y coordinar la compra con un especialista. Éxito: que el visitante termine con una configuración clara y una solicitud de compra o cotización enviada.
+quamtu.com presenta los equipos de cómputo completos de la marca Quamtu (PC de escritorio y workstations, Lima, Perú). Solo PCs armadas: no vende piezas sueltas ni publica precios; todo se pide por cotización (cotizador o WhatsApp). Éxito: que el visitante termine con una solicitud de cotización enviada.
 
 ## Positioning
 
-Configuración de precisión: equipos armados a medida bajo estándares rigurosos (líneas TURING para escritorio y TURING WS para workstations), con armador 3D y asesoría con datos técnicos, en lugar de hardware genérico. "No construimos hardware convencional: diseñamos herramientas de ingeniería a la medida."
+Configuración de precisión: equipos armados a medida bajo estándares rigurosos (líneas TURING para escritorio y TURING WS para workstations) y asesoría con datos técnicos, en lugar de hardware genérico. "No construimos hardware convencional: diseñamos herramientas de ingeniería a la medida."
 
 ## Operating Context
 
@@ -28,7 +28,7 @@ Configuración de precisión: equipos armados a medida bajo estándares riguroso
 
 ## Capabilities and Constraints
 
-- Armador 3D por pasos (gabinete, procesador, placa, memoria, video, disco, refrigeración, fuente) con validación de compatibilidad por socket y alerta de potencia de la fuente.
+- Home con las secciones del brochure (aliado tecnológico, líneas Turing, 80 Plus, enfriamiento, configuraciones, respaldo y casos de éxito), todas editables desde el dashboard (Web Quamtu).
 - Catálogo basado en el brochure: procesadores Intel Core 14.ª gen / Core Ultra y AMD Ryzen; RAM DDR5 16–128 GB; SSD 500 GB–4 TB; video NVIDIA RTX 6–32 GB; fuentes 650–1200 W 80 Plus Bronze/Gold; refrigeración de aire o líquida.
 - Cotizador avanzado (`/cotizar`) que envía leads al módulo `cotizador` del HUB (requiere `HUB_MARCA_ID`) y continúa por WhatsApp.
 - Texto de marca: se escribe "Quamtu" (no "QUAMTU" ni "quamtu") en prosa; los títulos van en mayúsculas por decisión del cliente.
@@ -43,14 +43,14 @@ Configuración de precisión: equipos armados a medida bajo estándares riguroso
 
 - Brochure (PDF) con fotos de gabinetes, interior, ventilación, listado de configuraciones y logos de casos de éxito: Universidad Nacional Micaela Bastidas, SBS, Universidad Nacional José Faustino Sánchez Carrión, Municipalidad de Santa María, PRONIS, Municipalidad Provincial del Santa (extraídos en `public/clientes/`).
 - Logo blanco (`public/brand/logo-blanco.png`) y recortes del brochure en `public/brand/`.
-- Imágenes de producto: 36 renders generados desde los modelos 3D del armador y dos fotos reales de gabinetes del brochure (`public/productos/`).
+- Imágenes: fotos del brochure en `public/brand/` y fotos de cada equipo desde el CDN de Perú Compras.
 - Ausentes (no fabricar): testimonios, cifras de clientes o equipos entregados, precios reales, plazos de garantía, fotos reales de componentes, ficha técnica, redes sociales.
 
 ## Product Principles
 
 1. Decidir por datos técnicos, no por adjetivos: mostrar especificaciones y compatibilidad reales.
 2. Dos públicos, un mismo camino claro: el consumidor arma y compra; la organización cotiza con factura.
-3. Ver antes de comprar: el armado 3D es la prueba tangible de la configuración.
+3. Ver antes de comprar: ficha técnica y Nro. de Parte de cada equipo.
 4. No afirmar lo que Quamtu no ha confirmado (garantías, plazos, envíos, cifras, clientes).
 5. Cerrar siempre con una persona: la compra y la cotización terminan con un especialista.
 

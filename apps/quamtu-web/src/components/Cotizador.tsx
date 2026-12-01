@@ -14,7 +14,9 @@ const lineaDe = (e: Equipo): Linea => ({ clave: e.codigo, nombre: `${e.modelo} (
 const PLAZOS = ['Lo antes posible', 'En 1 a 2 semanas', 'En 1 mes', 'Solo estoy comparando opciones'];
 const campo = 'w-full rounded-lg border border-line bg-bg/60 px-4 py-3 text-base text-white outline-none transition placeholder:text-[color:var(--c-ph)] focus:border-cyan';
 
-export default function Cotizador({ inicial }: { inicial?: string }) {
+export type Banner = { titulo: string; acento: string; texto: string };
+
+export default function Cotizador({ banner, inicial }: { banner: Banner; inicial?: string }) {
   const [lineas, setLineas] = useState<Linea[]>(() => {
     const e = inicial ? EQUIPOS.find((x) => x.codigo === inicial) : undefined;
     return e ? [lineaDe(e)] : [];
@@ -123,8 +125,8 @@ export default function Cotizador({ inicial }: { inicial?: string }) {
 
   return (
     <main className="mx-auto max-w-7xl px-4 pb-32 pt-24 sm:px-5 sm:pt-28 lg:pb-24">
-      <h1 className="font-display text-3xl font-bold sm:text-4xl md:text-5xl">Cotizador <span className="titulo-neon">de equipos</span></h1>
-      <p className="mt-3 max-w-2xl text-slate-400">Elige los equipos, indica las cantidades y déjanos tus datos. Un especialista te enviará la cotización formal con precio final y disponibilidad.</p>
+      <h1 className="titulo-b font-display text-3xl font-bold sm:text-4xl md:text-5xl">{banner.titulo} <span className="titulo-neon">{banner.acento}</span></h1>
+      <p className="mt-3 max-w-2xl text-slate-400">{banner.texto}</p>
 
       <ol className="mt-8 flex max-w-md items-center">
         {([[1, 'Equipos'], [2, 'Tus datos']] as const).map(([n, t], i) => (

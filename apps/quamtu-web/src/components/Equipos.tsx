@@ -20,7 +20,7 @@ function Tarjeta({ e }: { e: Equipo }) {
   return (
     <article className="hud flex flex-col overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={CDN_PC + e.imagen} alt={`${e.modelo} ${e.codigo}`} loading="lazy" width={480} height={360} className="h-44 w-full bg-white/5 object-contain p-3" />
+      <img src={CDN_PC + e.imagen} alt={`${e.modelo} ${e.codigo}`} loading="lazy" width={480} height={360} className="h-44 w-full bg-white object-contain p-3" />
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-display text-xs tracking-[0.2em] text-claro">{e.tipo.toUpperCase()}</span>
@@ -61,7 +61,7 @@ function Tarjeta({ e }: { e: Equipo }) {
   );
 }
 
-export default function Equipos() {
+export default function Equipos({ banner }: { banner: { titulo: string; acento: string; texto: string } }) {
   const [tipo, setTipo] = useState('Todos');
   const [q, setQ] = useState('');
   const [n, setN] = useState(PAGINA);
@@ -72,10 +72,8 @@ export default function Equipos() {
 
   return (
     <main id="contenido" className="mx-auto max-w-7xl px-5 pb-24 pt-28">
-      <h1 className="font-display text-4xl font-bold text-white md:text-5xl">Equipos <span className="titulo-neon">Quamtu</span></h1>
-      <p className="mt-4 max-w-2xl text-lg text-slate-300">
-        Computadoras y estaciones de trabajo con su Nro. de Parte o Código Único de Identificación, tal como están ofertadas en Perú Compras. Sin precio en línea: cotiza con el código por WhatsApp o desde el cotizador.
-      </p>
+      <h1 className="titulo-b font-display text-4xl font-bold text-white md:text-5xl">{banner.titulo} <span className="titulo-neon">{banner.acento}</span></h1>
+      <p className="mt-4 max-w-2xl text-lg text-slate-300">{banner.texto}</p>
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
         <div className="relative min-w-60 flex-1 sm:max-w-md">

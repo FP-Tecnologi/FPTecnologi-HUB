@@ -85,7 +85,7 @@ components:
 
 Un laboratorio de ingeniería visto de noche. El fondo es un azul marino casi negro, los paneles son de cristal azulado con un borde fino y un marco de esquina que recuerda la pantalla de un instrumento, y una sola luz, el azul de marca, señala lo que importa: el precio, la acción, el dato. La web no grita ni brilla; mide. Todo lo que se afirma se acompaña de una especificación o de una cifra verificable.
 
-La densidad es media y ordenada: listas con líneas finas, fichas con llamadas numeradas y tablas comparativas en vez de tarjetas repetidas. El ritmo alterna secciones amplias con franjas compactas, y las bandas de fondo se turnan entre marino y marino-panel. El 3D del armador es la pieza protagonista; el resto de la interfaz se hace a un lado para dejarlo hablar.
+La densidad es media y ordenada: listas con líneas finas, fichas con llamadas numeradas y tablas comparativas en vez de tarjetas repetidas. El ritmo alterna secciones amplias con franjas compactas, y las bandas de fondo se turnan entre marino y marino-panel. Los bloques del brochure (`.tema-oscuro`) quedan oscuros en cualquier tema, con títulos en cursiva (`.titulo-b`), recuadros de vidrio con borde de luz (`.vidrio`) y esquinas HUD (`.marco`).
 
 Los dos públicos, empresas y consumidor final, ven el mismo sistema: el tono es de ingeniería de precisión, no de tienda gamer ni de catálogo genérico.
 
@@ -142,7 +142,7 @@ Una paleta fiel al manual de identidad, de un solo matiz azul sobre marino, con 
 
 ## Layout
 
-Contenedor centrado de 1280 px (`max-w-7xl`) con 20 px de margen lateral; el armador y el pie usan hasta 1600 px. Las secciones de la home alternan entre 80 y 128 px de aire vertical, con una franja de confianza compacta como pausa. Las cuadrículas colapsan a una columna bajo 768 px. El armador es una pantalla partida: asistente a la izquierda (560 px) y 3D a la derecha; en celular el 3D queda fijo arriba y la barra de navegación fija abajo.
+Contenedor centrado de 1280 px (`max-w-7xl`) con 20 px de margen lateral; el pie usa hasta 1600 px. Las secciones de la home alternan entre 80 y 128 px de aire vertical, con una franja de confianza compacta como pausa. Las cuadrículas colapsan a una columna bajo 768 px.
 
 Responsive: a 375 px no hay desborde horizontal; el selector de usos pasa a cuadrícula de 2 columnas, el comparador se apila por filas y el cotizador gana una barra fija inferior con el total.
 
@@ -191,9 +191,6 @@ Formas rectas para el contenido y píldoras para las acciones. Los paneles y fot
 
 ### Navigation
 Cabecera fija y translúcida con desenfoque; logo blanco a la izquierda, enlaces Play en mayúsculas de 13 px y separación amplia, carrito con insignia y botón COTIZAR con icono a la derecha. Bajo 1024 px los enlaces pasan a un menú desplegable.
-
-### Armador 3D (componente de firma)
-Asistente de 8 pasos con progreso circular numerado, tarjetas de pieza con imagen, y un visor 3D con presupuesto animado arriba y etiquetas con línea punteada que aparecen solo al elegir o señalar una pieza. Es la experiencia central del producto.
 
 ## Do's and Don'ts
 

@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, ClipboardList, Globe, MapPin, MessageCircle, Shie
 import { WHATSAPP, waUrl } from '@/lib/contacto';
 import AyudaPie from './AyudaPie';
 import ConmutadorTema from './ConmutadorTema';
+import { getPagina } from '@/lib/cms';
 
 const TELEFONO = `+${WHATSAPP.slice(0, 2)} ${WHATSAPP.slice(2, 5)} ${WHATSAPP.slice(5, 8)} ${WHATSAPP.slice(8)}`;
 
@@ -19,7 +20,7 @@ const COLUMNAS = [
     titulo: 'Quamtu',
     enlaces: [
       { href: '/#lineas', texto: 'Líneas Turing' },
-      { href: '/#uso', texto: 'Para tu uso' },
+      { href: '/#configuraciones', texto: 'Configuraciones' },
       { href: '/#organizaciones', texto: 'Para empresas' },
       { href: '/#respaldo', texto: 'Respaldo y garantía' },
       { href: '/#contacto', texto: 'Contacto' },
@@ -35,7 +36,8 @@ const GARANTIAS = [
   { i: Truck, t: 'Entrega coordinada', d: 'La acordamos contigo al confirmar tu pedido' },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  const { pie } = await getPagina('ajustes');
   return (
     <footer id="pie" className="border-t border-line bg-panel/60">
       {/* Franja de ayuda (en la home la reemplaza el cierre de la página) */}
@@ -43,8 +45,8 @@ export default function Footer() {
       <div id="contacto" className="scroll-mt-20 border-b border-line">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-5 py-10 lg:flex-row lg:items-center">
           <div>
-            <h2 className="font-display text-2xl font-bold sm:text-3xl">¿Necesitas ayuda para <span className="titulo-neon">elegir?</span></h2>
-            <p className="mt-2 max-w-xl text-slate-400">Nuestros especialistas te asesoran con datos técnicos, no comerciales.</p>
+            <h2 className="font-display text-2xl font-bold sm:text-3xl">{pie.titulo} <span className="titulo-neon">{pie.acento}</span></h2>
+            <p className="mt-2 max-w-xl text-slate-400">{pie.texto}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <a href={waUrl('Hola Quamtu, necesito asesoría para elegir mi equipo.')} target="_blank" rel="noreferrer" className="btn-neon inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-display text-sm">
@@ -95,7 +97,7 @@ export default function Footer() {
         <div>
           <h3 className="font-display text-sm font-bold tracking-[0.2em] text-white">Contacto</h3>
           <ul className="mt-5 space-y-4 text-slate-400">
-            <li className="flex items-start gap-3"><MapPin size={18} className="mt-0.5 shrink-0 text-claro" /> Jr. Huaraz 1841, Breña, Lima, Perú</li>
+            <li className="flex items-start gap-3"><MapPin size={18} className="mt-0.5 shrink-0 text-claro" /> {pie.direccion}</li>
             <li>
               <a href={waUrl('Hola Quamtu, quisiera más información.')} target="_blank" rel="noreferrer" className="flex items-center gap-3 transition hover:text-claro">
                 <MessageCircle size={18} className="shrink-0 text-claro" /> {TELEFONO}

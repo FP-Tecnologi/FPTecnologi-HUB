@@ -2,28 +2,24 @@
   "name": "quamtu-web",
   "private": true,
   "version": "0.1.0",
-  "description": "Web pública de quamtu.com (PC gamer) — home animado y armador 3D de PC.",
+  "description": "Web pública de quamtu.com: equipos completos Quamtu por cotización (B2B).",
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@react-three/drei": "^10.7.0",
-    "@react-three/fiber": "^9.3.0",
     "gsap": "^3.15.1",
     "lucide-react": "^1.82.0",
     "next": "^16.4.6",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "three": "^0.187.0"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "@types/three": "^0.187.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.9.0"
   }

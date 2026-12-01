@@ -88,6 +88,28 @@ html, body { overflow-x: clip; }
   mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
 }
 
+/* Bloques del brochure: siempre oscuros (también en tema claro), con títulos en cursiva y recuadros de vidrio con borde de luz. */
+.tema-oscuro { color: var(--c-cuerpo); background-color: var(--color-bg); }
+.titulo-b { font-style: italic; }
+.vidrio, .punto {
+  background: linear-gradient(160deg, rgba(35,141,193,.16), rgba(10,20,38,.55));
+  border: 1px solid rgba(108,195,238,.45); backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(108,195,238,.35), inset 0 -1px 0 rgba(108,195,238,.25), 0 0 24px rgba(35,141,193,.18);
+}
+[data-tema="claro"] .vidrio:not(.tema-oscuro *), [data-tema="medio"] .vidrio:not(.tema-oscuro *) {
+  background: linear-gradient(160deg, rgba(35,141,193,.08), #fff); box-shadow: 0 10px 28px rgba(27,60,100,.12);
+}
+/* Puntos clave: en celular, un solo recuadro; desde md, título y texto en recuadros separados (como el brochure). */
+.punto { border-radius: 12px; }
+@media (max-width: 767px) { .punto > .vidrio { background: none; border: 0; box-shadow: none; backdrop-filter: none; padding-block: 6px; } }
+@media (min-width: 768px) { .punto { background: none; border: 0; box-shadow: none; backdrop-filter: none; } }
+/* Marco HUD de página: solo las esquinas del borde (líneas cian), como el brochure. */
+.marco {
+  border: 1px solid rgba(108,195,238,.35); border-radius: 18px;
+  -webkit-mask: conic-gradient(at 90px 90px, transparent 75%, #000 0) 0 0 / calc(100% - 90px) calc(100% - 90px);
+          mask: conic-gradient(at 90px 90px, transparent 75%, #000 0) 0 0 / calc(100% - 90px) calc(100% - 90px);
+}
+
 /* Panel de vidrio con marco HUD (esquinas cian) como en el brochure */
 .glass { background: var(--glass-fondo); backdrop-filter: blur(14px); border: 1px solid var(--color-line); }
 .hud {

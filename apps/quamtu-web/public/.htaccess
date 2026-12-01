@@ -4,6 +4,14 @@
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(self), usb=()"
   Header always set Strict-Transport-Security "max-age=31536000"
-  Header always set Content-Security-Policy "frame-ancestors 'self'"
+  # El dashboard muestra la web en la vista previa del editor y lee /api/cms/<pagina> (JSON público generado al compilar).
+  Header always set Content-Security-Policy "frame-ancestors 'self' https://admin.fptecnologi.com"
+  SetEnvIf Request_URI "^/api/cms/" CMS_JSON
+  Header always set Access-Control-Allow-Origin "*" env=CMS_JSON
+</IfModule>
+<IfModule mod_mime.c>
+  <If "%{REQUEST_URI} =~ m#^/api/cms/#">
+    ForceType application/json
+  </If>
 </IfModule>
 ErrorDocument 404 /404.html
