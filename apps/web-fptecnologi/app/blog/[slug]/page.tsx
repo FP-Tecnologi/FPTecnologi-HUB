@@ -37,6 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: a.resumen,
       url,
       publishedTime: a.publicadoEn ?? undefined,
+      modifiedTime: a.updatedAt ?? a.publicadoEn ?? undefined,
       authors: [a.autorNombre],
       section: a.categoria,
       tags: a.etiquetas,
@@ -69,17 +70,24 @@ export default async function ArticuloPage({ params }: { params: Promise<{ slug:
     .slice(0, 14);
   const indice = indiceArticulo(a.contenido);
 
+  const portada = a.portadaUrl || PORTADA_DEFECTO;
+  const portadaAbs = portada.startsWith('http') ? portada : `${SITE}${portada}`;
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': 'BlogPosting',
     headline: a.titulo,
     description: a.resumen,
-    image: a.portadaUrl || PORTADA_DEFECTO,
+    image: portadaAbs,
     datePublished: a.publicadoEn ?? undefined,
+    dateModified: a.updatedAt ?? a.publicadoEn ?? undefined,
     keywords: a.etiquetas.join(', '),
-    author: { '@type': 'Person', name: a.autorNombre },
-    publisher: { '@type': 'Organization', name: 'FPTecnologi' },
+    articleSection: a.categoria,
+    wordCount: a.contenido.split(/\s+/).filter(Boolean).length,
+    // «Equipo …» firma la empresa; otro nombre, una persona.
+    author: /^equipo\b/i.test(a.autorNombre) ? { '@type': 'Organization', name: a.autorNombre, url: SITE } : { '@type': 'Person', name: a.autorNombre },
+    publisher: { '@id': `${SITE}/#organizacion` },
     mainEntityOfPage: `${SITE}/blog/${a.slug}`,
+    inLanguage: 'es-PE',
   };
 
   return (

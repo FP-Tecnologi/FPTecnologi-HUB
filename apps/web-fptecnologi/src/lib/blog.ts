@@ -13,6 +13,7 @@ export type ArticuloResumen = {
   autorNombre: string;
   destacado: boolean;
   publicadoEn: string | null;
+  updatedAt?: string | null;
 };
 export type Articulo = ArticuloResumen & { contenido: string };
 

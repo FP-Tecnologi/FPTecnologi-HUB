@@ -6,7 +6,7 @@ import { cache } from 'react';
 
 export type ArticuloResumen = {
   id: string; titulo: string; slug: string; resumen: string; portadaUrl: string | null; categoria: string;
-  etiquetas: string[]; autorNombre: string; destacado: boolean; publicadoEn: string | null;
+  etiquetas: string[]; autorNombre: string; destacado: boolean; publicadoEn: string | null; updatedAt?: string | null;
 };
 export type Articulo = ArticuloResumen & { contenido: string };
 

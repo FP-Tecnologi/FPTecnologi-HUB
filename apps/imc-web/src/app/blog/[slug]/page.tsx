@@ -5,13 +5,13 @@ import ArticuloCard from "@/components/ArticuloCard";
 import { Cta, Icono, Portada, Seccion } from "@/components/ui";
 import { fechaLarga, getArticulo, getArticulos, PORTADA_DEFECTO } from "@/lib/blog";
 import { markdownToHtml, minutosLectura } from "@/lib/markdown";
-import { meta, migas, SITIO } from "@/lib/seo";
+import { jsonArticulo, metaArticulo, migas } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const a = await getArticulo((await params).slug);
-  return a ? meta(a.titulo, a.resumen, `/blog/${a.slug}/`) : { title: "Blog" };
+  return a ? metaArticulo(a, a.portadaUrl || PORTADA_DEFECTO) : { title: "Blog" };
 }
 
 export default async function ArticuloPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -21,16 +21,9 @@ export default async function ArticuloPage({ params }: { params: Promise<{ slug:
   const puntaje = (x: (typeof todos)[number]) => (x.categoria === a.categoria ? 2 : 0) + x.etiquetas.filter((t) => a.etiquetas.includes(t)).length;
   const relacionados = todos.filter((x) => x.slug !== a.slug).sort((x, y) => puntaje(y) - puntaje(x)).slice(0, 3);
   const portada = a.portadaUrl || PORTADA_DEFECTO;
-  const articuloLd = {
-    "@context": "https://schema.org", "@type": "Article", headline: a.titulo, description: a.resumen,
-    image: portada.startsWith("http") ? portada : `${SITIO}${portada}`,
-    datePublished: a.publicadoEn ?? undefined, keywords: a.etiquetas.join(", "),
-    author: { "@type": "Person", name: a.autorNombre }, publisher: { "@id": `${SITIO}/#organizacion` },
-    mainEntityOfPage: `${SITIO}/blog/${a.slug}/`, inLanguage: "es-PE",
-  };
   return (
     <>
-      <JsonLd datos={[articuloLd, migas(a.titulo, `/blog/${a.slug}/`)]} />
+      <JsonLd datos={[jsonArticulo(a, portada), migas(a.titulo, `/blog/${a.slug}/`)]} />
       <Portada etiqueta={a.categoria} a={a.titulo} b="" texto={a.resumen} />
       <Seccion className="bg-white">
         <article className="mx-auto max-w-3xl">

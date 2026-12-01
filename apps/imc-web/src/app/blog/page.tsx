@@ -4,7 +4,7 @@ import Reveal from "@/components/Reveal";
 import ArticuloCard from "@/components/ArticuloCard";
 import { Cta, Portada, Seccion } from "@/components/ui";
 import { getArticulos } from "@/lib/blog";
-import { meta, migas } from "@/lib/seo";
+import { jsonBlog, meta, migas } from "@/lib/seo";
 
 export const metadata = meta("Blog", "Artículos y guías de Company IMC sobre tecnología, equipos, redes y soluciones para empresas.", "/blog/");
 
@@ -20,7 +20,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   const chip = (on: boolean) => `inline-flex min-h-10 items-center border px-4 text-sm font-bold transition-colors ${on ? "border-azul-2 bg-azul-2 text-white" : "border-tinta/20 text-grafito hover:border-naranja hover:text-azul-2"}`;
   return (
     <>
-      <JsonLd datos={migas("Blog", "/blog/")} />
+      <JsonLd datos={[jsonBlog(todos), migas("Blog", "/blog/")]} />
       <Portada etiqueta="Blog" a="Ideas y guías de" b="tecnología" texto="Novedades, consejos y buenas prácticas para que tu empresa saque más provecho de la tecnología." />
       <Seccion className="bg-white">
         {categorias.length > 1 && (

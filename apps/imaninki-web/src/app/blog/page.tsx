@@ -4,7 +4,7 @@ import ArticuloCard from '@/components/ArticuloCard';
 import Reveal from '@/components/Reveal';
 import JsonLd from '@/components/JsonLd';
 import { getArticulos } from '@/lib/blog';
-import { meta, migas } from '@/lib/seo';
+import { jsonBlog, meta, migas } from '@/lib/seo';
 
 export const metadata = meta('Blog', 'Artículos y guías de Imaninki sobre productos, construcción e industria.', '/blog');
 
@@ -20,7 +20,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   const chip = (on: boolean) => `inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-bold transition-colors ${on ? 'border-rojo bg-rojo text-white' : 'border-carbon/20 text-carbon hover:border-rojo hover:text-rojo-hondo'}`;
   return (
     <main id="contenido">
-      <JsonLd datos={migas([{ nombre: 'Blog', ruta: '/blog' }])} />
+      <JsonLd datos={[jsonBlog(todos), migas([{ nombre: 'Blog', ruta: '/blog' }])]} />
       <Banner miga="Blog" titulo="Ideas y guías de" acento="Imaninki" texto="Consejos, novedades y buenas prácticas para tus proyectos." foto="/fotos/cumbre.webp" />
       <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
         {categorias.length > 1 && (

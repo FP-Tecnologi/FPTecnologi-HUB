@@ -3,9 +3,9 @@ import { notFound } from 'next/navigation';
 import { CalendarDays, Clock, UserRound } from 'lucide-react';
 import ArticuloCard from '@/components/ArticuloCard';
 import JsonLd from '@/components/JsonLd';
-import { fechaLarga, getArticulo, getArticulos } from '@/lib/blog';
+import { fechaLarga, getArticulo, getArticulos, PORTADA_DEFECTO } from '@/lib/blog';
 import { markdownToHtml, minutosLectura } from '@/lib/markdown';
-import { meta, migas, SITIO } from '@/lib/seo';
+import { jsonArticulo, metaArticulo, migas } from '@/lib/seo';
 
 // Web estática: cada artículo publicado al compilar es una página; lo que no existe da 404.
 export const dynamicParams = false;
@@ -18,7 +18,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const a = await getArticulo((await params).slug);
-  return a ? meta(`${a.titulo} — Quamtu`, a.resumen, `/blog/${a.slug}`) : { title: 'Blog — Quamtu' };
+  return a ? metaArticulo(a, a.portadaUrl || PORTADA_DEFECTO) : { title: 'Blog — Quamtu' };
 }
 
 export default async function ArticuloPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -27,16 +27,9 @@ export default async function ArticuloPage({ params }: { params: Promise<{ slug:
   const todos = await getArticulos();
   const puntaje = (x: (typeof todos)[number]) => (x.categoria === a.categoria ? 2 : 0) + x.etiquetas.filter((t) => a.etiquetas.includes(t)).length;
   const relacionados = todos.filter((x) => x.slug !== a.slug).sort((x, y) => puntaje(y) - puntaje(x)).slice(0, 3);
-  const articuloLd = {
-    '@context': 'https://schema.org', '@type': 'Article', headline: a.titulo, description: a.resumen,
-    ...(a.portadaUrl ? { image: a.portadaUrl.startsWith('http') ? a.portadaUrl : `${SITIO}${a.portadaUrl}` } : {}),
-    datePublished: a.publicadoEn ?? undefined, keywords: a.etiquetas.join(', '),
-    author: { '@type': 'Person', name: a.autorNombre }, publisher: { '@id': `${SITIO}/#organizacion` },
-    mainEntityOfPage: `${SITIO}/blog/${a.slug}`, inLanguage: 'es-PE',
-  };
   return (
     <main id="contenido" className="mx-auto max-w-7xl px-4 pb-24 pt-24 sm:px-5 sm:pt-28">
-      <JsonLd datos={[articuloLd, migas([{ nombre: 'Blog', ruta: '/blog' }, { nombre: a.titulo, ruta: `/blog/${a.slug}` }])]} />
+      <JsonLd datos={[jsonArticulo(a, a.portadaUrl || PORTADA_DEFECTO), migas([{ nombre: 'Blog', ruta: '/blog' }, { nombre: a.titulo, ruta: `/blog/${a.slug}` }])]} />
       <article className="mx-auto max-w-3xl">
         <Link href="/blog" className="text-sm font-semibold text-claro hover:underline">← Volver al blog</Link>
         <h1 className="mt-4 font-display text-3xl font-bold sm:text-4xl">{a.titulo}</h1>

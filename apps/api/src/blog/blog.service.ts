@@ -24,6 +24,7 @@ const RESUMEN = {
   autorNombre: true,
   destacado: true,
   publicadoEn: true,
+  updatedAt: true, // dateModified y lastmod del sitemap en las webs
 } as const;
 
 @Injectable()

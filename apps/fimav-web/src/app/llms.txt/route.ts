@@ -1,4 +1,12 @@
-# Fimav Perú
+/*
+ * /llms.txt (GEO): resumen del sitio para asistentes de IA, con la lista de artículos del blog al día.
+ * La parte fija se edita aquí; los artículos salen del blog (dashboard → Blogs).
+ */
+import { getArticulos } from '@/lib/blog';
+
+export const revalidate = 300;
+
+const BASE = `# Fimav Perú
 
 > Fimav Perú E.I.R.L. es una organización comercial peruana especializada en bienes y servicios tecnológicos para empresas y entidades del Estado: equipos de cómputo, impresión, networking, servidores, aire acondicionado, consumibles, software y más. Atiende ventas y postventa a través de Perú Compras.
 
@@ -20,3 +28,13 @@ Sitio: https://fimavperu.com · Idioma: español (Perú) · Ubicación: Breña, 
 
 - Los productos se venden por cotización; la web no publica precios.
 - Marcas con las que trabaja: Lenovo, HP, Dell, LG, Samsung, Epson, Lexmark, Daikin, HPE.
+`;
+
+export async function GET() {
+  const articulos = await getArticulos();
+  const blog = articulos.length
+    ? `## Artículos del blog\n\n${articulos.map((a) => `- [${a.titulo}](https://fimavperu.com/blog/${a.slug}): ${a.resumen}`).join('\n')}\n\n`
+    : '';
+  const texto = BASE.includes('## Notas') ? BASE.replace('## Notas', `${blog}## Notas`) : `${BASE}\n${blog}`;
+  return new Response(texto, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+}

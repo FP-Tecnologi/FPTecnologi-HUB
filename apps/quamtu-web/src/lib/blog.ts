@@ -1,14 +1,15 @@
 /*
  * Blog de Quamtu: artículos publicados desde el dashboard (Blogs → API central, /public/blog, con el marcaId de
  * Quamtu). La web es estática: los artículos se leen UNA vez al compilar (npm run build), así que un artículo nuevo
- * aparece al volver a compilar y subir out/. Si la API no responde o falta HUB_MARCA_ID, el blog sale vacío y la web
- * no se rompe.
+ * aparece al volver a compilar y subir out/. Si la API no responde, falta HUB_MARCA_ID o no hay nada publicado, se usan
+ * los artículos escritos en código (lib/articulos.ts), para que el blog nunca salga vacío.
  */
 import { cache } from 'react';
+import { ARTICULOS_LOCALES } from './articulos';
 
 export type ArticuloResumen = {
   id: string; titulo: string; slug: string; resumen: string; portadaUrl: string | null; categoria: string;
-  etiquetas: string[]; autorNombre: string; destacado: boolean; publicadoEn: string | null;
+  etiquetas: string[]; autorNombre: string; destacado: boolean; publicadoEn: string | null; updatedAt?: string | null;
 };
 export type Articulo = ArticuloResumen & { contenido: string };
 
@@ -30,10 +31,23 @@ async function pedir<T>(ruta: string): Promise<T | null> {
 
 const imagen = (u: string | null) => (u?.startsWith('/uploads/') ? `${API_PUBLICA}${u}` : u);
 
-export const getArticulos = cache(async () => ((await pedir<ArticuloResumen[]>('')) ?? []).map((a) => ({ ...a, portadaUrl: imagen(a.portadaUrl) })));
-export const getArticulo = cache(async (slug: string) => {
-  const a = await pedir<Articulo>(`/${encodeURIComponent(slug)}`);
-  return a && { ...a, portadaUrl: imagen(a.portadaUrl), contenido: a.contenido.replaceAll('](/uploads/', `](${API_PUBLICA}/uploads/`) };
+// Fechas fijas (la web se compila): el primero es el más reciente y va destacado; luego uno por semana hacia atrás.
+const LOCALES: Articulo[] = ARTICULOS_LOCALES.map((a, i) => ({
+  ...a, id: a.slug, autorNombre: 'Equipo Quamtu', destacado: i === 0,
+  publicadoEn: new Date(Date.UTC(2026, 10, 29) - i * 7 * 86_400_000).toISOString(),
+}));
+
+export const getArticulos = cache(async (): Promise<ArticuloResumen[]> => {
+  const api = await pedir<ArticuloResumen[]>('');
+  return api?.length ? api.map((a) => ({ ...a, portadaUrl: imagen(a.portadaUrl) })) : LOCALES;
+});
+export const getArticulo = cache(async (slug: string): Promise<Articulo | null> => {
+  // Con artículos en la API, solo valen los de la API (así un artículo borrado en el dashboard no reaparece).
+  if ((await getArticulos()) !== LOCALES) {
+    const a = await pedir<Articulo>(`/${encodeURIComponent(slug)}`);
+    return a && { ...a, portadaUrl: imagen(a.portadaUrl), contenido: a.contenido.replaceAll('](/uploads/', `](${API_PUBLICA}/uploads/`) };
+  }
+  return LOCALES.find((a) => a.slug === slug) ?? null;
 });
 
 export const fechaLarga = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' }) : '');

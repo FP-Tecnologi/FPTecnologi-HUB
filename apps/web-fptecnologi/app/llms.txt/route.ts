@@ -1,4 +1,13 @@
-# FPTecnologi & System
+/*
+ * /llms.txt (GEO): resumen del sitio para asistentes de IA, con la lista de artículos del blog al día.
+ * La parte fija se edita aquí; los artículos salen del blog (dashboard → Blogs).
+ */
+import { getArticulos } from '@/lib/blog';
+
+// Se regenera cada 5 minutos como mucho.
+export const revalidate = 300;
+
+const BASE = `# FPTecnologi & System
 
 > FPTecnologi & System es una empresa peruana de equipamiento TI y soluciones tecnológicas para empresas: seguridad, videoconferencia, servidores, data centers, cloud y más. Es distribuidor autorizado de las principales marcas y ofrece tienda B2B con stock, servicios a medida, alquiler de equipos y soporte.
 
@@ -23,3 +32,13 @@ Sitio: https://fptecnologi.com · Idioma: español (Perú) · Ubicación: Breña
 ## Notas
 
 - Varios productos y servicios se atienden por cotización.
+`;
+
+export async function GET() {
+  const articulos = await getArticulos();
+  const blog = articulos.length
+    ? `## Artículos del blog\n\n${articulos.map((a) => `- [${a.titulo}](https://fptecnologi.com/blog/${a.slug}): ${a.resumen}`).join('\n')}\n\n`
+    : '';
+  const texto = BASE.includes('## Notas') ? BASE.replace('## Notas', `${blog}## Notas`) : `${BASE}\n${blog}`;
+  return new Response(texto, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+}

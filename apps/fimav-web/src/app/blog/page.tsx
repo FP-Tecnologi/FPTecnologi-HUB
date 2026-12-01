@@ -3,7 +3,8 @@ import BannerPagina from '@/components/BannerPagina';
 import ArticuloCard from '@/components/blog/ArticuloCard';
 import Reveal from '@/components/motion/Reveal';
 import { getArticulos } from '@/lib/blog';
-import { meta } from '@/lib/seo';
+import JsonLd from '@/components/JsonLd';
+import { jsonBlog, meta, migas } from '@/lib/seo';
 
 export const metadata = meta('Blog: tecnología para empresas y Estado', 'Artículos y guías de Fimav Perú sobre equipos de cómputo, impresión, networking, infraestructura y compras públicas.', '/blog');
 
@@ -16,6 +17,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   const chip = (on: boolean) => `inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-bold uppercase tracking-wider transition-colors ${on ? 'border-boton bg-boton text-white' : 'border-carbon/20 text-carbon hover:border-rojo hover:text-rojo-hondo'}`;
   return (
     <main id="contenido">
+      <JsonLd datos={[jsonBlog(todos), migas([{ nombre: 'Blog', ruta: '/blog' }])]} />
       <BannerPagina eyebrow="Blog" titulo="Ideas y guías de" resaltado="tecnología" imagen="/fotos/networking-2.jpg" />
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
         {categorias.length > 1 && (
