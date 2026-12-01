@@ -87,7 +87,8 @@ function csv(lista: Pedido[]) {
 }
 
 export function EcommercePedidos() {
-  const { activeMarcaId } = useAuth();
+  const { activeMarcaId, marcas } = useAuth();
+  const esAdmin = marcas.find((m) => m.marcaId === activeMarcaId)?.rol.nombre.toLowerCase() === 'admin';
   const [lista, setLista] = useState<Pedido[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -278,9 +279,9 @@ export function EcommercePedidos() {
                 </Select>
                 {sel.estado === 'CANCELADO' && <span style={{ fontSize: 'var(--ax-text-xs)', color: 'var(--ax-text-subtle)' }}>Un pedido cancelado no se puede reactivar.</span>}
               </div>
-              <div>
+              {esAdmin && (<div>
                 <button type="button" className="ax-btn ax-btn--ghost" style={{ color: 'var(--ax-danger-500)' }} disabled={guardando} onClick={() => void eliminar(sel)}>Eliminar pedido</button>
-              </div>
+              </div>)}
               {sel.envioProveedor && (
                 <div className="ax-field">
                   <label className="ax-label" htmlFor="ped-tracking">Código de seguimiento ({sel.envioProveedor})</label>
