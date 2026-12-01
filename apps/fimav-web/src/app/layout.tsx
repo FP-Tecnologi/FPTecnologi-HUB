@@ -40,7 +40,7 @@ export const viewport: Viewport = { themeColor: '#c91f1f', width: 'device-width'
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [contacto, tipoCambio] = await Promise.all([getContacto(), getTipoCambio()]);
   return (
-    <html lang="es-PE" className={`${poppins.variable} ${titulo.variable} ${display.variable}`}>
+    <html lang="es-PE" data-scroll-behavior="smooth" className={`${poppins.variable} ${titulo.variable} ${display.variable}`}>
       <body>
         <a href="#contenido" className="sr-only z-[60] rounded-lg bg-white px-4 py-3 font-semibold text-rojo-hondo shadow-xl focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Saltar al contenido</a>
         <JsonLd datos={[organizacion(contacto), sitioWeb]} />

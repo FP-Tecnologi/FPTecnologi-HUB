@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const empresa = await getEmpresa();
   return (
-    <html lang="es" className={poppins.variable}>
+    <html lang="es" data-scroll-behavior="smooth" className={poppins.variable}>
       <body>
         <noscript><style>{`.cortina{display:none!important}.rev{opacity:1!important;transform:none!important}`}</style></noscript>
         <JsonLd datos={[organizacion, sitioWeb]} />

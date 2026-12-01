@@ -34,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const contacto = await getContacto();
   const conCatalogos = (await getPagina('catalogos')).lista.items.some((x) => x.titulo && x.archivo);
   return (
-    <html lang="es-PE" className={montserrat.variable}>
+    <html lang="es-PE" data-scroll-behavior="smooth" className={montserrat.variable}>
       <body>
         <a href="#contenido" className="sr-only z-[60] rounded-md bg-white px-4 py-3 font-semibold text-rojo-hondo shadow-xl focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Saltar al contenido</a>
         <ContactoProvider contacto={contacto}>
