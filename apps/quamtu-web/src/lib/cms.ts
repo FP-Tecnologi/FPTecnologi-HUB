@@ -103,6 +103,30 @@ export const CMS_DEFAULTS = {
       ubicacion: 'Jr. Huaraz 1841, Breña, Lima',
     },
   },
+  lineas: {
+    banner: {
+      etiqueta: 'LÍNEAS TURING',
+      titulo: 'Equipos completos para cada',
+      acento: 'nivel de exigencia',
+      texto: 'Turing para la productividad diaria y Turing WS para los profesionales más exigentes: equipos ensamblados y probados, con fuentes 80 Plus y refrigeración de alto estándar.',
+    },
+  },
+  configuraciones: {
+    banner: {
+      etiqueta: 'CONFIGURACIONES PERSONALIZADAS',
+      titulo: 'Usted decide el',
+      acento: 'rendimiento',
+      texto: 'Con nuestra capacidad de personalización, cada equipo Quamtu se configura según el uso que se le dará: procesador, memoria, almacenamiento, video, fuente y refrigeración.',
+    },
+  },
+  empresas: {
+    banner: {
+      etiqueta: 'PARA EMPRESAS E INSTITUCIONES',
+      titulo: 'Su socio',
+      acento: 'tecnológico estratégico',
+      texto: 'Integramos soluciones de alto rendimiento con respaldo experto para potenciar la competitividad y la estabilidad de su infraestructura.',
+    },
+  },
   equipos: {
     banner: {
       titulo: 'Equipos',

@@ -49,13 +49,13 @@ const INICIO: CmsConfig = {
   ],
 };
 
-const banner = (pagina: string, nombre: string, path: string): CmsConfig => ({
+const banner = (pagina: string, nombre: string, path: string, conEtiqueta = false): CmsConfig => ({
   pagina,
   titulo: `Quamtu · ${nombre}`,
-  subtitulo: `Encabezado de la página ${nombre} de quamtu.com. ${SUB}`,
+  subtitulo: `Encabezado de la página ${nombre} de quamtu.com. Sus demás secciones son las de Inicio: se editan allí y cambian en todas las páginas que las muestran. ${SUB}`,
   previewPath: path,
   conVisible: false,
-  secciones: [sec('banner', 'Encabezado', [...TITULOS, TA('texto', 'Texto')])],
+  secciones: [sec('banner', 'Encabezado', [...(conEtiqueta ? [T('etiqueta', 'Etiqueta sobre el título')] : []), ...TITULOS, TA('texto', 'Texto')])],
 });
 
 const AJUSTES: CmsConfig = {
@@ -83,6 +83,9 @@ function SoloQuamtu({ config }: { config: CmsConfig }) {
 }
 
 export const QuamtuInicioCms = () => <SoloQuamtu config={INICIO} />;
+export const QuamtuLineasCms = () => <SoloQuamtu config={banner('lineas', 'Líneas Turing', '/lineas-turing', true)} />;
+export const QuamtuConfiguracionesCms = () => <SoloQuamtu config={banner('configuraciones', 'Configuraciones', '/configuraciones', true)} />;
+export const QuamtuEmpresasCms = () => <SoloQuamtu config={banner('empresas', 'Empresas', '/empresas', true)} />;
 export const QuamtuEquiposCms = () => <SoloQuamtu config={banner('equipos', 'Equipos', '/equipos')} />;
 export const QuamtuCotizarCms = () => <SoloQuamtu config={banner('cotizar', 'Cotizador', '/cotizar')} />;
 export const QuamtuAjustesCms = () => <SoloQuamtu config={AJUSTES} />;

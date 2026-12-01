@@ -1,9 +1,10 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, ClipboardList, Loader2, MessageCircle, Minus, Plus, Search, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ClipboardList, Loader2, MessageCircle, Minus, Plus, Search, Trash2, X } from 'lucide-react';
 import { waUrl } from '@/lib/contacto';
 import { CDN_PC, EQUIPOS, type Equipo } from '@/lib/equipos';
 import { hubJson } from '@/lib/hub';
+import IconoTipo from './IconoTipo';
 
 type Linea = { clave: string; nombre: string; detalle?: string; cantidad: number };
 type Tipo = 'JURIDICA' | 'NATURAL';
@@ -149,12 +150,13 @@ export default function Cotizador({ banner, inicial }: { banner: Banner; inicial
           <section className="glass rounded-2xl p-4 sm:p-6">
             <h2 className="font-display text-xl font-bold"><span className="text-claro">1.</span> Elige tus equipos</h2>
             <div className="relative mt-4">
-              <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar equipo" placeholder="Buscar por código, modelo o procesador…" className={`${campo} pl-11`} />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar equipo" placeholder="Buscar por código, modelo o procesador…" className={`${campo} pl-11 pr-11 [&::-webkit-search-cancel-button]:hidden`} />
+              <Search size={17} aria-hidden className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-claro" />
+              {q && <button type="button" onClick={() => setQ('')} aria-label="Borrar búsqueda" className="absolute right-1.5 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-slate-400 transition hover:bg-cyan/15 hover:text-claro"><X size={16} /></button>}
             </div>
             <div className="sin-barra mt-3 flex gap-2 overflow-x-auto pb-1">
               {TIPOS.map((t) => (
-                <button key={t} type="button" onClick={() => setTipo(t)} className={chip(tipo === t)}>{t}</button>
+                <button key={t} type="button" aria-pressed={tipo === t} onClick={() => setTipo(t)} className={`${chip(tipo === t)} inline-flex items-center gap-2`}><IconoTipo tipo={t} size={15} />{t}</button>
               ))}
             </div>
             <div className="mt-4 grid max-h-[560px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">

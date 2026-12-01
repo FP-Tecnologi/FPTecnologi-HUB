@@ -19,10 +19,10 @@ const COLUMNAS = [
   {
     titulo: 'Quamtu',
     enlaces: [
-      { href: '/#lineas', texto: 'Líneas Turing' },
-      { href: '/#configuraciones', texto: 'Configuraciones' },
-      { href: '/#organizaciones', texto: 'Para empresas' },
-      { href: '/#respaldo', texto: 'Respaldo y garantía' },
+      { href: '/lineas-turing', texto: 'Líneas Turing' },
+      { href: '/configuraciones', texto: 'Configuraciones' },
+      { href: '/empresas', texto: 'Para empresas' },
+      { href: '/empresas#respaldo', texto: 'Respaldo y garantía' },
       { href: '/#contacto', texto: 'Contacto' },
       { href: '/tickets', texto: 'Soporte (tickets)' },
       { href: '/libro-de-reclamaciones', texto: 'Libro de Reclamaciones' },

@@ -1,7 +1,8 @@
 'use client';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { BadgeCheck, Check, ClipboardList, Copy, FileText, MessageCircle, Search } from 'lucide-react';
+import { BadgeCheck, Check, ClipboardList, Copy, FileText, MessageCircle, Search, X } from 'lucide-react';
+import IconoTipo from './IconoTipo';
 import { waUrl } from '@/lib/contacto';
 import { CDN_PC, EQUIPOS, type Equipo } from '@/lib/equipos';
 
@@ -77,14 +78,17 @@ export default function Equipos({ banner }: { banner: { titulo: string; acento: 
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
         <div className="relative min-w-60 flex-1 sm:max-w-md">
-          <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={q} onChange={(ev) => { setQ(ev.target.value); setN(PAGINA); }} aria-label="Buscar por código, procesador o memoria" placeholder="Buscar por código, procesador…" className="glass w-full rounded-full py-2.5 pl-11 pr-5 text-base outline-none focus:border-cyan" />
+          <input type="search" value={q} onChange={(ev) => { setQ(ev.target.value); setN(PAGINA); }} aria-label="Buscar por código, procesador o memoria" placeholder="Buscar por código, procesador…" className="glass min-h-11 w-full rounded-full py-2.5 pl-11 pr-11 text-base outline-none focus:border-cyan [&::-webkit-search-cancel-button]:hidden" />
+          <Search size={18} aria-hidden className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-claro" />
+          {q && (
+            <button type="button" onClick={() => { setQ(''); setN(PAGINA); }} aria-label="Borrar búsqueda" className="absolute right-1.5 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-slate-400 transition hover:bg-cyan/15 hover:text-claro"><X size={16} /></button>
+          )}
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Tipo de equipo">
           {TIPOS.map((t) => (
             <button key={t} type="button" aria-pressed={tipo === t} onClick={() => { setTipo(t); setN(PAGINA); }}
-              className={`min-h-11 rounded-full border px-4 text-sm transition ${tipo === t ? 'border-claro bg-cyan/20 text-white' : 'border-line text-slate-300 hover:border-claro/60'}`}>
-              {t}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm transition ${tipo === t ? 'border-claro bg-cyan/20 text-white' : 'border-line text-slate-300 hover:border-claro/60'}`}>
+              <IconoTipo tipo={t} className={tipo === t ? 'text-claro' : 'text-slate-400'} />{t}
             </button>
           ))}
         </div>

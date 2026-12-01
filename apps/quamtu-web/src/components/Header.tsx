@@ -6,9 +6,9 @@ import MenuMovil from './MenuMovil';
 
 export const ENLACES = [
   { href: '/equipos', texto: 'Equipos' },
-  { href: '/#lineas', texto: 'Líneas Turing' },
-  { href: '/#configuraciones', texto: 'Configuraciones' },
-  { href: '/#organizaciones', texto: 'Empresas' },
+  { href: '/lineas-turing', texto: 'Líneas Turing' },
+  { href: '/configuraciones', texto: 'Configuraciones' },
+  { href: '/empresas', texto: 'Empresas' },
   { href: '/blog', texto: 'Blog' },
 ];
 

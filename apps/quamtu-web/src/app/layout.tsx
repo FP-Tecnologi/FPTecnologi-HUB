@@ -37,7 +37,7 @@ const SCRIPT_TEMA = `(function(){try{var q=new URLSearchParams(location.search).
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-PE" suppressHydrationWarning className={`${play.variable} ${carlito.variable}`}>
+    <html lang="es-PE" data-scroll-behavior="smooth" suppressHydrationWarning className={`${play.variable} ${carlito.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
       </head>
