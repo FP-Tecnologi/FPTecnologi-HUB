@@ -33,6 +33,9 @@ interface Contacto {
 }
 
 interface Consulta extends Contacto {
+  /** Marca (web) de donde llegó la consulta: FP Tecnologi, Fimav… */
+  marcaId: string;
+  marca: string;
   dni: string;
   ofertas: string[];
   solicito: string | null;
@@ -50,22 +53,25 @@ const VISTAS: { v: Vista; label: string }[] = [
   { v: 'ofertas', label: 'Con ofertas' },
   { v: 'sin-ofertas', label: 'Sin ofertas' },
 ];
+const ROLES = ['admin', 'comercial', 'jefe_comercial'];
+/** Color estable por marca para distinguirlas de un vistazo (Fimav verde, el resto azul). */
+const badgeMarca = (m: string) => (/fimav/i.test(m) ? 'ax-badge--success' : /fp/i.test(m) ? 'ax-badge--info' : 'ax-badge--neutral');
 const meta = (e: Estado) => ESTADOS.find((x) => x.v === e)!;
 
 const fecha = (iso: string) => new Date(iso).toLocaleString('es-PE', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 /** Lee el texto que arma la API: «DNI: …», líneas «• Tarjeta: línea … · TEA …» y «Solicitó: …». */
-function leer(c: Contacto): Consulta {
+function leer(c: Contacto, marcaId: string, marca: string): Consulta {
   const dni = /DNI:\s*(\d{8})/.exec(c.mensaje)?.[1] ?? '';
   const ofertas = c.mensaje.split('\n').filter((l) => l.startsWith('• ')).map((l) => l.slice(2));
   const solicito = /Solicitó:\s*(.+)$/m.exec(c.mensaje)?.[1]?.trim() ?? null;
-  return { ...c, dni, ofertas, solicito };
+  return { ...c, marcaId, marca, dni, ofertas, solicito };
 }
 
 function csv(filas: Consulta[]) {
-  const cab = ['Fecha', 'Nombre', 'DNI', 'Correo', 'Celular', 'Estado', 'Ofertas', 'Eligió', 'Página'];
+  const cab = ['Fecha', 'Marca', 'Nombre', 'DNI', 'Correo', 'Celular', 'Estado', 'Ofertas', 'Eligió', 'Página'];
   const esc = (v: string) => `"${v.replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"`;
-  const datos = filas.map((c) => [fecha(c.createdAt), c.nombre, c.dni, c.email, c.celular ?? '', meta(c.estado).label, c.ofertas.join(' | '), c.solicito ?? '', c.origen ?? '']);
+  const datos = filas.map((c) => [fecha(c.createdAt), c.marca, c.nombre, c.dni, c.email, c.celular ?? '', meta(c.estado).label, c.ofertas.join(' | '), c.solicito ?? '', c.origen ?? '']);
   const blob = new Blob(['﻿' + [cab, ...datos].map((f) => f.map(esc).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -76,10 +82,10 @@ function csv(filas: Consulta[]) {
 
 /** Excel: tabla HTML guardada como .xls (Excel la abre directo; DNI y celular como texto para no perder ceros). */
 function excel(filas: Consulta[]) {
-  const cab = ['Fecha', 'Nombre', 'DNI', 'Correo', 'Celular', 'Estado', 'Ofertas', 'Eligió', 'Página'];
+  const cab = ['Fecha', 'Marca', 'Nombre', 'DNI', 'Correo', 'Celular', 'Estado', 'Ofertas', 'Eligió', 'Página'];
   const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const texto = new Set([2, 4]);
-  const datos = filas.map((c) => [fecha(c.createdAt), c.nombre, c.dni, c.email, c.celular ?? '', meta(c.estado).label, c.ofertas.join(' | '), c.solicito ?? '', c.origen ?? '']);
+  const texto = new Set([3, 5]);
+  const datos = filas.map((c) => [fecha(c.createdAt), c.marca, c.nombre, c.dni, c.email, c.celular ?? '', meta(c.estado).label, c.ofertas.join(' | '), c.solicito ?? '', c.origen ?? '']);
   const fila = (f: string[], th = false) =>
     `<tr>${f.map((v, i) => (th ? `<th>${esc(v)}</th>` : `<td${texto.has(i) ? ' style="mso-number-format:\\@"' : ''}>${esc(v)}</td>`)).join('')}</tr>`;
   const html = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1">${fila(cab, true)}${datos.map((f) => fila(f)).join('')}</table></body></html>`;
@@ -91,7 +97,9 @@ function excel(filas: Consulta[]) {
 }
 
 export function TarjetasBbva() {
-  const { activeMarcaId } = useAuth();
+  const { marcas } = useAuth();
+  // Todas las marcas donde el rol puede ver la bandeja: una sola lista con etiqueta de marca.
+  const visiblesMarcas = useMemo(() => marcas.filter((m) => ROLES.includes(m.rol.nombre.toLowerCase())), [marcas]);
   const [lista, setLista] = useState<Consulta[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -103,17 +111,23 @@ export function TarjetasBbva() {
   const [guardando, setGuardando] = useState(false);
 
   const cargar = useCallback(async () => {
-    if (!activeMarcaId) return;
+    if (!visiblesMarcas.length) return setCargando(false);
     try {
-      const todos = await api.get<Contacto[]>('/contacto-web');
-      setLista(todos.filter((c) => c.tipo === 'TARJETA_BBVA').map(leer));
-      setError('');
+      const res = await Promise.allSettled(
+        visiblesMarcas.map(async (m) =>
+          (await api.get<Contacto[]>('/contacto-web', { marcaId: m.marcaId })).filter((c) => c.tipo === 'TARJETA_BBVA').map((c) => leer(c, m.marcaId, m.marca.nombre)),
+        ),
+      );
+      const ok = res.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
+      setLista(ok.sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+      const falla = res.find((r) => r.status === 'rejected') as PromiseRejectedResult | undefined;
+      setError(falla ? (falla.reason instanceof ApiError ? falla.reason.message : 'No se pudieron cargar todas las consultas.') : '');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'No se pudieron cargar las consultas.');
     } finally {
       setCargando(false);
     }
-  }, [activeMarcaId]);
+  }, [visiblesMarcas]);
 
   useEffect(() => {
     cargar();
@@ -125,6 +139,7 @@ export function TarjetasBbva() {
     if (id) setSelId(id);
   }, []);
 
+  const variasMarcas = new Set(lista.map((c) => c.marcaId)).size > 1;
   const sel = lista.find((c) => c.id === selId) ?? null;
   useEffect(() => {
     setNotas(sel?.notas ?? '');
@@ -136,7 +151,7 @@ export function TarjetasBbva() {
       (c) =>
         (!filtro || c.estado === filtro) &&
         (vista === '' || (vista === 'solicito' ? !!c.solicito : vista === 'ofertas' ? c.ofertas.length > 0 : c.ofertas.length === 0)) &&
-        (!t || `${c.nombre} ${c.dni} ${c.email} ${c.celular ?? ''}`.toLowerCase().includes(t)),
+        (!t || `${c.nombre} ${c.marca} ${c.dni} ${c.email} ${c.celular ?? ''}`.toLowerCase().includes(t)),
     );
   }, [lista, filtro, vista, q]);
 
@@ -147,8 +162,8 @@ export function TarjetasBbva() {
   async function actualizar(c: Consulta, cambios: { estado?: Estado; notas?: string }) {
     setGuardando(true);
     try {
-      const nuevo = await api.patch<Contacto>(`/contacto-web/${c.id}`, cambios);
-      setLista((ls) => ls.map((x) => (x.id === c.id ? leer(nuevo) : x)));
+      const nuevo = await api.patch<Contacto>(`/contacto-web/${c.id}`, cambios, { marcaId: c.marcaId });
+      setLista((ls) => ls.map((x) => (x.id === c.id ? leer(nuevo, c.marcaId, c.marca) : x)));
       setError('');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'No se pudo guardar.');
@@ -160,7 +175,7 @@ export function TarjetasBbva() {
   async function eliminar(c: Consulta) {
     if (!await confirmar(`¿Eliminar la consulta de ${c.nombre}? Esta acción no se puede deshacer.`)) return;
     try {
-      await api.delete(`/contacto-web/${c.id}`);
+      await api.delete(`/contacto-web/${c.id}`, { marcaId: c.marcaId });
       setSelId(null);
       await cargar();
     } catch (e) {
@@ -251,7 +266,9 @@ export function TarjetasBbva() {
                   visibles.map((c) => (
                     <tr key={c.id} className="ax-table__row" onClick={() => setSelId(c.id)} tabIndex={0} onKeyDown={teclaFila(() => setSelId(c.id))} style={{ cursor: 'pointer', background: c.id === selId ? 'var(--ax-surface-subtle)' : undefined }}>
                       <td className="ax-table__td">
-                        <div style={{ fontWeight: 'var(--ax-weight-semibold)', color: 'var(--ax-text-strong)' }}>{c.nombre}</div>
+                        <div style={{ fontWeight: 'var(--ax-weight-semibold)', color: 'var(--ax-text-strong)' }}>
+                          {c.nombre} {variasMarcas && <span className={`ax-badge ax-badge--soft ax-badge--sm ${badgeMarca(c.marca)}`}>{c.marca}</span>}
+                        </div>
                         <div style={{ fontSize: 'var(--ax-text-xs)', color: 'var(--ax-text-subtle)' }}>{c.dni ? `DNI ${c.dni} · ` : ''}{c.celular || c.email}</div>
                       </td>
                       <td className="ax-table__td">
@@ -275,9 +292,11 @@ export function TarjetasBbva() {
         </section>
 
         {sel && (
-          <Modal titulo={sel.nombre} subtitulo="Consulta de tarjetas BBVA" onCerrar={() => setSelId(null)}>
+          <Modal titulo={sel.nombre} subtitulo={`Consulta de tarjetas BBVA · ${sel.marca}`} onCerrar={() => setSelId(null)}>
               <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 'var(--ax-space-2) var(--ax-space-4)', fontSize: 'var(--ax-text-sm)', margin: 0 }}>
                 {sel.dni && (<><dt style={{ color: 'var(--ax-text-muted)' }}>DNI</dt><dd style={{ margin: 0 }}>{sel.dni}</dd></>)}
+                <dt style={{ color: 'var(--ax-text-muted)' }}>Marca</dt>
+                <dd style={{ margin: 0 }}>{sel.marca}</dd>
                 <dt style={{ color: 'var(--ax-text-muted)' }}>Correo</dt>
                 <dd style={{ margin: 0, wordBreak: 'break-all' }}><a href={`mailto:${sel.email}`}>{sel.email}</a></dd>
                 {sel.celular && (<><dt style={{ color: 'var(--ax-text-muted)' }}>Celular</dt><dd style={{ margin: 0 }}><a href={`https://wa.me/51${sel.celular}`} target="_blank" rel="noreferrer">{sel.celular} (WhatsApp)</a></dd></>)}
