@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { FileText, MessageCircle, Trash2 } from 'lucide-react';
+import { FileText, MessageCircle, ShoppingBag, Trash2 } from 'lucide-react';
 import AvisoCompra from '@/components/bbva/AvisoCompra';
 import BotonHex from '@/components/hex/BotonHex';
 import ContadorCantidad from './ContadorCantidad';
@@ -48,8 +48,9 @@ export default function CarritoVista() {
         <h2 className="titulo-menor text-xl text-carbon">Resumen</h2>
         <p className="mt-4 flex justify-between text-carbon"><span>Equipos</span><span>{totalUnidades(items)}</span></p>
         <p className="mt-2 flex justify-between font-display text-xl font-bold text-carbon"><span>Total referencial</span><span><Precio usd={totalPrecio(items)} /></span></p>
-        <p className="mt-2 text-sm text-carbon/70">Precios en dólares, sin IGV. Compra por WhatsApp o pide una cotización, como empresa o como persona. Un asesor confirma precio, stock y envío; en esta web no se cobra nada.</p>
-        <BotonHex href={waUrl(contacto.whatsapp, pedido)} size="lg" icono={MessageCircle} className="mt-5">Comprar por WhatsApp</BotonHex>
+        <p className="mt-2 text-sm text-carbon/70">Precios en dólares, sin IGV (se suma al finalizar). Haz tu pedido aquí y un asesor confirma pago y entrega; en esta web no se cobra nada. ¿Compras para una entidad o necesitas proforma? Pide una cotización.</p>
+        <BotonHex href="/finalizar-compra" size="lg" icono={ShoppingBag} className="mt-5">Finalizar compra</BotonHex>
+        <BotonHex href={waUrl(contacto.whatsapp, pedido)} variante="contorno" size="lg" icono={MessageCircle} className="mt-4">Comprar por WhatsApp</BotonHex>
         <BotonHex href="/cotizar?carrito=1" variante="contorno" size="lg" icono={FileText} className="mt-4">Solicitar cotización</BotonHex>
         <button type="button" onClick={vaciar} className="mt-4 min-h-11 text-sm font-semibold text-carbon underline hover:text-rojo-hondo">Vaciar carrito</button>
         <AvisoCompra className="mt-6" />

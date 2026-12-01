@@ -2,7 +2,7 @@ import BannerPagina from '@/components/BannerPagina';
 import CarritoVista from '@/components/tienda/CarritoVista';
 import { meta } from '@/lib/seo';
 
-export const metadata = { ...meta('Carrito de cotización', 'Equipos que elegiste en la tienda de Fimav Perú, listos para solicitar tu cotización.', '/carrito'), robots: { index: false } };
+export const metadata = { ...meta('Carrito', 'Equipos que elegiste en la tienda de Fimav Perú, listos para comprar o cotizar.', '/carrito'), robots: { index: false } };
 
 export default function CarritoPage() {
   return (

@@ -1,7 +1,7 @@
 'use client';
 /*
- * Carrito de la tienda: vive en el navegador (localStorage), sin cuenta ni pago. Sirve para armar la lista de equipos que se
- * envía en una sola solicitud de cotización (/cotizar?carrito=1). Los precios son referenciales (USD sin IGV).
+ * Carrito de la tienda: vive en el navegador (localStorage), sin cuenta ni pago en línea. Se cierra con el checkout
+ * (/finalizar-compra), por WhatsApp o como solicitud de cotización (/cotizar?carrito=1). Precios en USD sin IGV.
  */
 import { useSyncExternalStore } from 'react';
 

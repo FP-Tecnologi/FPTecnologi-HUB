@@ -1,8 +1,8 @@
 /*
  * Tienda de Fimav Perú: muestra los productos de FPTecnologi (otra marca de la misma API central) con el estilo de esta web.
  * Solo lectura: GET /public/productos de la marca TIENDA_MARCA_ID (el marcaId de FPTecnologi). Sin esa variable, o si la API
- * no responde, la tienda muestra un aviso y deriva a /cotizar. No hay carrito: Fimav vende por cotización (B2B / Estado),
- * cada producto lleva a /cotizar con el equipo ya indicado. Precios en USD sin IGV, solo referenciales.
+ * no responde, la tienda muestra un aviso y deriva a /cotizar. Se compra con carrito y checkout (/finalizar-compra: el pedido queda en
+ * Fimav, el stock baja en FPTecnologi) o por cotización (B2B / Estado). Precios en USD sin IGV.
  */
 import { cache } from 'react';
 

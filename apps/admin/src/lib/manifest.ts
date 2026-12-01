@@ -131,7 +131,7 @@ export const MODULOS_POR_MARCA: Record<string, string[]> = {
   kelqa: ['marca.webkelqa', 'marca.blogs', 'marca.ecommerce', 'ecommerce.productos', 'ecommerce.catalogo', 'marca.herramientas', 'web.tickets', 'web.contactos', 'marca.libro', 'marca.equipo'],
   imaninki: ['marca.webimaninki', 'marca.blogs', 'marca.ecommerce', 'ecommerce.productos', 'ecommerce.catalogo', 'marca.herramientas', 'web.tickets', 'web.contactos', 'marca.libro', 'marca.equipo'],
   imc: ['marca.webimc', 'marca.blogs'],
-  fimav: ['marca.webfimav', 'marca.blogs', 'marca.ecommerce', 'ecommerce.catalogo', 'marca.cotizador', 'cotizador.leads', 'marca.herramientas', 'web.contactos', 'marca.bbva', 'marca.libro', 'marca.equipo'],
+  fimav: ['marca.webfimav', 'marca.blogs', 'marca.ecommerce', 'ecommerce.catalogo', 'ecommerce.pedidos', 'marca.cotizador', 'cotizador.leads', 'marca.herramientas', 'web.contactos', 'marca.bbva', 'marca.libro', 'marca.equipo'],
 };
 
 /**
