@@ -64,9 +64,11 @@ export class PublicPedidosController {
     @Body() dto: CrearPedidoPublicoDto,
     @Ip() ip: string,
     @Headers('x-forwarded-for') forwarded?: string,
+    // Web que vende el catálogo de otra marca (Fimav → FPTecnologi): productos y stock de esa marca.
+    @Query('catalogoMarcaId') catalogoMarcaId?: string,
   ) {
     // La web llama por su proxy: sin esto todos los compradores compartirían la IP del servidor
     // y el tope (5 pedidos / 10 min) sería global. Tope suave anti-spam, no una barrera de seguridad.
-    return this.pedidosService.crearPublico(marcaId, dto, forwarded?.split(',')[0]?.trim() || ip || 'desconocida');
+    return this.pedidosService.crearPublico(marcaId, dto, forwarded?.split(',')[0]?.trim() || ip || 'desconocida', catalogoMarcaId || marcaId);
   }
 }

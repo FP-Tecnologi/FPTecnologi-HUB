@@ -15,7 +15,7 @@ function setup(stock = 10) {
   const updateMany = vi.fn(async () => ({ count: 1 }));
   const pedidoCreate = vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({ id: 'ped1', ...data }));
   const prisma = {
-    marca: { findUnique: vi.fn(async () => ({ id: 'm1' })) },
+    marca: { findUnique: vi.fn(async () => ({ id: 'm1', nombre: 'FPTecnologi' })) },
     producto: { findMany: vi.fn(async () => [producto]), updateMany },
     pedido: { create: pedidoCreate },
     usuarioMarcaRol: { findMany: vi.fn(async () => []) },
@@ -42,6 +42,17 @@ describe('PedidosService.crearPublico — envío por courier', () => {
     const r = await service.crearPublico('m1', base, '1.1.1.3');
     expect(envios.cotizar).not.toHaveBeenCalled();
     expect(r.total).toBe(236);
+  });
+});
+
+describe('PedidosService.crearPublico — catálogo de otra marca', () => {
+  it('el pedido queda en la marca de la web y el stock baja en la marca del catálogo', async () => {
+    const { service, prisma, pedidoCreate, updateMany } = setup();
+    const r = await service.crearPublico('m1', base, '1.1.1.9', 'cat1');
+    expect(prisma.producto.findMany).toHaveBeenCalledWith({ where: { id: { in: ['p1'] }, marcaId: 'cat1', activo: true } });
+    expect(updateMany).toHaveBeenCalledWith({ where: { id: 'p1', marcaId: 'cat1', stock: { gte: 2 } }, data: { stock: { decrement: 2 } } });
+    expect((pedidoCreate.mock.calls as unknown as Array<[{ data: Record<string, unknown> }]>)[0][0].data.marcaId).toBe('m1');
+    expect(r.ok).toBe(true);
   });
 });
 
@@ -118,7 +129,7 @@ describe('PedidosService.updateEstado', () => {
     const update = vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({ id: 'ped1', ...data }));
     const prisma = {
       pedido: {
-        findFirst: vi.fn(async () => ({ id: 'ped1', estado, items: [{ productoId: 'p1', cantidad: 2 }, { productoId: 'p2', cantidad: 1 }] })),
+        findFirst: vi.fn(async () => ({ id: 'ped1', estado, items: [{ productoId: 'p1', cantidad: 2, producto: { marcaId: 'm1' } }, { productoId: 'p2', cantidad: 1, producto: { marcaId: 'm1' } }] })),
         update,
       },
       producto: { updateMany },

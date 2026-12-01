@@ -72,13 +72,20 @@ export class PedidosService {
    * (nombre/SKU/precio/IGV) para que la factura no cambie si el producto
    * cambia después. Queda PENDIENTE / pago POR_CONFIRMAR: la venta se
    * coordina por WhatsApp.
+   *
+   * `catalogoMarcaId`: marca dueña de los productos y del stock, cuando la web vende el catálogo de otra marca
+   * (Fimav vende el de FPTecnologi). El pedido queda en `marcaId` (lo gestiona esa marca); el stock baja en el
+   * catálogo. No abre nada nuevo: ese catálogo ya es público y comprable en la web de su marca.
    */
-  async crearPublico(marcaId: string, dto: CrearPedidoPublicoDto, ip: string) {
+  async crearPublico(marcaId: string, dto: CrearPedidoPublicoDto, ip: string, catalogoMarcaId = marcaId) {
     // Honeypot: se responde "ok" sin guardar para no darle pistas al bot.
     if (dto.website) return { ok: true, numeroPedido: null as string | null, total: 0 };
 
     const marca = await this.prisma.marca.findUnique({ where: { id: marcaId } });
     if (!marca) throw new BadRequestException('Marca inválida');
+    if (catalogoMarcaId !== marcaId && !(await this.prisma.marca.findUnique({ where: { id: catalogoMarcaId } }))) {
+      throw new BadRequestException('Catálogo inválido');
+    }
 
     this.limitar(`${marcaId}:${ip}`);
 
@@ -87,7 +94,7 @@ export class PedidosService {
 
     const productoIds = [...new Set(dto.items.map((i) => i.productoId))];
     const productos = await this.prisma.producto.findMany({
-      where: { id: { in: productoIds }, marcaId, activo: true },
+      where: { id: { in: productoIds }, marcaId: catalogoMarcaId, activo: true },
     });
     if (productos.length !== productoIds.length) {
       throw new BadRequestException('Uno o más productos no están disponibles');
@@ -135,7 +142,7 @@ export class PedidosService {
     try {
       for (const item of dto.items) {
         const r = await this.prisma.producto.updateMany({
-          where: { id: item.productoId, marcaId, stock: { gte: item.cantidad } },
+          where: { id: item.productoId, marcaId: catalogoMarcaId, stock: { gte: item.cantidad } },
           data: { stock: { decrement: item.cantidad } },
         });
         if (r.count === 0) {
@@ -144,14 +151,15 @@ export class PedidosService {
         descontados.push(item);
       }
     } catch (e) {
-      await this.devolverStock(marcaId, descontados);
+      await this.devolverStock(catalogoMarcaId, descontados);
       throw e;
     }
 
-    // Correlativo humano único por marca, con reintento ante colisión.
+    // Correlativo humano único por marca, con reintento ante colisión. Prefijo con las iniciales de la marca (FP, FI…).
+    const prefijo = marca.nombre.replace(/[^a-z]/gi, '').slice(0, 2).toUpperCase() || 'PE';
     let numeroPedido = '';
     for (let intento = 0; intento < 3; intento++) {
-      numeroPedido = `FP-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+      numeroPedido = `${prefijo}-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
       try {
         await this.prisma.pedido.create({
           data: {
@@ -183,7 +191,7 @@ export class PedidosService {
       } catch (e) {
         // P2002 = chocó el correlativo con otro pedido simultáneo: reintentar.
         if (e && typeof e === 'object' && (e as { code?: string }).code === 'P2002' && intento < 2) continue;
-        await this.devolverStock(marcaId, descontados);
+        await this.devolverStock(catalogoMarcaId, descontados);
         throw e;
       }
     }
@@ -225,7 +233,7 @@ export class PedidosService {
     if (dto.estado === undefined && dto.estadoPago === undefined && dto.trackingCodigo === undefined) {
       throw new BadRequestException('Indica el estado, el estado de pago o el código de seguimiento');
     }
-    const pedido = await this.prisma.pedido.findFirst({ where: { id, marcaId }, include: { items: true } });
+    const pedido = await this.prisma.pedido.findFirst({ where: { id, marcaId }, include: { items: { include: { producto: { select: { marcaId: true } } } } } });
     if (!pedido) throw new NotFoundException('Pedido no encontrado');
 
     const cancelando = dto.estado === 'CANCELADO' && pedido.estado !== 'CANCELADO';
@@ -241,7 +249,7 @@ export class PedidosService {
         ...(dto.trackingCodigo !== undefined ? { trackingCodigo: dto.trackingCodigo.trim() || null } : {}),
       },
     });
-    if (cancelando) await this.devolverStock(marcaId, pedido.items.map((i) => ({ productoId: i.productoId, cantidad: i.cantidad })));
+    if (cancelando) await this.devolverStockItems(pedido.items);
     return actualizado;
   }
 
@@ -250,16 +258,21 @@ export class PedidosService {
    * (un cancelado ya lo devolvió al cancelarse).
    */
   async remove(marcaId: string, id: string) {
-    const pedido = await this.prisma.pedido.findFirst({ where: { id, marcaId }, include: { items: true } });
+    const pedido = await this.prisma.pedido.findFirst({ where: { id, marcaId }, include: { items: { include: { producto: { select: { marcaId: true } } } } } });
     if (!pedido) throw new NotFoundException('Pedido no encontrado');
     await this.prisma.$transaction([
       this.prisma.pedidoItem.deleteMany({ where: { pedidoId: id } }),
       this.prisma.pedido.delete({ where: { id, marcaId } }),
     ]);
     if (pedido.estado !== 'CANCELADO') {
-      await this.devolverStock(marcaId, pedido.items.map((i) => ({ productoId: i.productoId, cantidad: i.cantidad })));
+      await this.devolverStockItems(pedido.items);
     }
     return { id, eliminado: true };
+  }
+
+  /** Devuelve el stock de las líneas de un pedido a la marca dueña de cada producto (puede ser otra: catálogo compartido). */
+  private async devolverStockItems(items: Array<{ productoId: string; cantidad: number; producto: { marcaId: string } }>) {
+    for (const i of items) await this.devolverStock(i.producto.marcaId, [i]);
   }
 
   /** Devuelve stock descontado si el pedido no llegó a crearse (best-effort). */
