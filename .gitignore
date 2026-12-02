@@ -24,3 +24,6 @@ apps/api/uploads-privado/
 
 # Archify: carpeta de trabajo de sus diagramas (los resultados quedan en docs/arquitectura)
 .archify/
+
+# Estado local de la herramienta impeccable
+.impeccable/

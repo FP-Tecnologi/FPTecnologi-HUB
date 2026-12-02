@@ -1,0 +1,8 @@
+# Pegar AL INICIO del .htaccess de la raíz para activar el mantenimiento.
+# Para desactivar: borrar estas líneas (o ponerles # delante).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_URI} !^/mantenimiento\.html$
+  RewriteRule ^ /mantenimiento.html [R=503,L]
+  ErrorDocument 503 /mantenimiento.html
+</IfModule>
