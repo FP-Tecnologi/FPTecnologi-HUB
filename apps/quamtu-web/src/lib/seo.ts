@@ -53,8 +53,8 @@ const rutaBlog = (slug?: string) => (slug ? `/blog/${slug}/` : '/blog/');
 const absBlog = (u: string) => (u.startsWith('http') ? u : `${SITIO}${u}`);
 const fechaMod = (a: ArticuloSeo) => a.updatedAt ?? a.publicadoEn ?? undefined;
 
-/** Metadatos de un artículo: Open Graph de tipo artículo con su portada, fechas, autor y etiquetas. */
-export function metaArticulo(a: ArticuloSeo, portada: string): Metadata {
+/** Metadatos de un artículo: Open Graph de tipo artículo con fechas, autor y etiquetas; la imagen la arma blog/[slug]/opengraph-image.tsx. */
+export function metaArticulo(a: ArticuloSeo): Metadata {
   const titulo = `${a.titulo} — Quamtu`;
   const ruta = rutaBlog(a.slug);
   return {
@@ -64,10 +64,10 @@ export function metaArticulo(a: ArticuloSeo, portada: string): Metadata {
     authors: [{ name: a.autorNombre }],
     alternates: { canonical: ruta, languages: { 'es-PE': ruta } },
     openGraph: {
-      type: 'article', title: titulo, description: a.resumen, url: ruta, siteName: 'Quamtu', locale: 'es_PE', images: [{ url: portada, alt: a.titulo }],
+      type: 'article', title: titulo, description: a.resumen, url: ruta, siteName: 'Quamtu', locale: 'es_PE',
       publishedTime: a.publicadoEn ?? undefined, modifiedTime: fechaMod(a), authors: [a.autorNombre], section: a.categoria, tags: a.etiquetas,
     },
-    twitter: { card: 'summary_large_image', title: titulo, description: a.resumen, images: [portada] },
+    twitter: { card: 'summary_large_image', title: titulo, description: a.resumen },
   };
 }
 

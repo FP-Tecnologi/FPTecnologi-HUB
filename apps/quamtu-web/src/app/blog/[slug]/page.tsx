@@ -18,7 +18,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const a = await getArticulo((await params).slug);
-  return a ? metaArticulo(a, a.portadaUrl || PORTADA_DEFECTO) : { title: 'Blog — Quamtu' };
+  return a ? metaArticulo(a) : { title: 'Blog — Quamtu' };
 }
 
 export default async function ArticuloPage({ params }: { params: Promise<{ slug: string }> }) {

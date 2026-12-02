@@ -13,5 +13,9 @@
   <If "%{REQUEST_URI} =~ m#^/api/cms/#">
     ForceType application/json
   </If>
+  # Tarjeta al compartir un artículo: el archivo no lleva extensión y sin esto LinkedIn/Facebook no la toman como imagen.
+  <If "%{REQUEST_URI} =~ m#/opengraph-image$#">
+    ForceType image/jpeg
+  </If>
 </IfModule>
 ErrorDocument 404 /404.html
