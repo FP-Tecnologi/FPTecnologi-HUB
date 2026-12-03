@@ -8,7 +8,16 @@ Nombre y diseño aprobados el 26/11/2026. El nombre sale de "F-P". Antes de usar
 | `fepi-brazos.svg` | Con brazos y pies, saludando: banners, bienvenida, impresos, campañas |
 | `vista-previa.html` | Comparación con el logo, en fondo claro y oscuro |
 
-## En definición
+## Fepi robot (propuesta del 03/12/2026)
+
+Robot con casco, audífonos y capa, según la referencia del usuario. Motor `robot.js` (29 estados, versiones `cuerpo` y `cabeza`), prueba en `robot.html`; tras cambiar el motor, `node armar.mjs`.
+
+```html
+<script src="robot.js"></script>
+<fepi-robot estado="saludo" version="cuerpo" tamano="320" juego></fepi-robot>
+```
+
+## En definición (versión rombo)
 
 1. Cara elegida: **O1 B1 P2 C1** (ojos brillantes, boca abierta, pómulos difuminados, cejas arqueadas), sobre fondo blanco y sin monograma. Códigos en `armar-cara.html`.
 2. Animación: lista en `fepi.js` (20 estados, versiones `completo` y `base`). Probarla en `animado.html`; tras cambiar el motor, correr `node armar.mjs`. Sigue el modelo de Devi (`ERP-Devmark/packages/devi`).
