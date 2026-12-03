@@ -240,6 +240,7 @@ Se agregaron 4 servicios: soporte técnico y postventa, redes y cableado estruct
 - **Landings**: falta capturar UTM por separado (hoy `origen` guarda el querystring), confetti/animación de éxito, plantillas nuevas (webinar, descarga de catálogo), subdominio propio por landing y reenviar el registro por correo/WhatsApp al asesor.
 - **Reportes**: solo existe Ventas; faltan reportes de cotizaciones/leads por asesor, de campañas (costo por registro) y exportación a Excel (hoy CSV).
 - **Dashboard comercial**: cuando haya más datos, agregar metas por mes y comparación entre marcas.
+- **Espacio Comercial cerrado y multimarca (fase 1) y app CRM aparte (fase 2)**: plan en [`PLAN-ESPACIO-COMERCIAL.md`](PLAN-ESPACIO-COMERCIAL.md).
 - **Despliegue**: seguir `docs/DESPLIEGUE-CPANEL.md`; pendiente definir dominios reales, correo saliente (SMTP/Resend) y las copias de seguridad de `UPLOADS_DIR`. Borrar las cuentas de prueba (`prisma/seeds/usuarios-prueba.ts --borrar`) antes de publicar.
 
 ### Mi cuenta (hecho 2026-10-01; queda)
