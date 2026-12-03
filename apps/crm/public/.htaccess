@@ -1,0 +1,10 @@
+# Cabeceras de seguridad + páginas estáticas con trailingSlash. El CRM nunca se muestra dentro de un iframe de otra web.
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), usb=()"
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Frame-Options "DENY"
+  Header always set Content-Security-Policy "frame-ancestors 'none'"
+</IfModule>
+ErrorDocument 404 /404.html

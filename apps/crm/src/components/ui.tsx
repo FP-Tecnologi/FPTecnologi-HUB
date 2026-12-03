@@ -1,0 +1,44 @@
+'use client';
+import { useState, type ReactNode } from 'react';
+import { Check, Copy } from 'lucide-react';
+import { copiar } from '@/lib/porMarca';
+
+export function Encabezado({ titulo, children }: { titulo: string; children?: ReactNode }) {
+  return (
+    <header className="mb-6">
+      <h1 className="text-2xl font-semibold tracking-tight">{titulo}</h1>
+      {children && <p className="mt-1 max-w-2xl text-suave">{children}</p>}
+    </header>
+  );
+}
+
+/** Botón que copia un enlace y confirma con «Copiado» durante un momento. */
+export function BotonCopiar({ texto, etiqueta = 'Copiar enlace' }: { texto: string; etiqueta?: string }) {
+  const [hecho, setHecho] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        if (await copiar(texto)) { setHecho(true); setTimeout(() => setHecho(false), 1600); }
+      }}
+      className="inline-flex items-center gap-1.5 rounded-lg border border-linea bg-white px-2.5 py-1.5 text-sm font-medium hover:bg-fondo"
+    >
+      {hecho ? <Check className="size-4 text-emerald-600" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+      <span aria-live="polite">{hecho ? 'Copiado' : etiqueta}</span>
+    </button>
+  );
+}
+
+export function EtiquetaMarca({ nombre }: { nombre: string }) {
+  return <span className="inline-block rounded-md bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand-dark">{nombre}</span>;
+}
+
+export function Aviso({ children }: { children: ReactNode }) {
+  return <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">{children}</p>;
+}
+
+export function Vacio({ children }: { children: ReactNode }) {
+  return <p className="rounded-2xl border border-dashed border-linea bg-white px-6 py-10 text-center text-suave">{children}</p>;
+}
+
+export const tarjeta = 'rounded-2xl border border-linea bg-white p-5 shadow-sm';

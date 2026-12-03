@@ -117,6 +117,17 @@
         "3008"
       ],
       "port": 3008
+    },
+    {
+      "name": "crm",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/crm",
+        "run",
+        "dev"
+      ],
+      "port": 3010
     }
   ]
 }

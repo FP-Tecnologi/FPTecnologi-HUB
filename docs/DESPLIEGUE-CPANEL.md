@@ -259,6 +259,16 @@ Checklist antes de publicar:
 - [ ] Revisar en celular real (menú, hero, botón flotante) y con `prefers-reduced-motion`.
 - [ ] Si el dominio ya tiene WordPress, respaldar antes de reemplazarlo (el sitio actual vive en `companyimc.com/index.html`).
 
+## CRM comercial (`apps/crm`, crm.fptecnologi.com)
+
+Estático, como Quamtu: no ocupa una app de Node en cPanel.
+
+1. En cPanel crea el subdominio `crm.fptecnologi.com` (raíz, p. ej. `public_html/crm`) y activa SSL.
+2. En la API agrega la variable `CRM_ORIGIN=https://crm.fptecnologi.com` y reinicia la app (sin esto el navegador bloquea el login por CORS).
+3. En tu equipo: `cd apps/crm`, crea `.env.production.local` con `NEXT_PUBLIC_API_URL=https://<dominio de la API>` y corre `npm run build`.
+4. Sube el contenido de `apps/crm/out/` (incluye `.htaccess`) a la raíz del subdominio.
+5. Prueba: abre `https://crm.fptecnologi.com`, ingresa con una cuenta comercial y revisa Material y Mis tarjetas.
+
 ## Checklist al desplegar los cambios del 2026-11-06
 
 1. **API (Hostinger)**: actualizar el código y reiniciar. La migración `20261106120000_catalogo_lineas` ya está aplicada en Supabase (si usas otra base, aplícala con

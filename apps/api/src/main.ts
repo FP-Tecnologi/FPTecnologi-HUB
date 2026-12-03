@@ -43,8 +43,13 @@ async function bootstrap() {
   app.use('/uploads', servirDesdeBase(cabeceras));
   // Origen explícito (no '*') + credentials:true — necesario para la cookie
   // httpOnly de "dispositivo confiable" (fetch cross-origin del dashboard).
-  // WEB_ORIGIN = dashboard. PUBLIC_WEB_ORIGINS (coma) = webs públicas estáticas que envían formularios directo a /public/*.
-  const origenes = [process.env.WEB_ORIGIN ?? 'http://localhost:3000', ...(process.env.PUBLIC_WEB_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean)];
+  // WEB_ORIGIN = dashboard. CRM_ORIGIN = CRM comercial (crm.fptecnologi.com, misma sesión).
+  // PUBLIC_WEB_ORIGINS (coma) = webs públicas estáticas que envían formularios directo a /public/*.
+  const origenes = [
+    process.env.WEB_ORIGIN ?? 'http://localhost:3000',
+    process.env.CRM_ORIGIN ?? 'http://localhost:3010',
+    ...(process.env.PUBLIC_WEB_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean),
+  ];
   app.enableCors({ origin: origenes, credentials: true });
   app.useGlobalPipes(
     new ValidationPipe({

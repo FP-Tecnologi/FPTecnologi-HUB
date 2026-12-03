@@ -1,16 +1,39 @@
-# Plan: Espacio Comercial (dashboard) y app CRM (después)
+# Plan: CRM comercial (`apps/crm`, crm.fptecnologi.com)
 
 Decidido el 2026-12-03. Leads (`centralizacion-leads`) queda **fuera**: es otra herramienta.
 
-## Decisión
+## Decisión (actualizada el mismo día)
 
-- **Misma base de datos (Supabase ERP) y misma API.** Nada de base nueva ni sincronización: lo que falte del CRM son
-  tablas nuevas con `marcaId`, como todo lo demás. La base local es solo para desarrollo.
-- **Fase 1:** un espacio Comercial **cerrado** dentro del dashboard actual.
-- **Fase 2 (más adelante):** sacarlo a su propia app `apps/crm` en un subdominio (p. ej. `crm.fptecnologi.com`), consumiendo
-  la misma API. La fase 1 se construye para que ese paso sea solo mover pantallas.
+- **App aparte desde ya:** `apps/crm`, en el subdominio `crm.fptecnologi.com`. El comercial solo ve esa herramienta, sin opciones de tienda ni
+  de web (eso queda para marketing en el dashboard). El admin la maneja desde el dashboard (usuarios, roles, marcas asignadas, material).
+- **Misma base de datos (Supabase ERP) y misma API, con la misma cuenta.** No hay base nueva ni sincronización: lo que falte se agrega como
+  tablas con `marcaId` y endpoints de la API. La base local es solo para desarrollo.
+- **Ve solo sus marcas:** las que tiene asignadas con rol comercial. Si el admin le asigna una marca nueva, aparece sola en el CRM.
+- **Rol comercial = solo CRM.** En el dashboard la vista Comercial sigue existiendo para quien tiene varios roles.
+- Estática (como Quamtu): no ocupa una app de Node en cPanel.
 
-## Lo que ya existe (no se rehace)
+## Hecho (2026-12-03)
+
+- `apps/crm` con ingreso (contraseña + código por correo o app), menú propio y tres pantallas: **Inicio** (marcas asignadas con enlace a
+  su web), **Material de venta** (folletos de todas sus marcas con enlace para el cliente + recursos del equipo de sus marcas y generales,
+  con búsqueda y filtros) y **Mis tarjetas** (tarjeta digital de cada marca, enlace y QR).
+- API: CORS para `CRM_ORIGIN`. Despliegue en `docs/DESPLIEGUE-CPANEL.md` → «CRM comercial».
+
+## Siguiente (en este orden)
+
+1. **Desplegar** en `crm.fptecnologi.com` y probar con una cuenta comercial real.
+2. **Llevar el CRM del dashboard** (embudo, oportunidades, empresas, agenda, reportes) a la app, usando `/crm/global/*`.
+3. **Enlaces y presentaciones por marca:** un apartado donde marketing/admin carga enlaces útiles (web, catálogos, formularios, redes) y
+   presentaciones por marca, y el comercial los copia en un clic. Necesita un modelo nuevo (p. ej. `EnlaceComercial` con `marcaId`).
+4. **Cotizaciones y presupuestos** de sus marcas (los endpoints ya existen por marca).
+5. **Leads del cotizador y contactos web** asignados a él.
+6. **Editar su tarjeta** desde el CRM (hoy solo la ve y comparte).
+7. Si algo pide muchas llamadas por marca, crear su endpoint `/<modulo>/global` como `crm-global.controller.ts`.
+8. En el dashboard, quien solo tiene rol comercial deja de ver el panel y se le muestra el enlace al CRM.
+
+---
+
+## Contexto: lo que ya había en el dashboard
 
 - Vista Comercial como **tercer modo del selector** (AGENTS.md → «Vista Comercial»): sección `COMERCIAL` del
   `nav-manifest.json` con Inicio comercial, CRM, Captación, Cotizaciones, Campañas y mailing, Material de venta (folletos,
@@ -25,38 +48,3 @@ Decidido el 2026-12-03. Leads (`centralizacion-leads`) queda **fuera**: es otra 
 1. El comercial puede cambiar de vista y ver opciones que no son suyas (tienda, web).
 2. Para ver el material o las cotizaciones de otra marca tiene que cambiar la marca activa: se confunde.
 3. El material está repartido (Folletos, Recursos de la marca, Recursos del equipo).
-
-## Fase 1 — tareas
-
-### 1. Espacio cerrado
-- Si **todas** las marcas del usuario tienen rol `comercial`/`jefe_comercial` (y no es super admin): siempre en Comercial,
-  sin selector de vista ni de marca; las rutas fuera de la sección `COMERCIAL` redirigen a `/comercial/inicio`.
-- Quien tenga además otro rol (marketing, admin, dirección) conserva el selector como hoy.
-- La API ya limita por rol (`MarcaRolGuard`); esto es solo para que no se pierdan en el menú.
-- Encabezado propio «Comercial» (sin el nombre de una marca) para que se sienta como otra herramienta.
-
-### 2. Todo multimarca por defecto
-- Endpoints `/<modulo>/global` siguiendo el patrón de `crm-global.controller.ts` (marcas y roles del token, `marcaId IN (…)`,
-  el filtro de la query solo recorta) para: folletos, recursos, cotizaciones, presupuestos, leads del cotizador,
-  contactos web y tickets.
-- En el front, esas páginas usan «Todas mis marcas» por defecto, con filtro y etiqueta de marca por fila. Crear algo nuevo
-  pide la marca en el formulario (no la toma de la marca activa).
-
-### 3. Material de venta en una sola página
-- `/comercial/material`: folletos + recursos de marca + recursos del equipo juntos, con búsqueda y filtros por marca,
-  fabricante y tipo; copiar enlace del folleto para enviarlo al cliente.
-
-### 4. Inicio comercial
-- Lo del día: tareas y seguimientos vencidos, oportunidades por cerrar, leads/contactos nuevos sin atender, por marca.
-- Metas por mes y comparación entre marcas (pendiente ya anotado en PENDIENTES.md).
-
-### 5. Preparar la fase 2
-- Agrupar las rutas que usa Comercial bajo un prefijo estable de la API (o documentar la lista) y no meter lógica de
-  negocio en el front, para que `apps/crm` solo tenga que copiar pantallas.
-
-## Orden sugerido
-1 → 2 (empezar por folletos y recursos) → 3 → 4. Cada paso se verifica (tsc + navegador) y sube a develop/main por separado.
-
-## Abierto
-- ¿Qué roles exactos entran cerrados? Propuesta: `comercial` y `jefe_comercial`; `direccion` mantiene el selector.
-- ¿Qué más necesita el CRM (cotizaciones con PDF, actividades, metas)? Se define al terminar la fase 1.

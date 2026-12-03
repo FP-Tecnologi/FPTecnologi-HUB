@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+
+/* Paleta oficial FPTecnologi & System (Pantone): el CRM es una herramienta del grupo, no de una marca. */
+@theme {
+  --color-brand: #2181af;
+  --color-brand-dark: #155382;
+  --color-brand-petrol: #1c6587;
+  --color-brand-teal: #18778b;
+  --color-tinta: #142033;
+  --color-suave: #5b6576;
+  --color-linea: #e3e7ee;
+  --color-fondo: #f5f7fa;
+  --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html { color-scheme: light; }
+body { background: var(--color-fondo); color: var(--color-tinta); }
+
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }

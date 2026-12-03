@@ -1,0 +1,25 @@
+{
+  "name": "fptecnologi-crm",
+  "private": true,
+  "version": "0.1.0",
+  "description": "CRM del equipo comercial (crm.fptecnologi.com): material, tarjetas y enlaces de las marcas asignadas. Usa la API central.",
+  "scripts": {
+    "dev": "next dev --port 3010",
+    "build": "next build --webpack",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "lucide-react": "^1.82.0",
+    "next": "^16.4.6",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.9.0"
+  }
+}

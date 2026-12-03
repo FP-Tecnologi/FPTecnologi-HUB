@@ -112,6 +112,11 @@ ruta, otro grupo); el original lleva `ocultoAComercial` y se oculta en la vista 
 `setActiveMarcaId(id, { mantenerVista })`. Cada página muestra «Marca: X» (PageHead). CRM multimarca: `/crm/global/{oportunidades,agenda,reportes}` (sin `MarcaRolGuard`; marcas y
 roles del token, el filtro solo recorta). El front elige alcance con `useAlcanceMarcas` (Esta marca / Todas mis marcas) y abre fichas de otra marca con `setMarcaForzada` (`useFichaOportunidad`).
 
+## CRM comercial (`apps/crm`, crm.fptecnologi.com)
+
+App aparte para el equipo comercial (decidido 2026-12-03): estática, misma API y misma cuenta, sin base propia ni selector de marca (muestra todas las
+marcas asignadas). CORS por `CRM_ORIGIN`. Detalle en `apps/crm/AGENTS.md`; plan en `docs/PLAN-ESPACIO-COMERCIAL.md`.
+
 ## Recursos del equipo (dashboard)
 
 Biblioteca interna de todas las áreas y marcas (`/recursos`, API `/recursos-equipo`, modelos `RecursoEquipo` + `RecursoEquipoArchivo`): logos, plantillas de correo y documentos, etc. No lleva `marcaId` (es global; `marcaRef` solo etiqueta la marca) y no usa `MarcaRolGuard`: cualquier usuario con sesión ve, descarga y sube; edita o borra quien lo subió o un admin. Los bytes van en Postgres (tope 25 MB). No confundir con «Web → Recursos» (intranet de socios externos, `/recursos` de la API).
