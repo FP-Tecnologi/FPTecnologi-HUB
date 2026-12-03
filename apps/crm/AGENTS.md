@@ -13,6 +13,8 @@ vienen de la **API central** (`NEXT_PUBLIC_API_URL`) con la misma cuenta del das
   `setMarcaForzada` (ficha de otra marca) manda sobre ella sin pisarla. `usePorMarca` (`src/lib/porMarca.ts`) junta lo mismo de cada marca.
 - **Sesión:** tokens en `localStorage` (`crm:auth:*`), renovación automática ante un 401; si no se puede renovar, vuelve a `/ingresar/`.
 - **CORS:** la API acepta el origen `CRM_ORIGIN` (en local, `http://localhost:3010`).
+- **Tutorial guiado** (`components/tutorial/`): pasos por ruta en `pasos.ts`; se abre solo la primera vez en cada módulo y con el botón
+  «Tutorial» de la cabecera. Al cambiar o agregar una pantalla, actualizar sus pasos. Orden del menú: Inicio, Ventas, Campañas, Material, Captación.
 - Pantallas (menú `MENU` en `Shell.tsx`): `/inicio` (incluye las metas del mes de cada marca, `components/MisMetas.tsx`); **Captación** `/leads`, `/contactos` (bandejas de la web, sin reclamos; también siguen en el dashboard); **Ventas** `/embudo`, `/oportunidades`, `/empresas`, `/cotizaciones`, `/presupuestos` (comercial, jefe y admin, como la API; el menú oculta a cada rol lo que la API le niega), `/agenda`, `/reportes` (una ruta
   por pantalla: jefe comercial/dirección/admin de la marca ven la del equipo, el comercial la suya, `screens/pages/crm/rutas.tsx`);
   **Campañas** `/landings`, `/mailing`, `/revision` (solo jefe comercial o admin); **Material de venta** `/recursos` (área Comercial por

@@ -16,6 +16,7 @@ import { Dropdown } from '@/components/Dropdown';
 import { Avatar } from '@/components/Avatar';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
+import { BotonTutorial, Tutorial } from '@/components/tutorial/Tutorial';
 
 /** Menú del CRM. Para agregar una pantalla: su ruta aquí (con barra final) y un ícono de components/Icon.tsx. */
 const MENU: { seccion: string; items: { href: string; titulo: string; icono: string; roles?: string[] }[] }[] = [
@@ -23,14 +24,6 @@ const MENU: { seccion: string; items: { href: string; titulo: string; icono: str
     seccion: 'Comercial',
     items: [
       { href: '/inicio/', titulo: 'Inicio', icono: 'home' },
-    ],
-  },
-  {
-    seccion: 'Captación',
-    items: [
-      // Bandejas de la web: la API las da a comercial, jefe comercial y admin.
-      { href: '/leads/', titulo: 'Leads del cotizador', icono: 'users-group', roles: ['comercial', 'jefe_comercial', 'admin'] },
-      { href: '/contactos/', titulo: 'Contactos web', icono: 'send', roles: ['comercial', 'jefe_comercial', 'admin'] },
     ],
   },
   {
@@ -61,6 +54,14 @@ const MENU: { seccion: string; items: { href: string; titulo: string; icono: str
       { href: '/recursos/', titulo: 'Recursos', icono: 'folders' },
       { href: '/folletos/', titulo: 'Folletos', icono: 'files', roles: ['comercial', 'jefe_comercial', 'admin'] },
       { href: '/tarjetas/', titulo: 'Mi tarjeta digital', icono: 'id' },
+    ],
+  },
+  {
+    seccion: 'Captación',
+    items: [
+      // Bandejas de la web: la API las da a comercial, jefe comercial y admin.
+      { href: '/leads/', titulo: 'Leads del cotizador', icono: 'users-group', roles: ['comercial', 'jefe_comercial', 'admin'] },
+      { href: '/contactos/', titulo: 'Contactos web', icono: 'send', roles: ['comercial', 'jefe_comercial', 'admin'] },
     ],
   },
 ];
@@ -174,6 +175,7 @@ function Header({ onMenu, apariencia }: { onMenu: () => void; apariencia: Return
         {BURGER}
       </button>
       <span className="ax-header__spacer"></span>
+      <BotonTutorial />
       <button type="button" className="ax-theme-toggle ax-icon-btn" onClick={apariencia.alternarTema} aria-pressed={apariencia.oscuro} aria-label="Modo oscuro">
         {apariencia.oscuro ? SOL : LUNA}
       </button>
@@ -238,6 +240,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </main>
         </div>
       </div>
+      <Tutorial />
     </>
   );
 }
