@@ -31,6 +31,9 @@ const MENU: { seccion: string; items: { href: string; titulo: string; icono: str
       { href: '/embudo/', titulo: 'Embudo', icono: 'layout-grid' },
       { href: '/oportunidades/', titulo: 'Oportunidades', icono: 'diamond' },
       { href: '/empresas/', titulo: 'Empresas y contactos', icono: 'users-group' },
+      // La API de cotizaciones y presupuestos admite comercial y admin (no jefe comercial ni dirección).
+      { href: '/cotizaciones/', titulo: 'Cotizaciones', icono: 'article', roles: ['comercial', 'admin'] },
+      { href: '/presupuestos/', titulo: 'Presupuestos', icono: 'files', roles: ['comercial', 'admin'] },
       { href: '/agenda/', titulo: 'Agenda', icono: 'book' },
       { href: '/reportes/', titulo: 'Reportes', icono: 'article' },
     ],
