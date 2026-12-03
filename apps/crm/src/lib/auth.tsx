@@ -4,7 +4,7 @@
  * El CRM trabaja con TODAS las marcas donde el usuario tiene un rol comercial, sin selector de marca.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, EVENTO_SESION_CERRADA, tokenStore } from './api';
+import { ApiError, api, EVENTO_SESION_CERRADA, tokenStore } from './api';
 
 export { ApiError } from './api';
 
@@ -36,6 +36,9 @@ interface AuthValue {
   cargando: boolean;
   /** Ya se sabe qué marcas tiene (antes de esto no se puede decidir si tiene acceso). */
   marcasListas: boolean;
+  /** No se pudieron pedir las marcas por red o por la API: no significa que no tenga acceso. */
+  sinConexion: boolean;
+  reintentar: () => Promise<void>;
   // Mismos nombres que el AuthContext del dashboard: las pantallas de ingreso son copia de las suyas.
   login: (email: string, password: string) => Promise<ResultadoLogin>;
   verifyOtp: (email: string, codigo: string, trustDevice?: boolean) => Promise<void>;
@@ -53,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [marcas, setMarcas] = useState<MarcaAsignada[]>([]);
   const [marcasListas, setMarcasListas] = useState(false);
   const [cargando, setCargando] = useState(true);
+  const [sinConexion, setSinConexion] = useState(false);
 
   const limpiar = useCallback(() => {
     tokenStore.clear();
@@ -60,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUsuario(null);
     setMarcas([]);
     setMarcasListas(false);
+    setSinConexion(false);
   }, []);
 
   const cargarMarcas = useCallback(async () => {
@@ -69,8 +74,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         api.get<{ superAdmin?: boolean }>('/usuarios/me/seguridad').catch(() => ({ superAdmin: false })),
       ]);
       setMarcas(seg.superAdmin ? lista : lista.filter((m) => ROLES_CRM.includes(m.rol.nombre.toLowerCase())));
-    } catch {
+      setSinConexion(false);
+    } catch (e) {
       setMarcas([]);
+      // 401 y 403 son una respuesta sobre la cuenta; lo demás (sin red, 429, 5xx) es un fallo pasajero.
+      setSinConexion(!(e instanceof ApiError && (e.statusCode === 401 || e.statusCode === 403)));
     } finally {
       setMarcasListas(true);
     }
@@ -129,9 +137,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     limpiar();
   }, [limpiar]);
 
+  const reintentar = useCallback(async () => {
+    setMarcasListas(false);
+    await cargarMarcas();
+  }, [cargarMarcas]);
+
   const value = useMemo<AuthValue>(
-    () => ({ usuario, marcas, cargando, marcasListas, login, verifyOtp, verifyTotp, requestPasswordReset, confirmPasswordReset, salir }),
-    [usuario, marcas, cargando, marcasListas, login, verifyOtp, verifyTotp, requestPasswordReset, confirmPasswordReset, salir],
+    () => ({ usuario, marcas, cargando, marcasListas, sinConexion, reintentar, login, verifyOtp, verifyTotp, requestPasswordReset, confirmPasswordReset, salir }),
+    [usuario, marcas, cargando, marcasListas, sinConexion, reintentar, login, verifyOtp, verifyTotp, requestPasswordReset, confirmPasswordReset, salir],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
