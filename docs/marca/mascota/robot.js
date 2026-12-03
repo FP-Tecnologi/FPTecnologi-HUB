@@ -6,6 +6,9 @@
   const FP = "M159.96,192.44h-22.59l17.17-67.36c2.11-8.26,6.73-15.34,13.88-21.26,7.14-5.91,14.76-8.87,22.85-8.87h58.09l-5.87,23.02h-58.09c-1.72,0-3.4.68-5.03,2.03s-2.71,3.05-3.23,5.08l-17.17,67.36ZM178.55,132.19h61.32l-5.87,23.02h-61.32l5.87-23.02Z M271.39,231.93h-33.89l-8.65,33.85h-22.59l14.52-56.86h56.48c2.15,0,4.25-.85,6.29-2.54,2.04-1.69,3.39-3.78,4.03-6.26.22-.86.32-1.65.32-2.37,0-1.49-.39-2.8-1.16-3.93-1.2-1.67-2.88-2.5-5.03-2.5h-56.48l5.87-23.02h56.48c8.52,0,14.97,3.11,19.36,9.34,2.88,4.2,4.32,8.91,4.32,14.15,0,2.62-.37,5.39-1.1,8.33-2.24,8.71-7.13,16.19-14.68,22.44-7.55,6.25-15.59,9.38-24.11,9.38Z";
 
   const VERSIONES = { cuerpo: "Cuerpo completo", cabeza: "Solo cabeza" };
+  const ESTILOS_OJOS = { brillante: "Brillante", led: "LED", anillo: "Anillo", pixel: "Pixel" };
+  // Tamaño de la pupila segun el estado (1 = normal)
+  const PUPILA = { sorpresa: 0.66, escuchando: 1.2, curioso: 1.18, presentando: 1.1, concentrado: 0.8, molesto: 0.75, triste: 1.15 };
   const LIENZO = { cuerpo: [10, -30, 590, 670], cabeza: [75, 0, 465, 360] };
 
   // Brazos: [codoX, codoY, manoX, manoY, giro]. Piernas: [rodillaX, rodillaY, pieX, pieY, giro]
@@ -61,7 +64,7 @@
   });
 
   // Ojos: [medio ancho, alto interior, alto exterior, parte baja]. Se transforman de uno a otro.
-  const OJOS = { normal: [21, 27, 27, 27], grande: [25, 34, 34, 34], feliz: [28, 22, 22, -11], cerrado: [23, -5, -5, 13], enojado: [25, 3, 27, 23], triste: [23, 26, 4, 21], entrecerrado: [24, 6, 6, 17], equis: [21, 27, 27, 27], corazon: [21, 27, 27, 27], espiral: [21, 27, 27, 27] };
+  const OJOS = { normal: [25, 32, 32, 32], grande: [28, 38, 38, 38], feliz: [28, 22, 22, -11], cerrado: [23, -5, -5, 13], enojado: [25, 3, 27, 23], triste: [23, 26, 4, 21], entrecerrado: [24, 6, 6, 17], equis: [21, 27, 27, 27], corazon: [21, 27, 27, 27], espiral: [21, 27, 27, 27] };
   // Cejas: [visibles, alto izq, giro izq, alto der, giro der] (giro positivo baja la punta interior)
   const CEJAS = { enojado: [1, 8, 20, 8, 20], molesto: [1, 9, 22, 9, 22], concentrado: [1, 8, 14, 8, 14], triste: [1, 2, -18, 2, -18], sorpresa: [1, -12, -4, -12, -4], pensando: [1, 2, 6, -12, -10], curioso: [1, 2, 0, -14, -12], error: [1, 4, -14, 4, -14], escuchando: [1, -8, -3, -8, -3], bostezo: [1, -6, -10, -6, -10] };
   const RUBOR = { timido: 1, amor: 0.9, risa: 0.55, saludo: 0.35, exito: 0.4, celebrando: 0.4, guino: 0.35, innovando: 0.3 };
@@ -79,21 +82,44 @@
   const defs = (id) => `<defs>
 <radialGradient id="${id}b" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#eef2fb"/><stop offset="1" stop-color="#aebcda"/></radialGradient>
 <linearGradient id="${id}a" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#2f86ff"/><stop offset=".55" stop-color="${AZUL}"/><stop offset="1" stop-color="${AZUL_OSC}"/></linearGradient>
+<linearGradient id="${id}i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a79d8"/><stop offset=".5" stop-color="#17c4f5"/><stop offset="1" stop-color="#a6fbff"/></linearGradient>
 <linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2a55"/><stop offset=".6" stop-color="${TINTA}"/><stop offset="1" stop-color="#050818"/></linearGradient></defs>`;
 
   // v = [medio ancho, alto interior, alto exterior, parte baja]; lado 1 = ojo izquierdo de la pantalla
-  function ojo(tipo, v, x, y, sy, t, lado) {
-    if (tipo === "equis") return L(`M${x - 17} ${y - 17}L${x + 17} ${y + 17}M${x + 17} ${y - 17}L${x - 17} ${y + 17}`, CIAN, 20, 'opacity=".22"') + L(`M${x - 17} ${y - 17}L${x + 17} ${y + 17}M${x + 17} ${y - 17}L${x - 17} ${y + 17}`, CIAN, 12);
-    if (tipo === "corazon") return en(x, y, 1.9 + 0.22 * Math.max(0, Math.sin(t * 7)), P(CORAZON, "#ff4f86") + C(-6, -6, 3, "#ffd0de"));
-    if (tipo === "espiral") return en(x, y, 2.8, L("M0 0A2 2 0 0 1 4 0A4 4 0 0 1 -4 0A6 6 0 0 1 8 0A8 8 0 0 1 -8 0", CIAN, 2.6), t * 360 * lado);
+  // o = { id, estilo, gx, gy (mirada), pupila }
+  function ojo(tipo, v, x, y, sy, t, lado, o) {
+    const aspa = `M${x - 17} ${y - 17}L${x + 17} ${y + 17}M${x + 17} ${y - 17}L${x - 17} ${y + 17}`;
+    if (tipo === "equis") return L(aspa, CIAN, 20, 'opacity=".22"') + L(aspa, CIAN, 12);
+    if (tipo === "corazon") return en(x, y, 2.2 + 0.25 * Math.max(0, Math.sin(t * 7)), P(CORAZON, "#ff4f86") + C(-6, -6, 3.2, "#fff") + C(5, -2, 1.5, "#ffd0de"));
+    if (tipo === "espiral") return en(x, y, 3, L("M0 0A2 2 0 0 1 4 0A4 4 0 0 1 -4 0A6 6 0 0 1 8 0A8 8 0 0 1 -8 0", CIAN, 2.6), t * 360 * lado);
     let [w, ti, te, b] = v;
     // El parpadeo solo aplasta los ojos abiertos
     if (b > 0 && ti > 0 && te > 0) { const k = Math.max(0.04, sy); ti *= k; te *= k; b *= k; }
-    const ti_ = lado === 1 ? te : ti, td = lado === 1 ? ti : te;
-    const forma = `M${n(-w)} 0C${n(-w)} ${n(-1.33 * ti_)} ${n(w)} ${n(-1.33 * td)} ${n(w)} 0C${n(w)} ${n(1.33 * b)} ${n(-w)} ${n(1.33 * b)} ${n(-w)} 0Z`;
-    const luz = Math.max(0, Math.min(1, (Math.min(ti, te) + b - 28) / 18));
-    return `<g transform="translate(${n(x)} ${n(y)})">${L(forma, CIAN, 17, 'opacity=".18"')}${P(forma, CIAN, `stroke="${CIAN}" stroke-width="7" stroke-linejoin="round"`)}`
-      + (luz ? `<g opacity="${n(luz)}"><ellipse cx="7" cy="-9" rx="6.5" ry="8.5" fill="#eafdff"/><circle cx="-7" cy="11" r="3.2" fill="#eafdff"/></g>` : "") + "</g>";
+    const izq = lado === 1 ? te : ti, der = lado === 1 ? ti : te;
+    const forma = `M${n(-w)} 0C${n(-w)} ${n(-1.33 * izq)} ${n(w)} ${n(-1.33 * der)} ${n(w)} 0C${n(w)} ${n(1.33 * b)} ${n(-w)} ${n(1.33 * b)} ${n(-w)} 0Z`;
+    // Cuanto de abierto esta: los detalles se desvanecen al cerrarse
+    const abierto = Math.max(0, Math.min(1, ((ti + te) / 2 + b - 24) / 18));
+    const clip = `${o.id}o${lado > 0 ? 1 : 2}`;
+    const halo = L(forma, CIAN, 19, 'opacity=".12"') + L(forma, CIAN, 13, 'opacity=".2"');
+    const solido = P(forma, CIAN, `stroke="${CIAN}" stroke-width="7" stroke-linejoin="round"`);
+    // El iris se adelanta a la mirada, como si hubiera profundidad
+    const ix = o.gx * 0.3, iy = o.gy * 0.3 + 1 + (b - (ti + te) / 2) * 0.35, k = o.pupila;
+    const reflejos = `<ellipse cx="${n(ix * 0.4 + 8)}" cy="${n(iy * 0.4 - 12)}" rx="7.5" ry="9.5" fill="#fff" transform="rotate(18 ${n(ix * 0.4 + 8)} ${n(iy * 0.4 - 12)})"/>${C(ix * 0.4 - 9, iy * 0.4 + 11, 3.8, "#fff")}${C(ix * 0.4 + 11, iy * 0.4 + 4, 1.8, "#fff")}`;
+    let dentro = "", base = solido;
+    if (o.estilo === "brillante") {
+      base = solido + P(forma, `url(#${o.id}i)`, `opacity="${n(abierto)}"`);
+      dentro = `<ellipse cx="${n(ix)}" cy="${n(iy)}" rx="${n(15 * k)}" ry="${n(19 * k)}" fill="#0753a8"/><ellipse cx="${n(ix)}" cy="${n(iy)}" rx="${n(9 * k)}" ry="${n(12 * k)}" fill="#04132f"/>`
+        + L(`M${n(ix - 12)} ${n(iy + 17)}Q${n(ix)} ${n(iy + 27)} ${n(ix + 12)} ${n(iy + 17)}`, "#d6feff", 4, 'opacity=".85"') + reflejos;
+    } else if (o.estilo === "anillo") {
+      base = P(forma, abierto > 0.5 ? "#06214a" : CIAN, `stroke="${CIAN}" stroke-width="8" stroke-linejoin="round"`);
+      dentro = `<ellipse cx="${n(ix)}" cy="${n(iy)}" rx="${n(10 * k)}" ry="${n(13 * k)}" fill="${CIAN}"/>` + C(ix + 4, iy - 5, 3.6, "#fff") + C(ix - 4, iy + 5, 1.6, "#fff");
+    } else if (o.estilo === "pixel") {
+      let rejilla = "";
+      for (let i = -42; i <= 42; i += 9) rejilla += `M${i} -48V48M-34 ${i}H34`;
+      dentro = reflejos + L(rejilla, TINTA, 2.2, 'opacity=".75"');
+    } else dentro = reflejos;
+    return `<g transform="translate(${n(x)} ${n(y)})">${halo}${base}`
+      + (abierto > 0.02 ? `<clipPath id="${clip}"><path d="${forma}"/></clipPath><g clip-path="url(#${clip})" opacity="${n(abierto)}">${dentro}</g>` : "") + "</g>";
   }
 
   function mano(forma, x, y, giro, lado, id) {
@@ -195,7 +221,7 @@
       this.semilla = semilla;
       this.t = 0; this.v = {}; this.y = 0; this.vy = 0; this.sq = 0; this.sqv = 0;
       this.parpadeo = 2.2; this.gesto = 3; this.vistazo = [0, 0];
-      this.objetivo = null; this.voz = null; this.micro = null; this.proximoMicro = 3;
+      this.objetivo = null; this.voz = null; this.estilo = "brillante"; this.micro = null; this.proximoMicro = 3;
       this.setEstado("reposo");
     }
     azar() { this.semilla = (this.semilla * 16807) % 2147483647; return this.semilla / 2147483647; }
@@ -256,6 +282,7 @@
       nombres.forEach((nombre, i) => OJOS[nombre].forEach((v, j) => this.resorte(`o${i}${j}`, v, dt, 380, 27)));
       cejas.forEach((v, i) => this.resorte("cj" + i, v, dt, 260, 22));
       this.resorte("rubor", RUBOR[this.nombre] || 0, dt, 60, 15);
+      this.resorte("pupila", (PUPILA[this.nombre] || 1) + (micro === "curioso" ? 0.15 : 0), dt, 120, 14);
 
       const boca = [...bocaMeta];
       if (e.rie) boca[2] += Math.sin(t * 17) * 12;
@@ -297,9 +324,9 @@
       const [w, arriba, abajo] = [v("b0"), v("b1"), v("b2")], bx = 300 + mx, by = 238 + my;
       const dBoca = `M${n(bx - w)} ${n(by)}C${n(bx - w * 0.5)} ${n(by + arriba)} ${n(bx + w * 0.5)} ${n(by + arriba)} ${n(bx + w)} ${n(by)}C${n(bx + w * 0.7)} ${n(by + abajo)} ${n(bx - w * 0.7)} ${n(by + abajo)} ${n(bx - w)} ${n(by)}Z`;
       const tipos = this.tipos || e.ojos;
-      const ojoN = (i) => ojo(tipos[i], [0, 1, 2, 3].map((j) => v(`o${i}${j}`)), (i ? 356 : 244) + mx, 192 + my, sy, t, i ? -1 : 1);
+      const ojoN = (i) => ojo(tipos[i], [0, 1, 2, 3].map((j) => v(`o${i}${j}`)), (i ? 356 : 244) + mx, 192 + my, sy, t, i ? -1 : 1, { id, estilo: this.estilo, gx: mx, gy: my, pupila: v("pupila") || 1 });
       const op = Math.max(0, Math.min(1, v("cj0")));
-      const ceja = (i) => { const x = (i ? 356 : 244) + mx, y = 146 + my + v("cj" + (1 + i * 2)), g = v("cj" + (2 + i * 2)) * (i ? -1 : 1); return `<g transform="rotate(${n(g)} ${n(x)} ${n(y)})">${L(`M${n(x - 19)} ${n(y + 3)}Q${n(x)} ${n(y - 6)} ${n(x + 19)} ${n(y + 3)}`, CIAN, 8)}</g>`; };
+      const ceja = (i) => { const x = (i ? 356 : 244) + mx, y = 141 + my + v("cj" + (1 + i * 2)), g = v("cj" + (2 + i * 2)) * (i ? -1 : 1); return `<g transform="rotate(${n(g)} ${n(x)} ${n(y)})">${L(`M${n(x - 19)} ${n(y + 3)}Q${n(x)} ${n(y - 6)} ${n(x + 19)} ${n(y + 3)}`, CIAN, 8)}</g>`; };
       const rubor = Math.max(0, v("rubor"));
       const mejilla = (x) => [[27, 14, 0.14], [19, 10, 0.2], [11, 6, 0.34]].map(([rx, ry, a]) => `<ellipse cx="${n(x + mx)}" cy="${n(235 + my)}" rx="${rx}" ry="${ry}" fill="#ff5c9a" opacity="${n(a * rubor)}"/>`).join("");
       const lengua = abajo - arriba > 24 ? P(`M${n(bx - w * 0.5)} ${n(by + abajo * 0.62)}Q${n(bx)} ${n(by + abajo * 0.3)} ${n(bx + w * 0.5)} ${n(by + abajo * 0.62)}Q${n(bx)} ${n(by + abajo * 0.85)} ${n(bx - w * 0.5)} ${n(by + abajo * 0.62)}Z`, "#0b8fc4") : "";
@@ -342,6 +369,7 @@
 
   function pose(version, estado, opciones = {}) {
     const m = new Motor(version);
+    if (opciones.estilo) m.estilo = opciones.estilo;
     m.setEstado(estado);
     m.e = { ...m.e, salto: null };
     m.vy = 0;
@@ -358,7 +386,7 @@
     let motor, raf = 0, ultimo = 0, visible = true, observador;
     const r = { reaccion: null, encima: 0, clics: [], puntero: null, movido: ahora(), roce: 0, antes: null, fijo: null };
     const quieto = matchMedia("(prefers-reduced-motion: reduce)");
-    const opSvg = () => ({ ancho: op.tamano, sombra: op.sombra });
+    const opSvg = () => ({ ancho: op.tamano, sombra: op.sombra, estilo: op.estilo });
 
     function bucle(ms) {
       raf = requestAnimationFrame(bucle);
@@ -384,6 +412,7 @@
         motor.mirar(vx + ((r.puntero.x - c.left) / c.width) * vw, vy + ((r.puntero.y - c.top) / c.height) * vh);
       } else motor.mirar(null);
       motor.voz = op.voz;
+      motor.estilo = op.estilo || "brillante";
       motor.paso(dt / 2); motor.paso(dt / 2);
       el.innerHTML = motor.svg(opSvg());
     }
@@ -446,13 +475,13 @@
     };
   }
 
-  globalThis.FepiRobot = { ESTADOS, VERSIONES, Motor, pose, montar };
+  globalThis.FepiRobot = { ESTADOS, VERSIONES, ESTILOS_OJOS, Motor, pose, montar };
 
   if (globalThis.customElements && !customElements.get("fepi-robot")) {
     customElements.define("fepi-robot", class extends HTMLElement {
-      static observedAttributes = ["version", "estado", "tamano", "juego"];
+      static observedAttributes = ["version", "estado", "tamano", "juego", "ojos"];
       opciones() {
-        return { version: this.getAttribute("version") || "cuerpo", estado: this.getAttribute("estado") || "reposo", tamano: Number(this.getAttribute("tamano")) || 320, juego: this.hasAttribute("juego") };
+        return { version: this.getAttribute("version") || "cuerpo", estado: this.getAttribute("estado") || "reposo", tamano: Number(this.getAttribute("tamano")) || 320, juego: this.hasAttribute("juego"), estilo: this.getAttribute("ojos") || "brillante" };
       }
       connectedCallback() { this.style.display = "inline-block"; this.control = montar(this, this.opciones()); }
       disconnectedCallback() { this.control?.destruir(); this.control = null; }
