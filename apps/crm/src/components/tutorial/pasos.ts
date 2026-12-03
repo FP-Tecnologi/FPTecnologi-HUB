@@ -75,7 +75,7 @@ export const TUTORIALES: Record<string, Paso[]> = {
   ],
   '/recursos': [
     titulo('La biblioteca del equipo: presentaciones, plantillas, fichas y logos.'),
-    { titulo: 'Encuentra el archivo', texto: 'Busca por nombre o usa los filtros.', sel: '[aria-label="Buscar recursos"]' },
+    { titulo: 'Encuentra el archivo', texto: 'Busca por nombre o filtra por marca y tipo de recurso.', sel: '[aria-label="Buscar recursos"]' },
     { titulo: 'Descarga o comparte', texto: 'Abre un recurso para verlo, descargarlo o copiar su enlace.', sel: '[aria-label="Archivos"]' },
     { titulo: 'Sube material', texto: 'Comparte con el equipo lo que sirva para vender.', boton: 'Subir archivos' },
   ],

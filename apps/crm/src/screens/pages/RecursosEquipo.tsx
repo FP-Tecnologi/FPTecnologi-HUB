@@ -1,6 +1,6 @@
 'use client';
 /*
- * FPTecnologi CRM — Recursos (copia de la pantalla del dashboard; en el CRM el área por defecto es Comercial).
+ * FPTecnologi CRM — Recursos (copia de la pantalla del dashboard; en el CRM solo el material comercial, filtrado por marca y tipo; lo que se sube queda en el área Comercial).
  * GET/POST /recursos-equipo. Biblioteca interna compartida por TODAS las áreas y
  * marcas: logos en todos los formatos, plantillas de correo y de documentos, imágenes, presentaciones… Cualquier usuario
  * con sesión ve, descarga y sube; editar o borrar lo hace quien lo subió o un administrador. No confundir con
@@ -38,7 +38,8 @@ interface MarcaLite { id: string; nombre: string }
 interface Datos { items: Recurso[]; marcas: MarcaLite[] }
 interface Meta { titulo: string; descripcion: string; area: string; categoria: string; variante: string; marcaRef: string; etiquetas: string }
 
-const AREAS: Record<string, string> = { GENERAL: 'General', MARKETING: 'Marketing', COMERCIAL: 'Comercial', VENTAS: 'Ventas', SOPORTE: 'Soporte', LOGISTICA: 'Logística', FINANZAS: 'Finanzas' };
+/** El CRM solo muestra el material útil para vender; el resto de áreas se ve en el dashboard. */
+const AREAS_CRM = ['COMERCIAL', 'VENTAS', 'GENERAL'];
 const CATEGORIAS: Record<string, string> = { LOGOS: 'Logos', IMAGENES: 'Imágenes', CORREOS: 'Plantillas de correo', DOCUMENTOS: 'Documentos', PLANTILLAS: 'Plantillas', PRESENTACIONES: 'Presentaciones', PRESUPUESTOS: 'Plantillas de presupuesto', FICHAS: 'Fichas técnicas', VIDEOS: 'Videos y audio', TIPOGRAFIAS: 'Tipografías', OTROS: 'Otros' };
 const ORDENES = { recientes: 'Más recientes', nombre: 'Nombre (A–Z)', tamano: 'Más pesados', descargas: 'Más descargados' } as const;
 type Orden = keyof typeof ORDENES;
@@ -135,7 +136,6 @@ export function RecursosEquipo() {
   const [aviso, setAviso] = useState('');
   // filtros
   const [q, setQ] = useState('');
-  const [area, setArea] = useState('');
   const [categoria, setCategoria] = useState('');
   const [marca, setMarca] = useState('');
   const [soloMios, setSoloMios] = useState(false);
@@ -148,7 +148,8 @@ export function RecursosEquipo() {
 
   const cargar = useCallback(async () => {
     try {
-      setDatos(await api.get<Datos>('/recursos-equipo'));
+      const d = await api.get<Datos>('/recursos-equipo');
+      setDatos({ ...d, items: d.items.filter((r) => AREAS_CRM.includes(r.area)) });
       setError('');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'No se pudo cargar la biblioteca.');
@@ -165,14 +166,14 @@ export function RecursosEquipo() {
   }, [datos.items]);
 
   const conteo = useMemo(() => {
-    const por = (campo: 'area' | 'categoria') => datos.items.reduce<Record<string, number>>((m, r) => ({ ...m, [r[campo]]: (m[r[campo]] ?? 0) + 1 }), {});
-    return { area: por('area'), categoria: por('categoria') };
+    const por = (clave: (r: Recurso) => string) => datos.items.reduce<Record<string, number>>((m, r) => ({ ...m, [clave(r)]: (m[clave(r)] ?? 0) + 1 }), {});
+    return { marca: por((r) => r.marcaRef || '_general'), categoria: por((r) => r.categoria) };
   }, [datos.items]);
 
   const visibles = useMemo(() => {
     const t = q.trim().toLowerCase();
     const lista = datos.items.filter((r) =>
-      (!area || r.area === area) && (!categoria || r.categoria === categoria) &&
+      (!categoria || r.categoria === categoria) &&
       (!marca || (marca === '_general' ? !r.marcaRef : r.marcaRef === marca)) &&
       (!soloMios || r.subidoPorId === user?.id) &&
       (!t || `${r.titulo} ${r.descripcion ?? ''} ${r.variante ?? ''} ${r.marcaNombre ?? ''} ${r.etiquetas.join(' ')} ${r.nombreOriginal} ${r.subidoPorNombre}`.toLowerCase().includes(t)));
@@ -183,10 +184,10 @@ export function RecursosEquipo() {
       descargas: (a, b) => b.descargas - a.descargas,
     };
     return [...lista].sort(cmp[orden]);
-  }, [datos.items, q, area, categoria, marca, soloMios, orden, user?.id]);
+  }, [datos.items, q, categoria, marca, soloMios, orden, user?.id]);
 
-  const hayFiltros = !!(q || area || categoria || marca || soloMios);
-  const limpiar = () => { setQ(''); setArea(''); setCategoria(''); setMarca(''); setSoloMios(false); };
+  const hayFiltros = !!(q || categoria || marca || soloMios);
+  const limpiar = () => { setQ(''); setCategoria(''); setMarca(''); setSoloMios(false); };
 
   async function descargar(r: Recurso) {
     try {
@@ -237,7 +238,7 @@ export function RecursosEquipo() {
     <>
       <PageHead sinMarca
         title="Recursos"
-        subtitle="Presentaciones, plantillas de presupuesto, correos de ejemplo, fichas técnicas y logos de todas las marcas. Sube lo que le sirva al equipo y descarga lo que necesites."
+        subtitle="Presentaciones, plantillas de presupuesto, correos de ejemplo, fichas técnicas y logos de todas las marcas. Elige la marca y el tipo, y descarga lo que necesites."
         actions={<button type="button" className="ax-btn ax-btn--primary" onClick={() => setSubiendoAbierto(true)}><span className="ax-btn__label">Subir archivos</span></button>}
       />
 
@@ -247,16 +248,8 @@ export function RecursosEquipo() {
       <div style={{ display: 'flex', gap: 'var(--ax-space-5)', alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <aside className="ax-card" aria-label="Filtros" style={{ flex: '0 0 230px', maxWidth: '100%', minWidth: 200 }}>
           <div className="ax-card__body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-4)' }}>
-            {grupo('Área', AREAS, conteo.area, area, setArea)}
+            {grupo('Marca', { ...Object.fromEntries(datos.marcas.map((m) => [m.id, m.nombre])), _general: 'General (sin marca)' }, conteo.marca, marca, setMarca)}
             {grupo('Tipo de recurso', CATEGORIAS, conteo.categoria, categoria, setCategoria)}
-            <div>
-              <label className="ax-label" htmlFor="rq-marca">Marca</label>
-              <select id="rq-marca" className="ax-input" value={marca} onChange={(e) => setMarca(e.target.value)}>
-                <option value="">Todas las marcas</option>
-                <option value="_general">General (sin marca)</option>
-                {datos.marcas.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}
-              </select>
-            </div>
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 'var(--ax-text-sm)' }}>
               <input type="checkbox" checked={soloMios} onChange={(e) => setSoloMios(e.target.checked)} /> Solo lo que yo subí
             </label>
@@ -295,7 +288,7 @@ export function RecursosEquipo() {
                       {r.marcaNombre && <span className="ax-badge ax-badge--accent">{r.marcaNombre}</span>}
                       {r.variante && <span className="ax-badge">{r.variante}</span>}
                     </div>
-                    <div style={{ fontSize: 'var(--ax-text-xs)', color: 'var(--ax-text-subtle)' }}>.{r.ext} · {peso(r.bytes)} · {AREAS[r.area] ?? r.area}</div>
+                    <div style={{ fontSize: 'var(--ax-text-xs)', color: 'var(--ax-text-subtle)' }}>.{r.ext} · {peso(r.bytes)}</div>
                     <div style={{ marginBlockStart: 'auto', display: 'flex', gap: 6, paddingBlockStart: 6 }}>
                       <button type="button" className="ax-btn ax-btn--sm ax-btn--primary" onClick={() => descargar(r)}><span className="ax-btn__label">Descargar</span></button>
                       <button type="button" className="ax-btn ax-btn--sm" onClick={() => setAbierto(r)}><span className="ax-btn__label">Detalle</span></button>
@@ -308,7 +301,7 @@ export function RecursosEquipo() {
             <div className="ax-card"><div className="ax-table-wrap">
               <table className="ax-table ax-table--hover">
                 <thead className="ax-table__head"><tr>
-                  <th className="ax-table__th" scope="col">Recurso</th><th className="ax-table__th" scope="col">Área / tipo</th><th className="ax-table__th" scope="col">Marca</th>
+                  <th className="ax-table__th" scope="col">Recurso</th><th className="ax-table__th" scope="col">Tipo</th><th className="ax-table__th" scope="col">Marca</th>
                   <th className="ax-table__th" scope="col">Tamaño</th><th className="ax-table__th" scope="col">Subido por</th><th className="ax-table__th" scope="col"><span className="sr-only">Acciones</span></th>
                 </tr></thead>
                 <tbody>
@@ -320,7 +313,7 @@ export function RecursosEquipo() {
                           <button type="button" onClick={() => setAbierto(r)} style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', fontWeight: 600, textAlign: 'left', color: 'var(--ax-text-strong)' }}>{r.titulo}{r.variante ? ` · ${r.variante}` : ''}</button>
                         </div>
                       </td>
-                      <td className="ax-table__td">{AREAS[r.area] ?? r.area}<div style={{ fontSize: 'var(--ax-text-xs)', color: 'var(--ax-text-subtle)' }}>{CATEGORIAS[r.categoria] ?? r.categoria}</div></td>
+                      <td className="ax-table__td">{CATEGORIAS[r.categoria] ?? r.categoria}</td>
                       <td className="ax-table__td">{r.marcaNombre ?? '—'}</td>
                       <td className="ax-table__td">{peso(r.bytes)}</td>
                       <td className="ax-table__td">{r.subidoPorNombre}<div style={{ fontSize: 'var(--ax-text-xs)', color: 'var(--ax-text-subtle)' }}>{fecha(r.createdAt)}</div></td>
@@ -375,7 +368,6 @@ function Detalle({ r, onCerrar, onDescargar, onCopiar, onEditar, onBorrar }: { r
       </div>
       {r.descripcion && <p style={{ margin: 0 }}>{r.descripcion}</p>}
       <dl style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {fila('Área', AREAS[r.area] ?? r.area)}
         {fila('Tipo', CATEGORIAS[r.categoria] ?? r.categoria)}
         {fila('Marca', r.marcaNombre ?? 'General (todas)')}
         {fila('Estilo / versión', r.variante)}
@@ -393,7 +385,6 @@ function CamposMeta({ m, set, marcas, ocultarTitulo }: { m: Meta; set: (m: Meta)
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--ax-space-3)' }}>
       {!ocultarTitulo && <div style={{ ...campo, flexBasis: '100%' }}><label className="ax-label" htmlFor="rq-t">Título *</label><input id="rq-t" className="ax-input" maxLength={160} required value={m.titulo} onChange={(e) => set({ ...m, titulo: e.target.value })} /></div>}
-      <div style={campo}><label className="ax-label" htmlFor="rq-a">Área</label><select id="rq-a" className="ax-input" value={m.area} onChange={(e) => set({ ...m, area: e.target.value })}>{Object.entries(AREAS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
       <div style={campo}><label className="ax-label" htmlFor="rq-c">Tipo de recurso</label><select id="rq-c" className="ax-input" value={m.categoria} onChange={(e) => set({ ...m, categoria: e.target.value })}><option value="">Detectar según el archivo</option>{Object.entries(CATEGORIAS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
       <div style={campo}><label className="ax-label" htmlFor="rq-m">Marca</label><select id="rq-m" className="ax-input" value={m.marcaRef} onChange={(e) => set({ ...m, marcaRef: e.target.value })}><option value="">General (todas las marcas)</option>{marcas.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></div>
       <div style={campo}><label className="ax-label" htmlFor="rq-v">Estilo / versión</label><input id="rq-v" className="ax-input" maxLength={60} placeholder="Color, Blanco, Horizontal, Vertical…" value={m.variante} onChange={(e) => set({ ...m, variante: e.target.value })} /></div>
