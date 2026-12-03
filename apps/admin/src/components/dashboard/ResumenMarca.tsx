@@ -12,6 +12,7 @@ import { ApexChart } from '../charts/ApexChart';
 import { Icon } from '../ui/Icon';
 import { Card, Kpi, Vacio, VIZ, num, viz } from './piezas';
 import { TraficoWeb } from './TraficoWeb';
+import { AlertasSeguimiento } from './AlertasSeguimiento';
 import { useAuth } from '../../context/AuthContext';
 import { rutaPermitidaEnMarca } from '../../lib/manifest';
 import { numeroMoneda } from '@/lib/moneda';
@@ -169,6 +170,9 @@ export function ResumenMarca({
           </div>
         </div>
       </section>
+
+      {/* Lo que hay que atender en el CRM (se oculta si no hay nada o el rol no tiene acceso) */}
+      <AlertasSeguimiento marcaIds={marcaIds ?? [marcaId]} />
 
       {/* Visitas de la web (contador propio; se oculta si el rol no tiene acceso) */}
       <TraficoWeb marcaIds={marcaIds ?? [marcaId]} />

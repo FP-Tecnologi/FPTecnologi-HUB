@@ -1327,3 +1327,7 @@ Plan: [`docs/superpowers/plans/2026-10-23-cms-fimav.md`](superpowers/plans/2026-
 ### 2026-12-03 — Presentaciones personalizadas en el CRM
 
 Módulo nuevo (API `presentaciones` + pantalla `/presentaciones` del CRM): rellena plantillas `.pptx` con los datos de Mi perfil, permite descargar, guardar en Recursos y compartir por enlace. Probado con un archivo creado en PowerPoint real. Sin migración. Falta redesplegar API y CRM y subir las plantillas; la foto se ajusta al marco de la imagen de muestra (conviene que tenga la misma proporción).
+
+### 2026-12-03 (2) — Campana y alertas de seguimiento
+
+Campana en el encabezado del CRM, bloque «Seguimiento» en su Inicio y tarjeta «Seguimiento comercial» en el resumen del admin (`GET /crm/global/alertas`). Sin migración. Etapas 3 a 5 en PENDIENTES, sección 7.

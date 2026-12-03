@@ -358,3 +358,18 @@ describe('CrmService.pasarAlCrm', () => {
     expect(registrar).not.toHaveBeenCalled();
   });
 });
+
+describe('CrmService.alertas', () => {
+  it('separa vencidas y de hoy según la hora de Perú y un comercial solo consulta lo suyo', async () => {
+    const act = (id: string, fecha: string) => ({ id, tipo: 'TAREA', texto: id, fecha: new Date(fecha), marcaId: 'm1', marca: { nombre: 'M' }, oportunidad: { id: 'o1', titulo: 'Opp' } });
+    const actividades = vi.fn().mockResolvedValueOnce([act('ayer', '2026-12-03T04:00:00Z'), act('hoy', '2026-12-03T20:00:00Z')]).mockResolvedValue([]);
+    const opps = vi.fn().mockResolvedValue([]);
+    const crm = new CrmService({ crmActividad: { findMany: actividades }, crmOportunidad: { findMany: opps } } as never);
+
+    const r = await crm.alertas([{ marcaId: 'm1', rol: 'comercial' }], 'u1', undefined, new Date('2026-12-03T15:00:00Z'));
+
+    expect(r.vencidas.items.map((a) => a.clave)).toEqual(['ayer']);
+    expect(r.hoy.items.map((a) => a.clave)).toEqual(['hoy']);
+    for (const [args] of opps.mock.calls) expect(JSON.stringify(args.where)).toContain('"asignadoId":"u1"');
+  });
+});

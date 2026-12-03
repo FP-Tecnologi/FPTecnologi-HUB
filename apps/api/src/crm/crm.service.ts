@@ -22,6 +22,9 @@ export const PROBABILIDAD: Record<EtapaOportunidad, number> = { NUEVO: 10, CONTA
 const ETAPA_TXT: Record<EtapaOportunidad, string> = { NUEVO: 'Nuevo', CONTACTADO: 'Contactado', PROPUESTA: 'Propuesta enviada', NEGOCIACION: 'Negociación', GANADO: 'Ganado', PERDIDO: 'Perdido' };
 const ORIGEN_TXT: Record<OrigenOportunidad, string> = { MANUAL: 'registro manual', COTIZADOR: 'cotizador web', COTIZACION: 'cotización de servicio', CONTACTO_WEB: 'formulario de contacto', PRESUPUESTO: 'presupuesto mayorista' };
 
+/** Un aviso de seguimiento (ver CrmService.alertas). */
+export interface Alerta { clave: string; tipo: string; texto: string; fecha: Date; oportunidadId: string; oportunidad: string; marcaId: string; marca: string }
+
 /** Lo que una solicitud de la web aporta al CRM (ver registrarSolicitud). */
 export interface Solicitud {
   origen: Exclude<OrigenOportunidad, 'MANUAL'>;
@@ -44,6 +47,11 @@ const limpio = (v: string | null | undefined) => v?.trim() || null;
 const rucValido = (v: string | null | undefined) => (v && /^(10|15|16|17|20)\d{9}$/.test(v.trim()) ? v.trim() : null);
 const mesActual = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 const resumenVacio = () => ({ abiertas: 0, pipeline: {}, ponderado: {}, ganadas: 0, perdidas: 0, montoGanado: {}, conversion: null as number | null });
+/** Días sin actividad a partir de los cuales una oportunidad abierta está «sin seguimiento». */
+export const DIAS_SIN_MOVIMIENTO = 7;
+const DIA = 86_400_000;
+/** Medianoche de hoy en Perú (UTC-5, sin horario de verano). */
+const inicioHoyLima = (ahora: Date) => new Date(Math.floor((ahora.getTime() - 5 * 3_600_000) / DIA) * DIA + 5 * 3_600_000);
 const n = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));
 
 const RESUMEN_OPP = { id: true, numero: true, etapa: true, asignado: { select: { id: true, nombre: true, email: true } } } satisfies Prisma.CrmOportunidadSelect;
@@ -309,6 +317,72 @@ export class CrmService {
       }),
     ]);
     return { tareas, acciones };
+  }
+
+  /**
+   * Alertas de seguimiento de todas las marcas del usuario (un comercial solo ve lo suyo): reuniones, tareas y próximas
+   * acciones vencidas o de hoy, oportunidades sin movimiento y cierres estimados a 7 días o pasados. Se calculan al consultar.
+   */
+  async alertas(marcas: MarcaCrm[], usuarioId: string, soloMarcas?: string[], ahora = new Date()) {
+    const grupo = <T>(items: T[]) => ({ total: items.length, items: items.slice(0, 8) });
+    const permitidas = this.marcasConsolidadas(marcas, soloMarcas);
+    const { tareas, acciones } = await this.agendaConsolidada(marcas, usuarioId, false, soloMarcas);
+    if (permitidas.length === 0) return { vencidas: grupo<Alerta>([]), hoy: grupo<Alerta>([]), sinMovimiento: grupo<Alerta>([]), cierres: grupo<Alerta>([]) };
+
+    const ids = permitidas.map((m) => m.marcaId);
+    const veTodoIds = permitidas.filter((m) => ROLES_VE_TODO_CRM.includes(m.rol)).map((m) => m.marcaId);
+    const abiertas: Prisma.CrmOportunidadWhereInput = {
+      marcaId: { in: ids },
+      etapa: { in: ETAPAS_ABIERTAS },
+      ...(veTodoIds.length < ids.length ? { AND: [{ OR: [{ marcaId: { in: veTodoIds } }, { asignadoId: usuarioId }] }] } : {}),
+    };
+    const hoy = inicioHoyLima(ahora);
+    const manana = new Date(hoy.getTime() + DIA);
+    const limite = new Date(ahora.getTime() - DIAS_SIN_MOVIMIENTO * DIA);
+    const marca = { select: { id: true, nombre: true } };
+    const opp = { id: true, numero: true, titulo: true, marcaId: true, updatedAt: true, cierreEstimado: true, marca } satisfies Prisma.CrmOportunidadSelect;
+
+    const [reuniones, quietas, cierres] = await Promise.all([
+      // Las reuniones de hoy cuentan aunque se hayan registrado como «hechas».
+      this.prisma.crmActividad.findMany({
+        where: { marcaId: { in: ids }, tipo: 'REUNION', OR: [{ hecha: false }, { fecha: { gte: hoy, lt: manana } }], oportunidad: abiertas },
+        orderBy: { fecha: 'asc' },
+        take: 200,
+        include: { marca, oportunidad: { select: { id: true, numero: true, titulo: true } } },
+      }),
+      this.prisma.crmOportunidad.findMany({
+        where: { ...abiertas, updatedAt: { lt: limite }, actividades: { none: { marcaId: { in: ids }, createdAt: { gte: limite } } } },
+        orderBy: { updatedAt: 'asc' },
+        take: 200,
+        select: opp,
+      }),
+      this.prisma.crmOportunidad.findMany({
+        where: { ...abiertas, cierreEstimado: { lt: new Date(manana.getTime() + 7 * DIA) } },
+        orderBy: { cierreEstimado: 'asc' },
+        take: 200,
+        select: opp,
+      }),
+    ]);
+
+    const deActividad = (a: (typeof tareas)[number] | (typeof reuniones)[number]): Alerta => ({
+      clave: a.id, tipo: a.tipo === 'REUNION' ? 'Reunión' : 'Tarea', texto: a.texto, fecha: a.fecha,
+      oportunidadId: a.oportunidad.id, oportunidad: a.oportunidad.titulo, marcaId: a.marcaId, marca: a.marca.nombre,
+    });
+    const deOportunidad = (o: { id: string; titulo: string; marcaId: string; marca: { nombre: string } }, tipo: string, texto: string, fecha: Date): Alerta => ({
+      clave: `${tipo}-${o.id}`, tipo, texto, fecha, oportunidadId: o.id, oportunidad: o.titulo, marcaId: o.marcaId, marca: o.marca.nombre,
+    });
+    const pendientes = [
+      ...tareas.map(deActividad),
+      ...reuniones.map(deActividad),
+      ...acciones.map((o) => deOportunidad(o, 'Próxima acción', o.proximaAccion || 'Dar seguimiento', o.proximaAccionAt!)),
+    ].sort((a, b) => a.fecha.getTime() - b.fecha.getTime());
+
+    return {
+      vencidas: grupo(pendientes.filter((p) => p.fecha < hoy)),
+      hoy: grupo(pendientes.filter((p) => p.fecha >= hoy && p.fecha < manana)),
+      sinMovimiento: grupo(quietas.map((o) => deOportunidad(o, 'Sin movimiento', o.titulo, o.updatedAt))),
+      cierres: grupo(cierres.map((o) => deOportunidad(o, 'Cierre estimado', o.titulo, o.cierreEstimado!))),
+    };
   }
 
   async obtener(marcaId: string, id: string, ambito: AmbitoCrm = TODO) {

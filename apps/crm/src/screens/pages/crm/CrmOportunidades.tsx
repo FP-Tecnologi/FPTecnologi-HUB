@@ -33,7 +33,7 @@ export function CrmOportunidades({ propio = false }: { propio?: boolean }) {
   const alcance = useAlcanceMarcas();
   const [abierta, setAbierta] = useFichaOportunidad(lista, alcance.todas);
   // ?id=<oportunidad> abre su ficha (enlaces «Ver en CRM» y de la Agenda).
-  useEffect(() => { const id = new URLSearchParams(window.location.search).get('id'); if (id) setAbierta(id); }, []);
+  useEffect(() => { const p = new URLSearchParams(window.location.search); const id = p.get('id'); if (id) setAbierta(id, p.get('marca') ?? undefined); }, []);
   const [nueva, setNueva] = useState(false);
   const [ok, setOk] = useState('');
   const { confirmar, dialogo } = useConfirmar();

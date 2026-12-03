@@ -33,6 +33,11 @@ export class CrmGlobalController {
     return this.crm.reportesPorMarca(u.marcas, [3, 6, 12].includes(m) ? m : 12, u.sub, mias === '1', ids(marcas?.slice(0, 500)));
   }
 
+  @Get('alertas')
+  alertas(@CurrentUser() u: AuthenticatedUser, @Query('marcas') marcas?: string) {
+    return this.crm.alertas(u.marcas, u.sub, ids(marcas?.slice(0, 500)));
+  }
+
   @Get('agenda')
   agenda(@CurrentUser() u: AuthenticatedUser, @Query('mias') mias?: string, @Query('marcas') marcas?: string) {
     return this.crm.agendaConsolidada(u.marcas, u.sub, mias === '1', ids(marcas?.slice(0, 500)));

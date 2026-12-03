@@ -158,8 +158,8 @@ export function EtiquetaMarca({ m }: { m: MarcaRef | null | undefined }) {
 export function useFichaOportunidad(lista: Oportunidad[], todas: boolean) {
   const [abierta, setAbiertaEstado] = useState<string | null>(null);
   const fijada = useRef(false);
-  const abrir = useCallback((id: string | null) => {
-    const marcaId = id && todas ? lista.find((x) => x.id === id)?.marcaId : undefined;
+  const abrir = useCallback((id: string | null, marca?: string) => {
+    const marcaId = marca ?? (id && todas ? lista.find((x) => x.id === id)?.marcaId : undefined);
     setMarcaForzada(marcaId ?? null);
     fijada.current = !!marcaId;
     setAbiertaEstado(id);

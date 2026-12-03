@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Contact, ExternalLink, FileText, FolderOpen } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { urlWeb } from '@/lib/porMarca';
+import { Alertas } from '@/components/Alertas';
 import { MisMetas } from '@/components/MisMetas';
 import { BotonCopiar, Encabezado, EtiquetaMarca, tarjeta } from '@/components/ui';
 
@@ -45,6 +46,8 @@ export default function Inicio() {
           </span>
         </Link>
       </div>
+
+      <Alertas />
 
       <MisMetas />
 
