@@ -18,7 +18,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 /** Menú del CRM. Para agregar una pantalla: su ruta aquí (con barra final) y un ícono de components/Icon.tsx. */
-const MENU: { seccion: string; items: { href: string; titulo: string; icono: string }[] }[] = [
+const MENU: { seccion: string; items: { href: string; titulo: string; icono: string; roles?: string[] }[] }[] = [
   {
     seccion: 'Comercial',
     items: [
@@ -33,6 +33,15 @@ const MENU: { seccion: string; items: { href: string; titulo: string; icono: str
       { href: '/empresas/', titulo: 'Empresas y contactos', icono: 'users-group' },
       { href: '/agenda/', titulo: 'Agenda', icono: 'book' },
       { href: '/reportes/', titulo: 'Reportes', icono: 'article' },
+    ],
+  },
+  {
+    seccion: 'Campañas',
+    items: [
+      { href: '/landings/', titulo: 'Landing pages', icono: 'world' },
+      { href: '/mailing/', titulo: 'Mailing', icono: 'send' },
+      // Solo quien aprueba (jefe comercial o admin en alguna marca).
+      { href: '/revision/', titulo: 'Revisión', icono: 'shield-check', roles: ['jefe_comercial', 'admin'] },
     ],
   },
   {
@@ -123,7 +132,7 @@ function Sidebar({ cajonAbierto, onMenu }: { cajonAbierto: boolean; onMenu: () =
         {MENU.map((s) => (
           <div key={s.seccion}>
             <p className="ax-sidebar__section" role="presentation">{s.seccion}</p>
-            {s.items.map((it) => {
+            {s.items.filter((it) => !it.roles || marcas.some((m) => it.roles!.includes(m.rol.nombre.toLowerCase()))).map((it) => {
               const esActivo = activo(it.href);
               const cls = ['ax-nav__item'];
               if (esActivo) cls.push('ax-nav__item--active', 'is-active');

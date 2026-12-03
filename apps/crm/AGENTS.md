@@ -6,11 +6,22 @@ vienen de la **API central** (`NEXT_PUBLIC_API_URL`) con la misma cuenta del das
 
 - **Quién entra:** usuarios con rol `comercial`, `jefe_comercial`, `direccion` o `admin` en alguna marca, y el super admin (`ROLES_CRM` en `src/lib/auth.tsx`).
   Los demás ven «Tu cuenta no tiene acceso». La API sigue mandando: cada endpoint valida el rol con `MarcaRolGuard`.
-- **Sin marca activa:** el CRM muestra siempre todas las marcas asignadas. `usePorMarca` (`src/lib/porMarca.ts`) pide lo mismo a cada marca con
-  su `x-marca-id` y junta las respuestas; si una falla, se avisa y se muestran las demás.
+- **Sin marca activa global.** Las pantallas del CRM (embudo, oportunidades, agenda, reportes) arrancan en «Todas mis marcas» con los endpoints
+  `/crm/global/*`. Las que trabajan sobre una marca (recursos no: es global; folletos, tarjeta, empresas, landings, mailing) muestran arriba la
+  **barra de marca** (`BarraMarca` en `src/components/ui.tsx`, dentro de `PageHead`; `sinMarca` la oculta): es la «marca de la pantalla»
+  (`src/lib/marcaPantalla.tsx`, guardada en `crm:marca`) y `src/lib/api.ts` la manda como `x-marca-id` cuando una llamada no dice su marca.
+  `setMarcaForzada` (ficha de otra marca) manda sobre ella sin pisarla. `usePorMarca` (`src/lib/porMarca.ts`) junta lo mismo de cada marca.
 - **Sesión:** tokens en `localStorage` (`crm:auth:*`), renovación automática ante un 401; si no se puede renovar, vuelve a `/ingresar/`.
 - **CORS:** la API acepta el origen `CRM_ORIGIN` (en local, `http://localhost:3010`).
-- Pantallas: `/inicio` (marcas y enlaces), `/material` (folletos + recursos del equipo), `/tarjetas` (tarjetas digitales con su QR).
+- Pantallas (menú `MENU` en `Shell.tsx`): `/inicio`; **Ventas** `/embudo`, `/oportunidades`, `/empresas`, `/agenda`, `/reportes` (una ruta
+  por pantalla: jefe comercial/dirección/admin de la marca ven la del equipo, el comercial la suya, `screens/pages/crm/rutas.tsx`);
+  **Campañas** `/landings`, `/mailing`, `/revision` (solo jefe comercial o admin); **Material de venta** `/recursos` (área Comercial por
+  defecto), `/folletos`, `/tarjetas` (crear y editar su tarjeta digital).
+- **Pantallas copiadas del dashboard** (`src/screens/pages/*`, `src/components/{ui,tarjeta,charts,dashboard}`, `src/lib/{tarjeta*,descargarQr,
+  teclado,moneda,csv}`): mismas rutas relativas que en `apps/admin/src`, así sus imports no cambian. `src/context/AuthContext.tsx` es un puente
+  con los nombres del dashboard (`user`, `activeMarcaId` = marca de la pantalla, `comercialMode` siempre true); `src/lib/manifest.ts` es un
+  índice vacío (el «Ver en <módulo>» del dashboard no aplica). Al traer una mejora del dashboard: copiar el archivo y revisar el diff.
+  Cambios propios del CRM sobre las copias: textos, `sinMarca`, área Comercial por defecto, «Todas mis marcas» por defecto y enlaces a sus rutas.
 - **Diseño = el del dashboard.** `src/styles/` es copia de `apps/admin/src/styles` (clases `ax-*`, tokens, modo claro/oscuro con `ax:theme`).
   Las pantallas de ingreso (`src/screens/auth/`: ingreso, código por correo, código de app, restablecer) son copia de las del dashboard con
   rutas `/ingresar/*` y textos del CRM; `src/lib/auth.tsx` usa los mismos nombres que su `AuthContext` para no tocarlas. Si cambia el diseño
