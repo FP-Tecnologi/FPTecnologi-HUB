@@ -10,12 +10,14 @@ Nombre y diseño aprobados el 26/11/2026. El nombre sale de "F-P". Antes de usar
 
 ## Fepi robot (propuesta del 03/12/2026)
 
-Robot con casco, audífonos y capa, según la referencia del usuario. Motor `robot.js` (29 estados, versiones `cuerpo` y `cabeza`), prueba en `robot.html`; tras cambiar el motor, `node armar.mjs`.
+Robot con casco, audífonos y capa, según la referencia del usuario. Motor `robot.js` (34 estados, versiones `cuerpo` y `cabeza`), página de pruebas `robot.html` (chat, inicio de sesión y juego); tras cambiar el motor, `node armar.mjs`.
 
 ```html
 <script src="robot.js"></script>
 <fepi-robot estado="saludo" version="cuerpo" tamano="320" juego></fepi-robot>
 ```
+
+Pendiente: modelarlo también en 3D (más adelante) y confirmar si reemplaza a la versión rombo.
 
 ## En definición (versión rombo)
 

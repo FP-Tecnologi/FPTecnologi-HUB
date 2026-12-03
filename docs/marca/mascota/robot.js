@@ -19,7 +19,7 @@
 
   const ESTADOS = {
     reposo: E("Reposo", "Base", "Respira, parpadea y mira alrededor.", { vivo: 1 }),
-    brazosCruzados: E("Brazos cruzados", "Base", "Seguro de sí mismo.", { ojos: ["normal", "feliz"], bi: [200, 420, 338, 400, 80], bd: [400, 425, 262, 408, 280], frente: "id" }),
+    brazosCruzados: E("Brazos cruzados", "Base", "Seguro de sí mismo.", { ojos: ["normal", "feliz"], bi: [196, 425, 350, 398, 80], bd: [404, 430, 250, 418, 280], frente: "id" }),
     saludo: E("Saludo", "Base", "Saluda con la mano.", { ojos: ["feliz", "feliz"], boca: SONRISA, bd: [452, 390, 497, 292, 14], md: "abierta", onda: { bd: [0, 0, 14, 0, 16, 9] }, cabeza: -4, fx: "destellos" }),
     pulgar: E("Pulgar arriba", "Base", "Aprueba.", { ojos: ["feliz", "feliz"], boca: SONRISA, bi: [160, 405, 135, 345, 0], mi: "pulgar", onda: { bi: [0, 0, 0, 6, 0, 8] }, cabeza: 4, fx: "destellos" }),
     senalando: E("Señalando", "Base", "Señala hacia un lado.", { ojos: ["normal", "feliz"], boca: SONRISA, bd: [445, 372, 510, 336, 78], md: "punta", onda: { bd: [0, 0, 7, 0, 0, 5] }, mira: [10, 0] }),
@@ -27,7 +27,7 @@
 
     innovando: E("Innovando juntos", "Base", "La pose principal: pulgar arriba, laptop, foco y mensaje.", { ojos: ["feliz", "feliz"], boca: GRANDE, bi: [160, 405, 138, 345, 0], mi: "pulgar", bd: [425, 450, 452, 452, 285], md: "palma", prop: "laptopLado", pi: [235, 528, 208, 583, 8], fx: "innovar", cabeza: -4, capa: 0.6 }),
     presentando: E("Presentando", "Trabajo", "Muestra un gráfico.", { boca: SONRISA, bd: [440, 395, 495, 352, 90], md: "palma", fx: "grafico", mira: [9, -4] }),
-    laptop: E("Con laptop", "Trabajo", "Trabaja de pie.", { bi: [196, 425, 262, 440, 80], bd: [404, 425, 372, 440, 285], frente: "id", prop: "laptop", mira: [0, 7] }),
+    laptop: E("Con laptop", "Trabajo", "Trabaja de pie.", { bi: [188, 428, 244, 462, 80], bd: [412, 428, 392, 462, 285], frente: "id", prop: "laptop", mira: [0, 7] }),
     sentado: E("Sentado", "Trabajo", "Escribe sentado.", { ojos: ["feliz", "feliz"], alto: 70, bi: [196, 430, 255, 455, 100], bd: [404, 430, 345, 455, 260], frente: "id", prop: "laptopFrente", pi: [175, 525, 275, 535, 70], pd: [425, 525, 325, 535, -70], tecleo: 1, capa: 0 }),
     pensando: E("Pensando", "Trabajo", "Mano en la barbilla.", { boca: RECTA, bi: [205, 428, 330, 418, 80], bd: [395, 430, 350, 340, 320], md: "punta", frente: "id", mira: [8, -9], cabeza: 8, fx: "pregunta" }),
     idea: E("Idea", "Trabajo", "Se le prende el foco.", { ojos: ["feliz", "feliz"], boca: SONRISA, bd: [450, 385, 492, 302, 40], md: "palma", fx: "foco", cabeza: -5, brinco: 200 }),
@@ -52,6 +52,20 @@
     durmiendo: E("Durmiendo", "Sistema", "Descansa.", { ojos: ["cerrado", "cerrado"], boca: [9, -4, 13], cabeza: -12, alto: 12, rapidez: 0.4, capa: 0.05, fx: "zzz" }),
   };
 
+  Object.assign(ESTADOS, {
+    risa: E("Risa", "Cara", "Se ríe con ganas.", { ojos: ["feliz", "feliz"], boca: [40, 2, 62], rie: 1, fx: "destellos" }),
+    timido: E("Caricia", "Cara", "Se sonroja cuando lo acarician.", { ojos: ["feliz", "feliz"], boca: [16, 12, 14], cabeza: 9, balanceo: [3, 3], fx: "corazones" }),
+    curioso: E("Curioso", "Cara", "Ladea la cabeza y abre un ojo.", { ojos: ["normal", "grande"], boca: [11, -6, 14], cabeza: 13, mira: [8, -3] }),
+    bostezo: E("Bostezo", "Cara", "Le entra sueño.", { ojos: ["entrecerrado", "entrecerrado"], boca: [18, -20, 40], cabeza: -6, bi: [160, 380, 150, 320, 20], mi: "abierta", rapidez: 0.6 }),
+    escuchando: E("Escuchando", "Cara", "Atento a lo que le dices.", { ojos: ["grande", "grande"], boca: [17, 12, 14], cabeza: 6, fx: "ondas" }),
+  });
+
+  // Ojos: [medio ancho, alto interior, alto exterior, parte baja]. Se transforman de uno a otro.
+  const OJOS = { normal: [21, 27, 27, 27], grande: [25, 34, 34, 34], feliz: [28, 22, 22, -11], cerrado: [23, -5, -5, 13], enojado: [25, 3, 27, 23], triste: [23, 26, 4, 21], entrecerrado: [24, 6, 6, 17], equis: [21, 27, 27, 27], corazon: [21, 27, 27, 27], espiral: [21, 27, 27, 27] };
+  // Cejas: [visibles, alto izq, giro izq, alto der, giro der] (giro positivo baja la punta interior)
+  const CEJAS = { enojado: [1, 8, 20, 8, 20], molesto: [1, 9, 22, 9, 22], concentrado: [1, 8, 14, 8, 14], triste: [1, 2, -18, 2, -18], sorpresa: [1, -12, -4, -12, -4], pensando: [1, 2, 6, -12, -10], curioso: [1, 2, 0, -14, -12], error: [1, 4, -14, 4, -14], escuchando: [1, -8, -3, -8, -3], bostezo: [1, -6, -10, -6, -10] };
+  const RUBOR = { timido: 1, amor: 0.9, risa: 0.55, saludo: 0.35, exito: 0.4, celebrando: 0.4, guino: 0.35, innovando: 0.3 };
+
   const n = (v) => Math.round(v * 10) / 10;
   const P = (d, f, extra = "") => `<path d="${d}" fill="${f}" ${extra}/>`;
   const L = (d, c, w, extra = "") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
@@ -67,21 +81,19 @@
 <linearGradient id="${id}a" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#2f86ff"/><stop offset=".55" stop-color="${AZUL}"/><stop offset="1" stop-color="${AZUL_OSC}"/></linearGradient>
 <linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2a55"/><stop offset=".6" stop-color="${TINTA}"/><stop offset="1" stop-color="#050818"/></linearGradient></defs>`;
 
-  function ojo(tipo, x, y, sy, t, lado) {
-    const brillo = (d, w = 15) => L(d, CIAN, w + 8, 'opacity=".22"') + L(d, CIAN, w);
-    if (tipo === "feliz") return brillo(`M${x - 25} ${y + 9}Q${x} ${y - 27} ${x + 25} ${y + 9}`);
-    if (tipo === "cerrado") return brillo(`M${x - 23} ${y - 2}Q${x} ${y + 18} ${x + 23} ${y - 2}`, 11);
-    if (tipo === "equis") return brillo(`M${x - 17} ${y - 17}L${x + 17} ${y + 17}M${x + 17} ${y - 17}L${x - 17} ${y + 17}`, 12);
-    if (tipo === "corazon") return en(x, y, 1.9 + 0.2 * Math.max(0, Math.sin(t * 7)), P(CORAZON, "#ff4f86"));
-    if (tipo === "espiral") return en(x, y, 2.8, L("M0 0A2 2 0 0 1 4 0A4 4 0 0 1 -4 0A6 6 0 0 1 8 0A8 8 0 0 1 -8 0", CIAN, 2.6), t * 360);
-    if (sy < 0.15) return brillo(`M${x - 21} ${y}H${x + 21}`, 9);
-    const k = tipo === "grande" ? 1.2 : 1;
-    // Ojos "enojado" y "triste": ovalo recortado por arriba, inclinado
-    const corte = tipo === "enojado" ? 1 : tipo === "triste" ? -1 : 0;
-    const forma = corte
-      ? `<g transform="rotate(${lado * corte * 18})">${P("M-22 -8H22C22 36 -22 36 -22 -8Z", CIAN)}</g>`
-      : `<ellipse rx="27" ry="31" fill="${CIAN}" opacity=".2"/><ellipse rx="21" ry="26" fill="${CIAN}"/><ellipse cx="6" cy="-10" rx="6" ry="8" fill="#d9fbff"/>`;
-    return en(x, y, k, `<g transform="scale(1 ${n(sy)})">${forma}</g>`);
+  // v = [medio ancho, alto interior, alto exterior, parte baja]; lado 1 = ojo izquierdo de la pantalla
+  function ojo(tipo, v, x, y, sy, t, lado) {
+    if (tipo === "equis") return L(`M${x - 17} ${y - 17}L${x + 17} ${y + 17}M${x + 17} ${y - 17}L${x - 17} ${y + 17}`, CIAN, 20, 'opacity=".22"') + L(`M${x - 17} ${y - 17}L${x + 17} ${y + 17}M${x + 17} ${y - 17}L${x - 17} ${y + 17}`, CIAN, 12);
+    if (tipo === "corazon") return en(x, y, 1.9 + 0.22 * Math.max(0, Math.sin(t * 7)), P(CORAZON, "#ff4f86") + C(-6, -6, 3, "#ffd0de"));
+    if (tipo === "espiral") return en(x, y, 2.8, L("M0 0A2 2 0 0 1 4 0A4 4 0 0 1 -4 0A6 6 0 0 1 8 0A8 8 0 0 1 -8 0", CIAN, 2.6), t * 360 * lado);
+    let [w, ti, te, b] = v;
+    // El parpadeo solo aplasta los ojos abiertos
+    if (b > 0 && ti > 0 && te > 0) { const k = Math.max(0.04, sy); ti *= k; te *= k; b *= k; }
+    const ti_ = lado === 1 ? te : ti, td = lado === 1 ? ti : te;
+    const forma = `M${n(-w)} 0C${n(-w)} ${n(-1.33 * ti_)} ${n(w)} ${n(-1.33 * td)} ${n(w)} 0C${n(w)} ${n(1.33 * b)} ${n(-w)} ${n(1.33 * b)} ${n(-w)} 0Z`;
+    const luz = Math.max(0, Math.min(1, (Math.min(ti, te) + b - 28) / 18));
+    return `<g transform="translate(${n(x)} ${n(y)})">${L(forma, CIAN, 17, 'opacity=".18"')}${P(forma, CIAN, `stroke="${CIAN}" stroke-width="7" stroke-linejoin="round"`)}`
+      + (luz ? `<g opacity="${n(luz)}"><ellipse cx="7" cy="-9" rx="6.5" ry="8.5" fill="#eafdff"/><circle cx="-7" cy="11" r="3.2" fill="#eafdff"/></g>` : "") + "</g>";
   }
 
   function mano(forma, x, y, giro, lado, id) {
@@ -147,6 +159,7 @@
     destellos: (t) => { const o = 0.65 + 0.35 * Math.sin(t * 8); return `<g opacity="${n(o)}">${L("M490 120L508 96M505 145L535 134M470 108L476 80", AMARILLO, 9)}</g>`; },
     innovar: (t) => globo(92, 78 + Math.sin(t * 2.4) * 5, C(0, 0, 40, AMARILLO, `opacity="${n(0.2 + 0.1 * Math.sin(t * 6))}"`) + C(0, -4, 25, AMARILLO) + R(-13, 18, 26, 16, 5, AZUL_OSC) + L("M0 -44V-56M30 -32L40 -41M-30 -32L-40 -41M39 -2H52M-39 -2H-52", AMARILLO, 6))
       + globo(512, 36 + Math.sin(t * 2) * 3, R(-80, -48, 160, 82, 30, AZUL) + P("M-46 26L-62 54L-14 32Z", AZUL) + `<g font-family="'Segoe UI',Arial,sans-serif" font-weight="800" font-size="19" text-anchor="middle"><text y="-13" fill="#fff">¡Sigamos</text><text y="13" fill="#7fe9ff" font-size="16">innovando juntos!</text></g>`),
+    ondas: (t) => [0, 1, 2].map((i) => { const p = (t * 0.9 + i / 3) % 1; return L(`M${n(482 + p * 45)} ${n(178 - p * 26)}Q${n(500 + p * 58)} 205 ${n(482 + p * 45)} ${n(232 + p * 26)}`, "#12b5ff", 7, `opacity="${n(1 - p)}"`); }).join(""),
     grafico: (t) => globo(522, 255 + Math.sin(t * 2) * 5, R(-52, -48, 104, 84, 14, "#12b5ff", 'opacity=".92"') + P("M-16 36L-26 52L4 36Z", "#12b5ff") + R(-34, 6, 14, 18, 3, "#fff") + R(-12, -4, 14, 28, 3, "#fff") + R(10, -16, 14, 40, 3, "#fff") + L("M-36 -8L-10 -24L4 -18L32 -34M19 -35H33V-22", "#fff", 5)),
     foco: (t) => globo(505, 205 + Math.sin(t * 2.4) * 6, C(0, 0, 44, AMARILLO, `opacity="${n(0.2 + 0.1 * Math.sin(t * 6))}"`) + C(0, -4, 27, AMARILLO) + L("M-9 -6Q0 6 9 -6M-5 2V16M5 2V16", "#fff8d6", 3.5) + R(-14, 20, 28, 17, 5, AZUL_OSC) + L("M0 -48V-62M32 -34L44 -44M-32 -34L-44 -44M42 -2H57M-42 -2H-57", AMARILLO, 6)),
     pregunta: (t) => en(486, 100 + Math.sin(t * 3) * 6, 1.3, L("M-18 -18Q-16 -38 4 -38Q24 -36 20 -18Q17 -8 4 -2V10", "#12b5ff", 13) + C(4, 33, 8, "#12b5ff"), 8),
@@ -182,7 +195,7 @@
       this.semilla = semilla;
       this.t = 0; this.v = {}; this.y = 0; this.vy = 0; this.sq = 0; this.sqv = 0;
       this.parpadeo = 2.2; this.gesto = 3; this.vistazo = [0, 0];
-      this.objetivo = null; this.voz = null; this.mensaje = "";
+      this.objetivo = null; this.voz = null; this.micro = null; this.proximoMicro = 3;
       this.setEstado("reposo");
     }
     azar() { this.semilla = (this.semilla * 16807) % 2147483647; return this.semilla / 2147483647; }
@@ -191,6 +204,7 @@
       if (this.nombre === nombre) return;
       this.nombre = nombre; this.e = ESTADOS[nombre]; this.desde = this.t;
       this.proximoSalto = this.t + 0.15; this.sqv += 1;
+      this.micro = null; this.proximoMicro = this.t + 2.5;
       if (this.e.brinco) this.vy = this.e.brinco;
     }
     mirar(x, y) { this.objetivo = x == null ? null : [x, y]; }
@@ -221,7 +235,30 @@
       }
       this.resorte("mx", mx, dt, 120, 17); this.resorte("my", my, dt, 120, 17);
 
-      const boca = [...e.boca];
+      // Microgestos en reposo: guiño, risita, curiosidad, doble parpadeo
+      if (e.vivo && t > this.proximoMicro) {
+        const tipos = ["guino", "risita", "curioso", "parpadeos", "mirada"];
+        const tipo = tipos[Math.floor(this.azar() * tipos.length)];
+        this.micro = { tipo, hasta: t + (tipo === "parpadeos" ? 0.5 : 1.1) };
+        this.proximoMicro = t + 3.5 + this.azar() * 3.5;
+        if (tipo === "risita") this.sqv += 0.9;
+        if (tipo === "mirada") this.vistazo = [this.azar() < 0.5 ? -17 : 17, 0];
+      }
+      if (this.micro && t > this.micro.hasta) this.micro = null;
+      const micro = this.micro?.tipo;
+      if (micro === "parpadeos") this.parpadeo = Math.sin((this.micro.hasta - t) * 25) > 0 ? -0.075 : 1;
+
+      let nombres = e.ojos, bocaMeta = e.boca, cejas = CEJAS[this.nombre] || [0, 0, 0, 0, 0];
+      if (micro === "guino") { nombres = ["normal", "feliz"]; bocaMeta = SONRISA; }
+      if (micro === "risita") { nombres = ["feliz", "feliz"]; bocaMeta = SONRISA; }
+      if (micro === "curioso") { nombres = ["normal", "grande"]; bocaMeta = [11, -6, 14]; cejas = CEJAS.curioso; }
+      this.tipos = nombres;
+      nombres.forEach((nombre, i) => OJOS[nombre].forEach((v, j) => this.resorte(`o${i}${j}`, v, dt, 380, 27)));
+      cejas.forEach((v, i) => this.resorte("cj" + i, v, dt, 260, 22));
+      this.resorte("rubor", RUBOR[this.nombre] || 0, dt, 60, 15);
+
+      const boca = [...bocaMeta];
+      if (e.rie) boca[2] += Math.sin(t * 17) * 12;
       if (e.habla) boca[2] = boca[1] + 4 + (this.voz ?? Math.max(0, 0.55 + 0.45 * Math.sin(t * 13) * Math.sin(t * 5.3))) * 36;
       boca.forEach((v, i) => this.resorte("b" + i, v, dt, 300, 26));
 
@@ -235,7 +272,8 @@
       }
 
       const r = e.rapidez;
-      let giro = e.cuerpo, dx = 0, cab = e.cabeza + (e.vivo ? this.vistazo[0] * 0.15 : 0);
+      let giro = e.cuerpo, dx = 0, cab = e.cabeza + (e.vivo ? this.vistazo[0] * 0.15 : 0) + (micro === "curioso" ? 10 : 0);
+      if (e.rie) cab += Math.sin(t * 17) * 2.5;
       if (e.balanceo) { giro += Math.sin(t * e.balanceo[1]) * e.balanceo[0] * 0.5; cab += Math.sin(t * e.balanceo[1] + 1) * e.balanceo[0]; }
       if (e.sacude) { const dur = (t - this.desde) % 2.2; if (dur < 1) cab += Math.sin(dur * 26) * 11 * (1 - dur); }
       if (this.objetivo) cab += (this.objetivo[0] - 300) / 70;
@@ -258,8 +296,17 @@
       const sy = this.parpadeo < 0 ? Math.min(1, Math.abs(this.parpadeo + 0.075) / 0.075) : 1;
       const [w, arriba, abajo] = [v("b0"), v("b1"), v("b2")], bx = 300 + mx, by = 238 + my;
       const dBoca = `M${n(bx - w)} ${n(by)}C${n(bx - w * 0.5)} ${n(by + arriba)} ${n(bx + w * 0.5)} ${n(by + arriba)} ${n(bx + w)} ${n(by)}C${n(bx + w * 0.7)} ${n(by + abajo)} ${n(bx - w * 0.7)} ${n(by + abajo)} ${n(bx - w)} ${n(by)}Z`;
-      const cara = ojo(e.ojos[0], 244 + mx, 192 + my, sy, t, 1) + ojo(e.ojos[1], 356 + mx, 192 + my, sy, t, -1)
-        + L(dBoca, CIAN, 15, 'opacity=".2"') + P(dBoca, CIAN, `stroke="${CIAN}" stroke-width="7" stroke-linejoin="round"`);
+      const tipos = this.tipos || e.ojos;
+      const ojoN = (i) => ojo(tipos[i], [0, 1, 2, 3].map((j) => v(`o${i}${j}`)), (i ? 356 : 244) + mx, 192 + my, sy, t, i ? -1 : 1);
+      const op = Math.max(0, Math.min(1, v("cj0")));
+      const ceja = (i) => { const x = (i ? 356 : 244) + mx, y = 146 + my + v("cj" + (1 + i * 2)), g = v("cj" + (2 + i * 2)) * (i ? -1 : 1); return `<g transform="rotate(${n(g)} ${n(x)} ${n(y)})">${L(`M${n(x - 19)} ${n(y + 3)}Q${n(x)} ${n(y - 6)} ${n(x + 19)} ${n(y + 3)}`, CIAN, 8)}</g>`; };
+      const rubor = Math.max(0, v("rubor"));
+      const mejilla = (x) => [[27, 14, 0.14], [19, 10, 0.2], [11, 6, 0.34]].map(([rx, ry, a]) => `<ellipse cx="${n(x + mx)}" cy="${n(235 + my)}" rx="${rx}" ry="${ry}" fill="#ff5c9a" opacity="${n(a * rubor)}"/>`).join("");
+      const lengua = abajo - arriba > 24 ? P(`M${n(bx - w * 0.5)} ${n(by + abajo * 0.62)}Q${n(bx)} ${n(by + abajo * 0.3)} ${n(bx + w * 0.5)} ${n(by + abajo * 0.62)}Q${n(bx)} ${n(by + abajo * 0.85)} ${n(bx - w * 0.5)} ${n(by + abajo * 0.62)}Z`, "#0b8fc4") : "";
+      const cara = (rubor > 0.02 ? mejilla(208) + mejilla(392) : "")
+        + (op > 0.02 ? `<g opacity="${n(op)}">${ceja(0)}${ceja(1)}</g>` : "")
+        + ojoN(0) + ojoN(1)
+        + L(dBoca, CIAN, 15, 'opacity=".2"') + P(dBoca, CIAN, `stroke="${CIAN}" stroke-width="7" stroke-linejoin="round"`) + lengua;
 
       const fx = soloCabeza && e.fx === "innovar" ? "destellos" : e.fx;
       const cab = `<g transform="rotate(${n(v("cab"))} 300 310)">${cabeza(id, cara)}</g>`;
@@ -309,7 +356,7 @@
   function montar(el, inicial = {}) {
     let op = { ...POR_DEFECTO, ...inicial };
     let motor, raf = 0, ultimo = 0, visible = true, observador;
-    const r = { reaccion: null, encima: 0, clics: [], puntero: null, movido: ahora() };
+    const r = { reaccion: null, encima: 0, clics: [], puntero: null, movido: ahora(), roce: 0, antes: null, fijo: null };
     const quieto = matchMedia("(prefers-reduced-motion: reduce)");
     const opSvg = () => ({ ancho: op.tamano, sombra: op.sombra });
 
@@ -324,9 +371,15 @@
       else if (op.juego && op.estado === "reposo") {
         if (r.encima) estado = ahora() - r.encima > 1.8 ? "amor" : "saludo";
         else if (ahora() - r.movido > 14) estado = "durmiendo";
+        else if (ahora() - r.movido > 11) estado = "bostezo";
       }
       motor.setEstado(estado);
-      if (op.juego && r.puntero && ahora() - r.movido < 4 && ["reposo", "saludo", "hablando", "sorpresa"].includes(estado)) {
+      r.roce *= 0.93;
+      const mira = r.fijo && ahora() < r.fijo.hasta ? r.fijo : null;
+      if (mira) {
+        const c = el.getBoundingClientRect(), [vx, vy, vw, vh] = LIENZO[motor.version];
+        motor.mirar(vx + ((mira.x - c.left) / c.width) * vw, vy + ((mira.y - c.top) / c.height) * vh);
+      } else if (op.juego && r.puntero && ahora() - r.movido < 4 && ["reposo", "saludo", "hablando", "sorpresa", "escuchando", "timido"].includes(estado)) {
         const c = el.getBoundingClientRect(), [vx, vy, vw, vh] = LIENZO[motor.version];
         motor.mirar(vx + ((r.puntero.x - c.left) / c.width) * vw, vy + ((r.puntero.y - c.top) / c.height) * vh);
       } else motor.mirar(null);
@@ -353,7 +406,15 @@
       r.movido = ahora();
     });
     oir(el, "pointerenter", () => { if (op.juego) r.encima = ahora(); });
-    oir(el, "pointerleave", () => { r.encima = 0; });
+    oir(el, "pointerleave", () => { r.encima = 0; r.antes = null; });
+    // Caricia: ir y venir con el cursor encima
+    oir(el, "pointermove", (ev) => {
+      if (!op.juego) return;
+      if (r.antes) r.roce += Math.hypot(ev.clientX - r.antes[0], ev.clientY - r.antes[1]);
+      r.antes = [ev.clientX, ev.clientY];
+      if (r.roce > 900) { r.reaccion = { n: "timido", hasta: ahora() + 1.8 }; r.roce = 450; }
+    });
+    oir(el, "pointerdown", () => { if (op.juego && motor) motor.sqv += 2.6; });
     oir(el, "pointerup", () => {
       if (!op.juego || (r.reaccion?.n === "mareado" && ahora() < r.reaccion.hasta)) return;
       const t = ahora();
@@ -373,6 +434,8 @@
     arrancar();
 
     return {
+      /** Mira un punto de la ventana durante un momento (por ejemplo, donde se escribe). */
+      mirar(x, y, ms = 1500) { r.fijo = { x, y, hasta: ahora() + ms / 1000 }; r.movido = ahora(); },
       actualizar(nuevo) {
         const rehacer = ["version", "tamano", "sombra"].some((k) => k in nuevo && nuevo[k] !== op[k]);
         op = { ...op, ...nuevo };
