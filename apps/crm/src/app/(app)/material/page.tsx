@@ -61,7 +61,7 @@ export default function Material() {
   });
 
   const cargando = folletos.cargando || recursos === null;
-  const select = 'rounded-lg border border-linea bg-white px-3 py-2 text-sm';
+  const select = 'rounded-lg border border-linea bg-surface px-3 py-2 text-sm';
 
   async function descargar(r: RecursoEquipo) {
     setErrorDescarga('');
@@ -72,7 +72,7 @@ export default function Material() {
     <>
       <Encabezado titulo="Material de venta">Folletos para enviar al cliente y el material del equipo de todas tus marcas, en un solo lugar.</Encabezado>
 
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2">
         <label className="relative min-w-56 flex-1">
           <span className="sr-only">Buscar</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-suave" aria-hidden />
@@ -89,7 +89,7 @@ export default function Material() {
         </select>
       </div>
 
-      <div className="mb-4 space-y-2">
+      <div className="flex flex-col gap-2 empty:hidden">
         {folletos.fallidas.length > 0 && <Aviso>No se pudieron cargar los folletos de {folletos.fallidas.map((m) => m.marca.nombre).join(', ')}.</Aviso>}
         {errorRecursos && <Aviso>No se pudo cargar el material del equipo.</Aviso>}
         {errorDescarga && <Aviso>{errorDescarga}</Aviso>}
@@ -100,13 +100,13 @@ export default function Material() {
       ) : filtrados.length === 0 ? (
         <Vacio>{items.length === 0 ? 'Todavía no hay material de tus marcas.' : 'Nada coincide con la búsqueda.'}</Vacio>
       ) : (
-        <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-white">
+        <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-surface">
           {filtrados.map((i) => (
             <li key={`${i.tipo}-${i.id}`} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:flex-nowrap">
               <FileText className="size-5 shrink-0 text-suave" aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{i.titulo}</p>
-                <p className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-suave">
+                <p className="mt-0.5! flex flex-wrap items-center gap-2 text-sm text-suave">
                   <EtiquetaMarca nombre={i.marca ? (misMarcas.get(i.marca) ?? 'Otra marca') : 'General'} />
                   <span>{CATEGORIAS[i.categoria] ?? i.categoria}</span>
                   {i.tipo === 'recurso' && <span>· {i.recurso.ext.toUpperCase()} · {peso(i.recurso.bytes)}</span>}

@@ -5,9 +5,9 @@ import { copiar } from '@/lib/porMarca';
 
 export function Encabezado({ titulo, children }: { titulo: string; children?: ReactNode }) {
   return (
-    <header className="mb-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{titulo}</h1>
-      {children && <p className="mt-1 max-w-2xl text-suave">{children}</p>}
+    <header className="flex flex-col gap-1">
+      <h1 className="text-2xl! font-semibold tracking-tight">{titulo}</h1>
+      {children && <p className="max-w-2xl text-suave">{children}</p>}
     </header>
   );
 }
@@ -21,7 +21,7 @@ export function BotonCopiar({ texto, etiqueta = 'Copiar enlace' }: { texto: stri
       onClick={async () => {
         if (await copiar(texto)) { setHecho(true); setTimeout(() => setHecho(false), 1600); }
       }}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-linea bg-white px-2.5 py-1.5 text-sm font-medium hover:bg-fondo"
+      className="inline-flex items-center gap-1.5 rounded-lg border border-linea bg-surface px-2.5 py-1.5 text-sm font-medium hover:bg-fondo"
     >
       {hecho ? <Check className="size-4 text-emerald-600" aria-hidden /> : <Copy className="size-4" aria-hidden />}
       <span aria-live="polite">{hecho ? 'Copiado' : etiqueta}</span>
@@ -34,11 +34,11 @@ export function EtiquetaMarca({ nombre }: { nombre: string }) {
 }
 
 export function Aviso({ children }: { children: ReactNode }) {
-  return <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">{children}</p>;
+  return <div role="status" className="ax-alert ax-alert--warning"><div className="ax-alert__content"><p className="ax-alert__message">{children}</p></div></div>;
 }
 
 export function Vacio({ children }: { children: ReactNode }) {
-  return <p className="rounded-2xl border border-dashed border-linea bg-white px-6 py-10 text-center text-suave">{children}</p>;
+  return <p className="rounded-2xl border border-dashed border-linea bg-surface px-6 py-10 text-center text-suave">{children}</p>;
 }
 
-export const tarjeta = 'rounded-2xl border border-linea bg-white p-5 shadow-sm';
+export const tarjeta = 'rounded-2xl border border-linea bg-surface p-5 shadow-sm';

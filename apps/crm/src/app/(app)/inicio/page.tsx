@@ -17,7 +17,7 @@ export default function Inicio() {
         Todo lo que necesitas para vender, de cada marca que tienes asignada.
       </Encabezado>
 
-      <div className="mb-8 grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Link href="/material/" className={`${tarjeta} flex items-center gap-4 transition-colors hover:border-brand`}>
           <FolderOpen className="size-6 shrink-0 text-brand" aria-hidden />
           <span>
@@ -34,7 +34,8 @@ export default function Inicio() {
         </Link>
       </div>
 
-      <h2 className="mb-3 text-lg font-semibold">Mis marcas</h2>
+      <section className="flex flex-col gap-3">
+      <h2 className="text-lg! font-semibold">Mis marcas</h2>
       {!marcasListas ? (
         <p className="text-suave">Cargando…</p>
       ) : (
@@ -46,7 +47,7 @@ export default function Inicio() {
                 <p className="font-semibold">{m.marca.nombre}</p>
                 <p className="text-sm text-suave">{ROL[m.rol.nombre.toLowerCase()] ?? m.rol.nombre}</p>
                 {web && (
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <div className="mt-4! flex flex-wrap items-center gap-2">
                     <a href={web} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-linea px-2.5 py-1.5 text-sm font-medium hover:bg-fondo">
                       <ExternalLink className="size-4" aria-hidden /> Ver web
                     </a>
@@ -58,6 +59,7 @@ export default function Inicio() {
           })}
         </ul>
       )}
+      </section>
     </>
   );
 }

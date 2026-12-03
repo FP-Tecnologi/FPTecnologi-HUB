@@ -11,6 +11,12 @@ vienen de la **API central** (`NEXT_PUBLIC_API_URL`) con la misma cuenta del das
 - **Sesión:** tokens en `localStorage` (`crm:auth:*`), renovación automática ante un 401; si no se puede renovar, vuelve a `/ingresar/`.
 - **CORS:** la API acepta el origen `CRM_ORIGIN` (en local, `http://localhost:3010`).
 - Pantallas: `/inicio` (marcas y enlaces), `/material` (folletos + recursos del equipo), `/tarjetas` (tarjetas digitales con su QR).
+- **Diseño = el del dashboard.** `src/styles/` es copia de `apps/admin/src/styles` (clases `ax-*`, tokens, modo claro/oscuro con `ax:theme`).
+  Las pantallas de ingreso (`src/screens/auth/`: ingreso, código por correo, código de app, restablecer) son copia de las del dashboard con
+  rutas `/ingresar/*` y textos del CRM; `src/lib/auth.tsx` usa los mismos nombres que su `AuthContext` para no tocarlas. Si cambia el diseño
+  del dashboard, copiar de nuevo esas carpetas.
+- **Ojo con los márgenes:** `base.css` del sistema tiene `* { margin: 0 }` sin capa, que gana a las clases `m*-` de Tailwind. Separar bloques con
+  `flex` + `gap`; si hace falta un margen o tamaño de título, usar la variante con `!` (`mt-4!`, `text-lg!`).
 
 Comandos: `npm run dev` (puerto 3010) · `npm run build` (deja `out/`) · `npm run lint` (tsc).
 

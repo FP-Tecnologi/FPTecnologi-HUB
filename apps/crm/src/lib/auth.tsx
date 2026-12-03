@@ -6,6 +6,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, EVENTO_SESION_CERRADA, tokenStore } from './api';
 
+export { ApiError } from './api';
+
 export interface MarcaAsignada {
   marcaId: string;
   marca: { id: string; nombre: string; dominioPrincipal?: string | null };
@@ -34,9 +36,12 @@ interface AuthValue {
   cargando: boolean;
   /** Ya se sabe qué marcas tiene (antes de esto no se puede decidir si tiene acceso). */
   marcasListas: boolean;
+  // Mismos nombres que el AuthContext del dashboard: las pantallas de ingreso son copia de las suyas.
   login: (email: string, password: string) => Promise<ResultadoLogin>;
-  verificarOtp: (email: string, codigo: string, confiar: boolean) => Promise<void>;
-  verificarTotp: (email: string, code: string, confiar: boolean) => Promise<void>;
+  verifyOtp: (email: string, codigo: string, trustDevice?: boolean) => Promise<void>;
+  verifyTotp: (email: string, code: string, trustDevice?: boolean) => Promise<void>;
+  requestPasswordReset: (email: string) => Promise<{ sent: true }>;
+  confirmPasswordReset: (email: string, codigo: string, newPassword: string) => Promise<void>;
   salir: () => Promise<void>;
 }
 
@@ -101,13 +106,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return r;
   }, [completar]);
 
-  const verificarOtp = useCallback(async (email: string, codigo: string, confiar: boolean) => {
-    await completar(await api.post<Tokens>('/auth/otp/verify', { email, codigo, trustDevice: confiar }, { auth: false }));
+  const verifyOtp = useCallback(async (email: string, codigo: string, trustDevice?: boolean) => {
+    await completar(await api.post<Tokens>('/auth/otp/verify', { email, codigo, trustDevice }, { auth: false }));
   }, [completar]);
 
-  const verificarTotp = useCallback(async (email: string, code: string, confiar: boolean) => {
-    await completar(await api.post<Tokens>('/auth/totp/verify-login', { email, code, trustDevice: confiar }, { auth: false }));
+  const verifyTotp = useCallback(async (email: string, code: string, trustDevice?: boolean) => {
+    await completar(await api.post<Tokens>('/auth/totp/verify-login', { email, code, trustDevice }, { auth: false }));
   }, [completar]);
+
+  const requestPasswordReset = useCallback(
+    (email: string) => api.post<{ sent: true }>('/auth/password-reset/request', { email }, { auth: false }),
+    [],
+  );
+
+  const confirmPasswordReset = useCallback(async (email: string, codigo: string, newPassword: string) => {
+    await api.post<void>('/auth/password-reset/confirm', { email, codigo, newPassword }, { auth: false });
+  }, []);
 
   const salir = useCallback(async () => {
     const refreshToken = tokenStore.refresh();
@@ -116,8 +130,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [limpiar]);
 
   const value = useMemo<AuthValue>(
-    () => ({ usuario, marcas, cargando, marcasListas, login, verificarOtp, verificarTotp, salir }),
-    [usuario, marcas, cargando, marcasListas, login, verificarOtp, verificarTotp, salir],
+    () => ({ usuario, marcas, cargando, marcasListas, login, verifyOtp, verifyTotp, requestPasswordReset, confirmPasswordReset, salir }),
+    [usuario, marcas, cargando, marcasListas, login, verifyOtp, verifyTotp, requestPasswordReset, confirmPasswordReset, salir],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

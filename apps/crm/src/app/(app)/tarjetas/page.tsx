@@ -21,7 +21,7 @@ export default function Tarjetas() {
       <Encabezado titulo="Mis tarjetas">Tu tarjeta digital de cada marca: comparte el enlace o descarga el QR para tus presentaciones.</Encabezado>
 
       {fallidas.length > 0 && (
-        <div className="mb-4"><Aviso>No se pudieron cargar las tarjetas de {fallidas.map((m) => m.marca.nombre).join(', ')}.</Aviso></div>
+        <div><Aviso>No se pudieron cargar las tarjetas de {fallidas.map((m) => m.marca.nombre).join(', ')}.</Aviso></div>
       )}
 
       {cargando ? (
@@ -29,10 +29,10 @@ export default function Tarjetas() {
       ) : total === 0 ? (
         <Vacio>Todavía no tienes tarjetas digitales. Pide a marketing que te cree una en cada marca.</Vacio>
       ) : (
-        <div className="space-y-8">
+        <div className="flex flex-col gap-8">
           {datos.filter((d) => d.valor.tarjetas.length > 0).map(({ marca, valor }) => (
-            <section key={marca.marcaId}>
-              <h2 className="mb-3 text-lg font-semibold">{marca.marca.nombre}</h2>
+            <section key={marca.marcaId} className="flex flex-col gap-3">
+              <h2 className="text-lg! font-semibold">{marca.marca.nombre}</h2>
               <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {valor.tarjetas.map((t) => (
                   <li key={t.id} className={`${tarjeta} flex gap-4`}>
@@ -40,7 +40,7 @@ export default function Tarjetas() {
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">{t.etiqueta}</p>
                       <p className="truncate text-sm text-suave">{[t.nombre, t.cargo].filter(Boolean).join(' · ')}</p>
-                      <div className="mt-3 flex flex-wrap gap-2">
+                      <div className="mt-3! flex flex-wrap gap-2">
                         <BotonCopiar texto={t.url} />
                         <a href={t.url} target="_blank" rel="noopener noreferrer" aria-label={`Ver tarjeta ${t.etiqueta}`} className="inline-flex items-center rounded-lg border border-linea px-2 py-1.5 hover:bg-fondo">
                           <ExternalLink className="size-4" aria-hidden />

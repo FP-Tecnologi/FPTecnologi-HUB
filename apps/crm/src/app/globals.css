@@ -1,19 +1,12 @@
-@import 'tailwindcss';
+/* Sistema de diseño del dashboard (copia de apps/admin/src/styles): mismas clases ax-*, tokens y modo oscuro. */
+@import '../styles/app.css';
 
-/* Paleta oficial FPTecnologi & System (Pantone): el CRM es una herramienta del grupo, no de una marca. */
+/* Nombres cortos que usan las pantallas del CRM, atados a los tokens del sistema (cambian solos con el tema). */
 @theme {
-  --color-brand: #2181af;
-  --color-brand-dark: #155382;
-  --color-brand-petrol: #1c6587;
-  --color-brand-teal: #18778b;
-  --color-tinta: #142033;
-  --color-suave: #5b6576;
-  --color-linea: #e3e7ee;
-  --color-fondo: #f5f7fa;
-  --font-sans: ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --color-brand: var(--ax-accent);
+  --color-brand-dark: var(--ax-accent-hover);
+  --color-tinta: var(--ax-text-strong);
+  --color-suave: var(--ax-text-muted);
+  --color-linea: var(--ax-border);
+  --color-fondo: var(--ax-surface-subtle);
 }
-
-html { color-scheme: light; }
-body { background: var(--color-fondo); color: var(--color-tinta); }
-
-:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
