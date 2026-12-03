@@ -1,5 +1,5 @@
 import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
-import { IsBoolean, IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsArray, IsBoolean, IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { UsuariosGlobalService } from './usuarios-global.service.js';
 import { ActividadService } from '../actividad/actividad.service.js';
 import { AuthService } from '../auth/auth.service.js';
@@ -24,6 +24,7 @@ class CrearUsuarioDto {
   @IsOptional() @IsString() @MaxLength(30) telefono?: string;
   @IsOptional() @IsString() @MaxLength(20) dni?: string;
   @IsOptional() @IsString() marcaId?: string;
+  @IsOptional() @IsArray() @IsString({ each: true }) marcaIds?: string[];
   @IsOptional() @IsString() rolId?: string;
   @IsOptional() @IsBoolean() superAdmin?: boolean;
   @IsOptional() @IsString() codigo?: string;
@@ -69,7 +70,7 @@ export class UsuariosGlobalController {
 
   @Post()
   crear(@CurrentUser() user: AuthenticatedUser, @Body() dto: CrearUsuarioDto) {
-    return this.global.crearUsuario(user.sub, user.email, dto).then((r) => { this.log(user, dto.superAdmin ? 'super_admin_creado' : 'usuario_creado', `${r.email} · ${dto.acceso === 'invitacion' ? 'invitación' : 'contraseña definida'}`, dto.marcaId); return r; });
+    return this.global.crearUsuario(user.sub, user.email, dto).then((r) => { this.log(user, dto.superAdmin ? 'super_admin_creado' : 'usuario_creado', `${r.email} · ${dto.acceso === 'invitacion' ? 'invitación' : 'contraseña definida'}`, dto.marcaIds?.[0] ?? dto.marcaId); return r; });
   }
 
   /** Inicia la verificación de una acción sensible: pide el código de la app autenticadora o envía uno al correo. */

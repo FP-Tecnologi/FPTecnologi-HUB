@@ -12,7 +12,7 @@ const VIGENCIA_DIAS = 7;
 const ROL_CLIENTE = 'cliente';
 
 /** Datos de la cuenta que el super administrador carga al crear el usuario (se aplican al aceptar la invitación). */
-export interface DatosCuenta { nombre?: string; cargo?: string; telefono?: string; dni?: string; superAdmin?: boolean }
+export interface DatosCuenta { nombre?: string; cargo?: string; telefono?: string; dni?: string; superAdmin?: boolean; marcaIds?: string[] }
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
@@ -54,7 +54,7 @@ export class InvitacionesService {
     const inv = await this.prisma.invitacion.findFirst({ where: { id, marcaId, aceptadaAt: null } });
     if (!inv) throw new NotFoundException('Invitación no encontrada');
     await this.prisma.invitacion.deleteMany({ where: { id, marcaId } });
-    const nueva = await this.emitir(marcaId, inv.email, inv.rolId, inv.invitadoPor ?? undefined);
+    const nueva = await this.emitir(marcaId, inv.email, inv.rolId, inv.invitadoPor ?? undefined, (inv.datos as DatosCuenta | null) ?? undefined);
     return { id: nueva.id, email: inv.email, expiresAt: nueva.expiresAt };
   }
 
@@ -96,6 +96,11 @@ export class InvitacionesService {
       create: { usuarioId: usuario.id, marcaId: inv.marcaId, rolId: inv.rolId },
       update: {},
     });
+    // Alta con varias empresas desde Administración: mismo rol en las demás.
+    const otras = (inv.datos as DatosCuenta | null)?.marcaIds?.filter((id) => id !== inv.marcaId) ?? [];
+    if (otras.length) {
+      await this.prisma.usuarioMarcaRol.createMany({ data: otras.map((marcaId) => ({ usuarioId: usuario.id, marcaId, rolId: inv.rolId })), skipDuplicates: true });
+    }
     // Invitación de un super administrador (creada desde Administración): se activa la marca y queda admin de todas las marcas.
     if ((inv.datos as DatosCuenta | null)?.superAdmin) {
       const [marcas, admin] = await Promise.all([this.prisma.marca.findMany({ select: { id: true } }), this.prisma.rol.findUnique({ where: { nombre: 'admin' }, select: { id: true } })]);
