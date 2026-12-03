@@ -146,6 +146,9 @@ export function CrmAgenda({ propio = false }: { propio?: boolean }) {
   const hoy = clave(new Date());
   const mesTitulo = (() => { const t = mes.toLocaleDateString('es-PE', { month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1); })();
 
+  // La ficha ocupa la misma ventana que la lista; los filtros se conservan al volver.
+  if (abierta) return <OportunidadPanel id={abierta} onClose={() => setAbierta(null)} onCambio={cargar} />;
+
   return (
     <>
       <style>{ESTILOS}</style>
@@ -249,7 +252,6 @@ export function CrmAgenda({ propio = false }: { propio?: boolean }) {
           ))}
         </section>
       </div>
-      {abierta && <OportunidadPanel id={abierta} onClose={() => setAbierta(null)} onCambio={cargar} />}
       {nueva && <NuevaTarea key={activeMarcaId} todas={alcance.todas} fechaInicial={dia}onClose={() => setNueva(false)} onCreada={() => { setNueva(false); cargar(); }} />}
     </>
   );

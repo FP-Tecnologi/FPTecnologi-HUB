@@ -137,10 +137,13 @@ export function CrmEmbudo({ propio = false }: { propio?: boolean }) {
     cargar();
   }
 
+  // La ficha ocupa la misma ventana que la lista; los filtros se conservan al volver.
+  if (abierta) return <OportunidadPanel id={abierta} onClose={() => setAbierta(null)} onCambio={cargar} />;
+
   return (
     <>
       <style>{ESTILOS}</style>
-      <PageHead sinMarca={alcance.todas} title={propio ? 'Mi embudo' : 'Embudo comercial'} subtitle="Oportunidades por etapa. Muévelas arrastrando la tarjeta o con su selector de etapa; las solicitudes de la web entran solas en «Nuevo»." actions={<button type="button" className="ax-btn ax-btn--primary" onClick={() => setNueva(true)}><span className="ax-btn__label">Nueva oportunidad</span></button>} />
+      <PageHead sinMarca={alcance.todas} title={propio ? 'Mi embudo' : 'Embudo comercial'} subtitle="Oportunidades por etapa. Muévelas arrastrando la tarjeta o con su selector de etapa; las nuevas empiezan en «Nuevo»." actions={<button type="button" className="ax-btn ax-btn--primary" onClick={() => setNueva(true)}><span className="ax-btn__label">Nueva oportunidad</span></button>} />
       {error && <div style={{ marginBlockEnd: 'var(--ax-space-4)' }}><Alerta>{error}</Alerta></div>}
 
       <div className="ax-cluster" style={{ gap: 'var(--ax-space-3)', marginBlockEnd: 'var(--ax-space-4)', flexWrap: 'wrap' }}>
@@ -287,7 +290,6 @@ export function CrmEmbudo({ propio = false }: { propio?: boolean }) {
 
       )}
 
-      {abierta && <OportunidadPanel id={abierta} onClose={() => setAbierta(null)} onCambio={cargar} />}
       {nueva && <NuevaOportunidad key={activeMarcaId} onClose={() => setNueva(false)} onCreada={(id) => { setNueva(false); cargar(); setAbierta(id); }} />}
     </>
   );

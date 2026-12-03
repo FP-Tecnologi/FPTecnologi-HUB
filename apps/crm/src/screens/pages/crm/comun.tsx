@@ -459,6 +459,7 @@ export function OportunidadPanel({ id, onClose, onCambio }: { id: string; onClos
     try { cargarForm(await api.get<Detalle>(`/crm/oportunidades/${id}`)); setError(''); } catch (e) { setError(msg(e, 'No se pudo abrir la oportunidad.')); }
   }, [id]);
   useEffect(() => { cargar(); }, [cargar]);
+  useEffect(() => { window.scrollTo(0, 0); }, [id]);
 
   async function correr(fn: () => Promise<Detalle>, okTxt: string) {
     setBusy(true); setError(''); setOk('');
@@ -500,48 +501,41 @@ export function OportunidadPanel({ id, onClose, onCambio }: { id: string; onClos
   const moduloSolicitud = o?.solicitud ? manifest.byId.get(o.solicitud.modulo) : null;
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
 
+  const volver = <div><button type="button" className="ax-btn ax-btn--ghost ax-btn--sm" onClick={onClose}><span className="ax-btn__label">← Volver</span></button></div>;
+
   return (
-    <Modal lado ancho={640} titulo={o ? <>{o.numero} · <span style={{ fontWeight: 'var(--ax-weight-regular)' }}>{o.titulo}</span></> : 'Cargando…'} onClose={onClose}>
-      <div className="ax-card__body" style={{ paddingTop: 0, display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-4)' }}>
-        {error && <Alerta>{error}</Alerta>}
-        {ok && <Alerta tono="success">{ok}</Alerta>}
-        {o && (
-          <>
-            {/* Etapas */}
+    <div className="ficha">
+      <style>{ESTILOS_FICHA}</style>
+      {volver}
+      {error && <Alerta>{error}</Alerta>}
+      {ok && <Alerta tono="success">{ok}</Alerta>}
+      {!o ? (!error && <p style={{ color: 'var(--ax-text-muted)' }}>Cargando…</p>) : (
+        <>
+          <header className="ficha-cab">
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 'var(--ax-text-sm)', color: 'var(--ax-text-subtle)' }}>{o.numero} · {ORIGENES[o.origen]} · creada el {fechaCorta(o.createdAt)}</div>
+              <h1>{o.titulo}</h1>
+              <div className="ax-cluster" style={{ gap: 'var(--ax-space-2)' }}>
+                <span className={`ax-badge ax-badge--soft ${etapa(o.etapa).badge}`}>{etapa(o.etapa).label}</span>
+                <EtiquetaResponsable u={o.asignado} />
+                <b className="ax-num">{dinero(o.monto, o.moneda)}</b>
+              </div>
+            </div>
+            <AccionesRapidas o={o} />
+          </header>
+
+          <section className="ax-card" aria-label="Etapa de la venta"><div className="ax-card__body">
             <div className="ax-btn-group ax-btn-group--segmented" role="radiogroup" aria-label="Etapa" style={{ flexWrap: 'wrap' }}>
               {ETAPAS.map((e) => (
                 <button key={e.v} type="button" role="radio" aria-checked={o.etapa === e.v} disabled={busy} className={`ax-btn ax-btn--sm${o.etapa === e.v ? ' is-selected' : ''}`} onClick={() => cambiarEtapa(e.v)}>{e.label}</button>
               ))}
             </div>
             {o.etapa === 'PERDIDO' && o.motivoPerdida && <p style={{ margin: 0, fontSize: 'var(--ax-text-sm)', color: 'var(--ax-text-muted)' }}>Motivo de la pérdida: <b>{o.motivoPerdida}</b></p>}
+          </div></section>
 
-            {/* Cliente */}
-            <div style={fila}>
-              <div>
-                <div className="ax-label">Empresa</div>
-                <div>{o.empresa ? <>{o.empresa.razonSocial}{o.empresa.ruc && <span style={{ color: 'var(--ax-text-subtle)' }}> · RUC {o.empresa.ruc}</span>}</> : '—'}</div>
-              </div>
-              <div>
-                <div className="ax-label">Contacto</div>
-                <div>{o.contacto?.nombre ?? '—'}{o.contacto?.cargo ? <span style={{ color: 'var(--ax-text-subtle)' }}> · {o.contacto.cargo}</span> : null}</div>
-                <div style={{ fontSize: 'var(--ax-text-sm)', display: 'flex', gap: 'var(--ax-space-3)', flexWrap: 'wrap' }}>
-                  {o.contacto?.email && <a href={`mailto:${o.contacto.email}`}>{o.contacto.email}</a>}
-                  {o.contacto?.celular && <a href={`https://wa.me/${numeroWa(o.contacto.celular)}`} target="_blank" rel="noreferrer">WhatsApp {o.contacto.celular}</a>}
-                </div>
-              </div>
-            </div>
-            <CambiarCliente key={`${o.empresa?.id}-${o.contacto?.id}`} o={o} busy={busy} onGuardar={(cambio) => correr(cambio, 'Cliente actualizado.')} />
-
-            {o.solicitud && (
-              <div className="ax-card ax-card--flat" style={{ padding: 'var(--ax-space-3) var(--ax-space-4)' }}>
-                <div className="ax-label">Solicitud original · {ORIGENES[o.solicitud.origen]}</div>
-                <div style={{ fontWeight: 'var(--ax-weight-medium)' }}>{o.solicitud.titulo}</div>
-                <div style={{ fontSize: 'var(--ax-text-sm)', color: 'var(--ax-text-muted)' }}>{fechaCorta(o.solicitud.createdAt)} · estado en su bandeja: {o.solicitud.estado}</div>
-                {moduloSolicitud && <div><Link className="ax-btn ax-btn--link" href={hrefForSlug(moduloSolicitud.slug)} style={{ paddingInline: 0, display: 'inline-flex' }}>Ver en {moduloSolicitud.title}</Link></div>}
-              </div>
-            )}
-
-            {/* Datos editables */}
+          <div className="ficha-cols">
+            <div className="ficha-col">
+              <Bloque titulo="Datos de la oportunidad">
             <form onSubmit={guardar} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-3)' }}>
               <div className="ax-field"><label className="ax-label" htmlFor="op-tit">Título</label><input id="op-tit" className="ax-input" maxLength={160} value={form.titulo} onChange={set('titulo')} /></div>
               <div style={fila}>
@@ -569,12 +563,11 @@ export function OportunidadPanel({ id, onClose, onCambio }: { id: string; onClos
                 <div className="ax-field"><label className="ax-label" htmlFor="op-acc">Próxima acción</label><input id="op-acc" className="ax-input" maxLength={200} value={form.proximaAccion} onChange={set('proximaAccion')} placeholder="Ej. Llamar para agendar visita" /></div>
                 <div className="ax-field"><label className="ax-label" htmlFor="op-accf">¿Cuándo?</label><CampoFecha id="op-accf" value={form.proximaAccionAt} onChange={(v) => setForm((x) => ({ ...x, proximaAccionAt: v }))} placeholder="Sin fecha" /></div>
               </div>
-              <div><button type="submit" className="ax-btn ax-btn--primary ax-btn--sm" disabled={busy}><span className="ax-btn__label">Guardar cambios</span></button></div>
+              <div><button type="submit" className="ax-btn ax-btn--primary" disabled={busy}><span className="ax-btn__label">Guardar cambios</span></button></div>
             </form>
-
-            {/* Nueva actividad */}
-            <form onSubmit={registrar} className="ax-card ax-card--flat" style={{ padding: 'var(--ax-space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-3)' }}>
-              <div className="ax-label">Registrar actividad</div>
+              </Bloque>
+              <Bloque titulo="Registrar actividad">
+            <form onSubmit={registrar} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-3)' }}>
               <div className="ax-btn-group ax-btn-group--segmented" role="radiogroup" aria-label="Tipo de actividad" style={{ flexWrap: 'wrap' }}>
                 {TIPOS_MANUALES.map((t) => (
                   <button key={t} type="button" role="radio" aria-checked={act.tipo === t} className={`ax-btn ax-btn--sm${act.tipo === t ? ' is-selected' : ''}`} onClick={() => setAct({ ...act, tipo: t })}>{TIPOS[t]}</button>
@@ -587,14 +580,10 @@ export function OportunidadPanel({ id, onClose, onCambio }: { id: string; onClos
                 <button type="submit" className="ax-btn ax-btn--secondary ax-btn--sm" disabled={busy}><span className="ax-btn__label">{act.tipo === 'TAREA' ? 'Agendar tarea' : 'Registrar'}</span></button>
               </div>
             </form>
-
-            {o && <CotizarDesdeFicha o={o} onCreada={() => { cargar(); onCambio(); }} />}
-
-            {o && <EnviarFolleto o={o} busy={busy} onEnviado={registrarEnvio} />}
-
-            {/* Historial */}
+              </Bloque>
+              <Bloque titulo={`Historial (${o.actividades.length})`}>
             <div>
-              <div className="ax-label" style={{ marginBlockEnd: 'var(--ax-space-2)' }}>Historial ({o.actividades.length})</div>
+              {!o.actividades.length && <p style={{ margin: 0, color: 'var(--ax-text-muted)' }}>Todavía no hay actividad registrada.</p>}
               <ol className="ax-list ax-list--compact" style={{ margin: 0, padding: 0 }}>
                 {o.actividades.map((a) => (
                   <li key={a.id} className="ax-list__row" style={{ alignItems: 'flex-start', paddingInline: 0 }}>
@@ -617,13 +606,68 @@ export function OportunidadPanel({ id, onClose, onCambio }: { id: string; onClos
                 ))}
               </ol>
             </div>
-          </>
-        )}
-      </div>
+              </Bloque>
+            </div>
+            <div className="ficha-col">
+              <Bloque titulo="Cliente">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-3)' }}>
+              <div>
+                <div className="ax-label">Empresa</div>
+                <div>{o.empresa ? <>{o.empresa.razonSocial}{o.empresa.ruc && <span style={{ color: 'var(--ax-text-subtle)' }}> · RUC {o.empresa.ruc}</span>}</> : '—'}</div>
+              </div>
+              <div>
+                <div className="ax-label">Contacto</div>
+                <div>{o.contacto?.nombre ?? '—'}{o.contacto?.cargo ? <span style={{ color: 'var(--ax-text-subtle)' }}> · {o.contacto.cargo}</span> : null}</div>
+                <div style={{ fontSize: 'var(--ax-text-sm)', display: 'flex', gap: 'var(--ax-space-3)', flexWrap: 'wrap' }}>
+                  {o.contacto?.email && <a href={`mailto:${o.contacto.email}`}>{o.contacto.email}</a>}
+                  {o.contacto?.celular && <a href={`https://wa.me/${numeroWa(o.contacto.celular)}`} target="_blank" rel="noreferrer">WhatsApp {o.contacto.celular}</a>}
+                </div>
+              </div>
+            </div>
+            <CambiarCliente key={`${o.empresa?.id}-${o.contacto?.id}`} o={o} busy={busy} onGuardar={(cambio) => correr(cambio, 'Cliente actualizado.')} />
+              </Bloque>
+            {o.solicitud && (
+              <Bloque titulo={`Solicitud original · ${ORIGENES[o.solicitud.origen]}`}>
+                <div>
+                <div style={{ fontWeight: 'var(--ax-weight-medium)' }}>{o.solicitud.titulo}</div>
+                <div style={{ fontSize: 'var(--ax-text-sm)', color: 'var(--ax-text-muted)' }}>{fechaCorta(o.solicitud.createdAt)} · estado en su bandeja: {o.solicitud.estado}</div>
+                {moduloSolicitud && !SOLO_DASHBOARD.includes(o.solicitud.modulo) && <div><Link className="ax-btn ax-btn--link" href={hrefForSlug(moduloSolicitud.slug)} style={{ paddingInline: 0, display: 'inline-flex' }}>Ver en {moduloSolicitud.title}</Link></div>}
+              </div></Bloque>
+            )}
+              <Bloque titulo="Cotización y material">
+                <CotizarDesdeFicha o={o} onCreada={() => { cargar(); onCambio(); }} />
+                <EnviarFolleto o={o} busy={busy} onEnviado={registrarEnvio} />
+              </Bloque>
+            </div>
+          </div>
+        </>
+      )}
       {dialogo}
-    </Modal>
+    </div>
   );
 }
+
+/** Tarjeta con título de la ficha de oportunidad. */
+function Bloque({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <section className="ax-card" aria-label={titulo}>
+      <div className="ax-card__header"><div className="ax-card__titles"><h2 className="ax-card__title">{titulo}</h2></div></div>
+      <div className="ax-card__body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-4)' }}>{children}</div>
+    </section>
+  );
+}
+
+/** Bandejas de la web: se gestionan en el dashboard, en el CRM no hay a dónde enlazarlas. */
+const SOLO_DASHBOARD = ['cotizador.leads', 'web.contactos'];
+const ESTILOS_FICHA = `
+.ficha{display:flex;flex-direction:column;gap:var(--ax-space-5)}
+.ficha .ax-card__title{font-size:var(--ax-text-lg)}
+.ficha-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:var(--ax-space-4)}
+.ficha-cab h1{margin:var(--ax-space-1) 0 var(--ax-space-3);font-size:var(--ax-text-2xl);line-height:1.2;overflow-wrap:anywhere}
+.ficha-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ax-space-5);align-items:start}
+.ficha-col{display:flex;flex-direction:column;gap:var(--ax-space-5);min-width:0}
+@media (min-width:1100px){.ficha-cols{grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr)}}
+`;
 
 type EmpresaSel = { id: string; razonSocial: string; ruc?: string | null; empresaPadre?: { razonSocial: string } | null };
 /** «Principal › Sede» para empresas que son sedes o subempresas. */

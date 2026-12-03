@@ -56,6 +56,9 @@ export function CrmOportunidades({ propio = false }: { propio?: boolean }) {
     lista.map((o) => [o.numero, o.marca?.nombre ?? marcas.find((m) => m.marcaId === activeMarcaId)?.marca.nombre, o.titulo, etapa(o.etapa).label, o.empresa?.razonSocial, o.empresa?.ruc, o.contacto?.nombre, o.contacto?.email, o.contacto?.celular,
       o.tipoProceso ? TIPOS_PROCESO[o.tipoProceso] : '', o.moneda, o.monto === null ? '' : Number(o.monto), nombreDe(o.asignado), o.proximaAccion, aFecha(o.proximaAccionAt), o.cierreEstimado?.slice(0, 10), ORIGENES[o.origen], o.motivoPerdida, aFecha(o.createdAt)]));
 
+  // La ficha ocupa la misma ventana que la lista; los filtros se conservan al volver.
+  if (abierta) return <OportunidadPanel id={abierta} onClose={() => setAbierta(null)} onCambio={cargar} />;
+
   return (
     <>
       <PageHead sinMarca={alcance.todas} title={propio ? 'Mis oportunidades' : 'Oportunidades'} subtitle={propio ? 'Tus prospectos y ventas en curso, con su monto y próxima acción.' : 'Prospectos y ventas en curso de la marca, con su responsable, monto y próxima acción.'} actions={
@@ -112,7 +115,7 @@ export function CrmOportunidades({ propio = false }: { propio?: boolean }) {
               </thead>
               <tbody>
                 {cargando ? <tr><td className="ax-table__td" colSpan={9}>Cargando…</td></tr> : lista.length === 0 ? (
-                  <tr><td className="ax-table__td" colSpan={9}style={{ color: 'var(--ax-text-muted)' }}>No hay oportunidades con estos filtros. Las solicitudes de la web (cotizador, cotizaciones, contacto, presupuestos) aparecen aquí solas.</td></tr>
+                  <tr><td className="ax-table__td" colSpan={9}style={{ color: 'var(--ax-text-muted)' }}>No hay oportunidades con estos filtros. Aquí aparecen las que creas o te asignan.</td></tr>
                 ) : lista.map((o) => (
                   <tr key={o.id} className="ax-table__row" onClick={() => setAbierta(o.id)} tabIndex={0} onKeyDown={teclaFila(() => setAbierta(o.id))} style={{ cursor: 'pointer' }}>
                     <td className="ax-table__td">
@@ -146,7 +149,6 @@ export function CrmOportunidades({ propio = false }: { propio?: boolean }) {
         </section>
       </div>
 
-      {abierta && <OportunidadPanel id={abierta} onClose={() => setAbierta(null)} onCambio={cargar} />}
       {dialogo}
       {nueva && <NuevaOportunidad key={activeMarcaId} onClose={() => setNueva(false)} onCreada={(id) => { setNueva(false); cargar(); setAbierta(id); }} />}
     </>
