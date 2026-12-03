@@ -61,7 +61,9 @@ function csv(filas: Contacto[]) {
 }
 
 export function ContactosWeb() {
-  const { activeMarcaId } = useAuth();
+  const { activeMarcaId, marcas } = useAuth();
+  // La API solo deja borrar al admin.
+  const esAdmin = marcas.find((m) => m.marcaId === activeMarcaId)?.rol.nombre.toLowerCase() === 'admin';
   const [lista, setLista] = useState<Contacto[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -221,7 +223,7 @@ export function ContactosWeb() {
                       <td className="ax-table__td" onClick={(e) => e.stopPropagation()}>
                         <div className="ax-cluster" style={{ gap: 'var(--ax-space-2)', flexWrap: 'nowrap' }}>
                           {c.tipo === 'CONTACTO' && <button type="button" className="ax-btn ax-btn--secondary ax-btn--sm" onClick={() => editar(c)} aria-label={`Editar el contacto de ${c.nombre}`}>Editar</button>}
-                          <button type="button" className="ax-btn ax-btn--ghost ax-btn--sm" onClick={() => eliminar(c)} aria-label={`Eliminar el contacto de ${c.nombre}`} style={{ color: 'var(--ax-danger-500)' }}>Eliminar</button>
+                          {esAdmin && <button type="button" className="ax-btn ax-btn--ghost ax-btn--sm" onClick={() => eliminar(c)} aria-label={`Eliminar el contacto de ${c.nombre}`} style={{ color: 'var(--ax-danger-500)' }}>Eliminar</button>}
                         </div>
                       </td>
                     </tr>
@@ -299,7 +301,7 @@ export function ContactosWeb() {
 
               <div className="ax-cluster" style={{ gap: 'var(--ax-space-2)' }}>
                 {!editando && sel.tipo === 'CONTACTO' && <button type="button" className="ax-btn ax-btn--secondary ax-btn--sm" onClick={() => editar(sel)}>Editar datos</button>}
-                <button type="button" className="ax-btn ax-btn--ghost ax-btn--sm" style={{ color: 'var(--ax-danger-500)' }} onClick={() => eliminar(sel)}>Eliminar contacto</button>
+                {esAdmin && <button type="button" className="ax-btn ax-btn--ghost ax-btn--sm" style={{ color: 'var(--ax-danger-500)' }} onClick={() => eliminar(sel)}>Eliminar contacto</button>}
               </div>
           </Modal>
         )}

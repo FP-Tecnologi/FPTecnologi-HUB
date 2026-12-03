@@ -11,6 +11,8 @@ const ROL: Record<string, string> = { comercial: 'Comercial', jefe_comercial: 'J
 export default function Inicio() {
   const { usuario, marcas, marcasListas } = useAuth();
   const nombre = usuario?.nombre?.split(' ')[0] || '';
+  // Dirección no tiene acceso a folletos en la API.
+  const usaFolletos = marcas.some((m) => m.rol.nombre.toLowerCase() !== 'direccion');
 
   return (
     <>
@@ -26,13 +28,15 @@ export default function Inicio() {
             <span className="text-sm text-suave">Presentaciones, plantillas de presupuesto, correos y logos</span>
           </span>
         </Link>
-        <Link href="/folletos/" className={`${tarjeta} flex items-center gap-4 transition-colors hover:border-brand`}>
-          <FileText className="size-6 shrink-0 text-brand" aria-hidden />
-          <span>
-            <span className="block font-medium">Folletos</span>
-            <span className="text-sm text-suave">Sube un PDF y comparte su enlace con el cliente</span>
-          </span>
-        </Link>
+        {usaFolletos && (
+          <Link href="/folletos/" className={`${tarjeta} flex items-center gap-4 transition-colors hover:border-brand`}>
+            <FileText className="size-6 shrink-0 text-brand" aria-hidden />
+            <span>
+              <span className="block font-medium">Folletos</span>
+              <span className="text-sm text-suave">Sube un PDF y comparte su enlace con el cliente</span>
+            </span>
+          </Link>
+        )}
         <Link href="/tarjetas/" className={`${tarjeta} flex items-center gap-4 transition-colors hover:border-brand`}>
           <Contact className="size-6 shrink-0 text-brand" aria-hidden />
           <span>

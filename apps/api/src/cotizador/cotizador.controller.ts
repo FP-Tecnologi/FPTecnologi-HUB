@@ -36,6 +36,7 @@ export class CotizadorController {
     return this.cotizador.actualizar(marcaId, id, dto, user.email);
   }
 
+  @Roles('admin') // borrar es irreversible: comercial y jefe solo gestionan
   @Delete(':id')
   eliminar(@MarcaActual() marcaId: string, @Param('id') id: string) {
     return this.cotizador.eliminar(marcaId, id);

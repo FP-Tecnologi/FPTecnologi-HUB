@@ -81,8 +81,8 @@ Antes (primer corte):
 - Aprobación: el `jefe_comercial` revisa landings y mailings desde el CRM (pantalla «Revisión», que ya existe en el dashboard).
 
 ### Fase 7 — Después
-- Cotizaciones y presupuestos de sus marcas (**hecho**, `/cotizaciones` y `/presupuestos`; la API no se los da a `jefe_comercial` ni
-  `direccion`: a definir si se les abre).
+- Cotizaciones y presupuestos de sus marcas (**hecho**, `/cotizaciones` y `/presupuestos`; `jefe_comercial` ya tiene acceso;
+  `direccion` no). Borrar leads y contactos web: solo `admin`.
 - En el dashboard, quien solo tiene rol comercial ve un aviso con el enlace al CRM en vez del panel (**hecho**; se activa con
   `NEXT_PUBLIC_CRM_URL`, ver `DESPLIEGUE-CPANEL.md`).
 - Buscador ⌘K del CRM, notificaciones (campanita). Las metas por mes en Inicio ya están hechas.

@@ -62,7 +62,9 @@ function csv(leads: Lead[]) {
 }
 
 export function CotizadorLeads() {
-  const { activeMarcaId } = useAuth();
+  const { activeMarcaId, marcas } = useAuth();
+  // La API solo deja borrar al admin.
+  const esAdmin = marcas.find((m) => m.marcaId === activeMarcaId)?.rol.nombre.toLowerCase() === 'admin';
   const [lista, setLista] = useState<Lead[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -208,7 +210,7 @@ export function CotizadorLeads() {
                       <td className="ax-table__td" onClick={(e) => e.stopPropagation()}>
                         <div className="ax-cluster" style={{ gap: 'var(--ax-space-2)', flexWrap: 'nowrap' }}>
                           <button type="button" className="ax-btn ax-btn--secondary ax-btn--sm" onClick={() => editar(l)} aria-label={`Editar el lead de ${nombre(l)}`}>Editar</button>
-                          <button type="button" className="ax-btn ax-btn--ghost ax-btn--sm" onClick={() => eliminar(l)} aria-label={`Eliminar el lead de ${nombre(l)}`} style={{ color: 'var(--ax-danger-500)' }}>Eliminar</button>
+                          {esAdmin && <button type="button" className="ax-btn ax-btn--ghost ax-btn--sm" onClick={() => eliminar(l)} aria-label={`Eliminar el lead de ${nombre(l)}`} style={{ color: 'var(--ax-danger-500)' }}>Eliminar</button>}
                         </div>
                       </td>
                     </tr>
@@ -293,7 +295,7 @@ export function CotizadorLeads() {
 
               <div className="ax-cluster" style={{ gap: 'var(--ax-space-2)' }}>
                 {!editando && <button type="button" className="ax-btn ax-btn--secondary ax-btn--sm" onClick={() => editar(sel)}>Editar datos</button>}
-                <button type="button" className="ax-btn ax-btn--ghost ax-btn--sm" style={{ color: 'var(--ax-danger-500)' }} onClick={() => eliminar(sel)}>Eliminar lead</button>
+                {esAdmin && <button type="button" className="ax-btn ax-btn--ghost ax-btn--sm" style={{ color: 'var(--ax-danger-500)' }} onClick={() => eliminar(sel)}>Eliminar lead</button>}
               </div>
           </Modal>
         )}

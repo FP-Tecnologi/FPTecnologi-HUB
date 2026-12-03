@@ -38,19 +38,19 @@ const MENU: { seccion: string; items: { href: string; titulo: string; icono: str
     items: [
       { href: '/embudo/', titulo: 'Embudo', icono: 'layout-grid' },
       { href: '/oportunidades/', titulo: 'Oportunidades', icono: 'diamond' },
-      { href: '/empresas/', titulo: 'Empresas y contactos', icono: 'users-group' },
-      // La API de cotizaciones y presupuestos admite comercial y admin (no jefe comercial ni dirección).
-      { href: '/cotizaciones/', titulo: 'Cotizaciones', icono: 'article', roles: ['comercial', 'admin'] },
-      { href: '/presupuestos/', titulo: 'Presupuestos', icono: 'files', roles: ['comercial', 'admin'] },
-      { href: '/agenda/', titulo: 'Agenda', icono: 'book' },
+      { href: '/empresas/', titulo: 'Empresas y contactos', icono: 'users-group', roles: ['comercial', 'jefe_comercial', 'admin'] },
+      // Los `roles` repiten los de la API (dirección solo consulta embudo, oportunidades y reportes).
+      { href: '/cotizaciones/', titulo: 'Cotizaciones', icono: 'article', roles: ['comercial', 'jefe_comercial', 'admin'] },
+      { href: '/presupuestos/', titulo: 'Presupuestos', icono: 'files', roles: ['comercial', 'jefe_comercial', 'admin'] },
+      { href: '/agenda/', titulo: 'Agenda', icono: 'book', roles: ['comercial', 'jefe_comercial', 'admin'] },
       { href: '/reportes/', titulo: 'Reportes', icono: 'article' },
     ],
   },
   {
     seccion: 'Campañas',
     items: [
-      { href: '/landings/', titulo: 'Landing pages', icono: 'world' },
-      { href: '/mailing/', titulo: 'Mailing', icono: 'send' },
+      { href: '/landings/', titulo: 'Landing pages', icono: 'world', roles: ['comercial', 'jefe_comercial', 'admin'] },
+      { href: '/mailing/', titulo: 'Mailing', icono: 'send', roles: ['comercial', 'jefe_comercial', 'admin'] },
       // Solo quien aprueba (jefe comercial o admin en alguna marca).
       { href: '/revision/', titulo: 'Revisión', icono: 'shield-check', roles: ['jefe_comercial', 'admin'] },
     ],
@@ -59,7 +59,7 @@ const MENU: { seccion: string; items: { href: string; titulo: string; icono: str
     seccion: 'Material de venta',
     items: [
       { href: '/recursos/', titulo: 'Recursos', icono: 'folders' },
-      { href: '/folletos/', titulo: 'Folletos', icono: 'files' },
+      { href: '/folletos/', titulo: 'Folletos', icono: 'files', roles: ['comercial', 'jefe_comercial', 'admin'] },
       { href: '/tarjetas/', titulo: 'Mi tarjeta digital', icono: 'id' },
     ],
   },
@@ -140,10 +140,11 @@ function Sidebar({ cajonAbierto, onMenu }: { cajonAbierto: boolean; onMenu: () =
       </div>
 
       <nav className="ax-sidebar__nav" role="tree" aria-label="Menú">
-        {MENU.map((s) => (
+        {/* Cada quien ve solo lo que su rol permite en alguna marca; una sección sin nada no se muestra. */}
+        {MENU.map((s) => ({ ...s, items: s.items.filter((it) => !it.roles || marcas.some((m) => it.roles!.includes(m.rol.nombre.toLowerCase()))) })).filter((s) => s.items.length).map((s) => (
           <div key={s.seccion}>
             <p className="ax-sidebar__section" role="presentation">{s.seccion}</p>
-            {s.items.filter((it) => !it.roles || marcas.some((m) => it.roles!.includes(m.rol.nombre.toLowerCase()))).map((it) => {
+            {s.items.map((it) => {
               const esActivo = activo(it.href);
               const cls = ['ax-nav__item'];
               if (esActivo) cls.push('ax-nav__item--active', 'is-active');

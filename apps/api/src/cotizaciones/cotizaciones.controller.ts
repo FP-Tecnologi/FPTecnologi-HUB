@@ -13,7 +13,7 @@ import type { AuthenticatedUser } from '../auth/types/authenticated-user.js';
 
 /** Dashboard → Soluciones → Cotizaciones: solicitudes por servicio, propuesta y envío al cliente. */
 @UseGuards(JwtAuthGuard, MarcaRolGuard)
-@Roles('admin', 'comercial', 'ventas')
+@Roles('admin', 'comercial', 'jefe_comercial', 'ventas')
 @Controller('cotizaciones')
 export class CotizacionesController {
   constructor(private readonly cotizaciones: CotizacionesService) {}
