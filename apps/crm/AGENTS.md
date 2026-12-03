@@ -1,6 +1,6 @@
 # apps/crm — CRM comercial (crm.fptecnologi.com)
 
-Herramienta del equipo comercial, separada del dashboard. Es una exportación estática de Next 16 (`out/`, sin Node en el hosting). Todos los datos
+Herramienta del equipo comercial, separada del dashboard. Es una app de Next 16 con servidor de Node, desplegada en cPanel desde GitHub (ver `docs/DESPLIEGUE-CPANEL.md`). Todos los datos
 vienen de la **API central** (`NEXT_PUBLIC_API_URL`) con la misma cuenta del dashboard. No tiene base de datos propia. Plan:
 [`docs/PLAN-ESPACIO-COMERCIAL.md`](../../docs/PLAN-ESPACIO-COMERCIAL.md).
 
@@ -36,7 +36,7 @@ vienen de la **API central** (`NEXT_PUBLIC_API_URL`) con la misma cuenta del das
 - **Ojo con los márgenes:** `base.css` del sistema tiene `* { margin: 0 }` sin capa, que gana a las clases `m*-` de Tailwind. Separar bloques con
   `flex` + `gap`; si hace falta un margen o tamaño de título, usar la variante con `!` (`mt-4!`, `text-lg!`).
 
-Comandos: `npm run dev` (puerto 3010) · `npm run build` (deja `out/`) · `npm run lint` (tsc).
+Comandos: `npm run dev` (puerto 3010) · `npm run build` · `npm run start` · `npm run lint` (tsc).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

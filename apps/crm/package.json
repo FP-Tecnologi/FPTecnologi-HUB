@@ -5,7 +5,10 @@
   "description": "CRM del equipo comercial (crm.fptecnologi.com): material, tarjetas y enlaces de las marcas asignadas. Usa la API central.",
   "scripts": {
     "dev": "next dev --port 3010",
+    "prebuild": "npm install --include=dev --no-audit --no-fund",
     "build": "next build --webpack",
+    "start": "next start",
+    "start:cpanel": "node server.cjs",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

@@ -261,15 +261,20 @@ Checklist antes de publicar:
 
 ## CRM comercial (`apps/crm`, crm.fptecnologi.com)
 
-Estático, como Quamtu: no ocupa una app de Node en cPanel.
+App de Node desplegada desde GitHub, como el dashboard (cPanel → Websites & Apps → Node.js → Git repository).
 
-1. En cPanel crea el subdominio `crm.fptecnologi.com` (raíz, p. ej. `public_html/crm`) y activa SSL.
-2. En la API agrega la variable `CRM_ORIGIN=https://crm.fptecnologi.com` y reinicia la app (sin esto el navegador bloquea el login por CORS).
-3. En tu equipo: `cd apps/crm`, crea `.env.production.local` con `NEXT_PUBLIC_API_URL=https://<dominio de la API>` y corre `npm run build`.
-4. Sube el contenido de `apps/crm/out/` (incluye `.htaccess`) a la raíz del subdominio.
-5. Prueba: abre `https://crm.fptecnologi.com`, ingresa con una cuenta comercial y revisa Material y Mis tarjetas.
-6. Solo cuando lo anterior funcione: compila el dashboard con `NEXT_PUBLIC_CRM_URL=https://crm.fptecnologi.com` para que quien solo es
-   comercial vea el aviso hacia el CRM en vez del panel.
+| Campo | Valor |
+| --- | --- |
+| Repositorio | `https://github.com/FP-Tecnologi/FPTecnologi-HUB.git`, rama `main`, ruta `apps/crm` |
+| Node | 22 |
+| Build / inicio / salida | `npm run build` / `npm run start` / `.next` |
+| Dominio | `crm.fptecnologi.com` |
+| Variables (antes de compilar) | `NEXT_PUBLIC_API_URL` (la misma del dashboard), `NEXT_PUBLIC_WEB_PUBLICA_URL=https://fptecnologi.com`, `NODE_OPTIONS=--max-old-space-size=768` |
+
+1. En la API agrega `CRM_ORIGIN=https://crm.fptecnologi.com` y reiníciala (sin esto el navegador bloquea el login por CORS).
+2. Cada cambio: subir a `main` y pulsar **Deploy** en cPanel.
+3. Prueba: entra con una cuenta comercial y revisa Inicio, Material y Mis tarjetas.
+4. Solo cuando funcione: compila el dashboard con `NEXT_PUBLIC_CRM_URL=https://crm.fptecnologi.com`.
 
 ## Checklist al desplegar los cambios del 2026-11-06
 
