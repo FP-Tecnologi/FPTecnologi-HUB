@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PageHead } from '../../components/shell/PageHead';
 import { useAuth, ApiError } from '../../context/AuthContext';
 import { api } from '../../lib/api';
-import { VerEnCrm } from './crm/VerEnCrm';
+import { PasarAlCrm } from './crm/PasarAlCrm';
 import { teclaFila } from '../../lib/teclado';
 import { Modal } from '../../components/ui/Modal';
 import { Select } from '../../components/ui/Select';
@@ -238,7 +238,7 @@ export function ContactosWeb() {
           <Modal
             titulo={sel.nombre}
             subtitulo={sel.tipo === 'RECLAMO' ? 'Libro de Reclamaciones' : 'Formulario de contacto'}
-            acciones={sel.tipo === 'CONTACTO' ? <VerEnCrm origen="CONTACTO_WEB" id={sel.id} /> : undefined}
+            acciones={sel.tipo === 'CONTACTO' ? <PasarAlCrm origen="CONTACTO_WEB" id={sel.id} /> : undefined}
             onCerrar={() => setSelId(null)}
           >
               {editando ? (

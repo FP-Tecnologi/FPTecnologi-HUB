@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
-import { IsIn, IsString, MaxLength } from 'class-validator';
+import { IsIn, IsString, IsUUID, MaxLength } from 'class-validator';
 import { MarcaRolGuard } from '../common/guards/marca-rol.guard.js';
 import { Roles } from '../common/decorators/roles.decorator.js';
 import { MarcaActual } from '../common/decorators/marca-actual.decorator.js';
@@ -13,6 +13,12 @@ import {
 class PorOrigenDto {
   @IsIn(['COTIZADOR', 'COTIZACION', 'CONTACTO_WEB', 'PRESUPUESTO']) origen!: 'COTIZADOR' | 'COTIZACION' | 'CONTACTO_WEB' | 'PRESUPUESTO';
   @IsString() @MaxLength(40) id!: string;
+}
+
+class PasarAlCrmDto {
+  @IsIn(['COTIZADOR', 'CONTACTO_WEB']) origen!: 'COTIZADOR' | 'CONTACTO_WEB';
+  @IsString() @MaxLength(40) id!: string;
+  @IsUUID() asignadoId!: string;
 }
 
 /**
@@ -50,6 +56,13 @@ export class CrmController {
     const o = await this.crm.porOrigen(marcaId, q.origen, q.id, this.ambito(u, marcaId));
     if (!o) throw new NotFoundException('Esta solicitud no está en el CRM');
     return o;
+  }
+
+  /** Lead del cotizador o consulta web → oportunidad con responsable (lo decide quien gestiona la bandeja). */
+  @Roles('admin', 'jefe_comercial')
+  @Post('pasar')
+  pasar(@MarcaActual() marcaId: string, @Body() dto: PasarAlCrmDto, @CurrentUser() u: AuthenticatedUser) {
+    return this.crm.pasarAlCrm(marcaId, dto.origen, dto.id, dto.asignadoId, { id: u.sub, email: u.email });
   }
 
   @Roles('admin', 'jefe_comercial', 'comercial', 'direccion') // dirección: solo lectura (embudo y reportes)

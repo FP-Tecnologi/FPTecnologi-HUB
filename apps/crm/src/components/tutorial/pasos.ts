@@ -11,7 +11,7 @@ const titulo = (texto: string): Paso => ({ titulo: '¿Para qué sirve?', texto, 
 export const TUTORIALES: Record<string, Paso[]> = {
   '/inicio': [
     { titulo: 'Bienvenido al CRM', texto: 'Aquí tienes tus accesos, las metas del mes y tus marcas.' },
-    { titulo: 'El menú', texto: 'Primero lo de ventas, luego campañas, material de venta y las bandejas de captación. En el celular se abre con el botón de arriba a la izquierda.', sel: '.ax-sidebar__nav' },
+    { titulo: 'El menú', texto: 'Primero lo de ventas, luego campañas y material de venta. En el celular se abre con el botón de arriba a la izquierda.', sel: '.ax-sidebar__nav' },
     { titulo: 'Ayuda en cada módulo', texto: 'Este botón repite el tutorial de la pantalla en la que estés.', sel: '[data-tutorial="abrir"]' },
   ],
   '/embudo': [
@@ -100,17 +100,5 @@ export const TUTORIALES: Record<string, Paso[]> = {
     titulo('Completa tus datos para que tu equipo te identifique.'),
     { titulo: 'Tu foto', texto: 'Súbela en JPG o PNG; se recorta en cuadrado.', sel: '[aria-label="Foto de perfil"]' },
     { titulo: 'Tus datos', texto: 'Nombre, cargo, celular y DNI. No olvides guardar.', sel: '[aria-label="Mis datos"]' },
-  ],
-  '/leads': [
-    titulo('Solicitudes del cotizador de la web.'),
-    marca,
-    { titulo: 'Filtra', texto: 'Atiende primero las nuevas.', sel: '[aria-label="Filtrar por estado"]' },
-    { titulo: 'Atiende', texto: 'Abre la solicitud para escribir por correo o WhatsApp, cambiar el estado y dejar notas.', sel: '[aria-label="Leads"]' },
-  ],
-  '/contactos': [
-    titulo('Consultas del formulario de contacto de la web.'),
-    marca,
-    { titulo: 'Filtra', texto: 'Atiende primero las nuevas.', sel: '[aria-label="Filtrar por estado"]' },
-    { titulo: 'Atiende', texto: 'Abre la consulta, responde, cambia el estado y deja notas.', sel: '[aria-label="Contactos"]' },
   ],
 };

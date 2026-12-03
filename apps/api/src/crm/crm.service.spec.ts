@@ -323,3 +323,38 @@ describe('CrmService: aviso de asignación', () => {
     expect(notificacion.create).not.toHaveBeenCalled();
   });
 });
+
+describe('CrmService.pasarAlCrm', () => {
+  const actor = { id: 'adm', email: 'adm@x.pe' };
+  const lead = { id: 'L1', nombres: 'Ana', apellidos: 'Pérez', email: 'ana@x.pe', celular: '987654321', nroDocumento: '12345678', tipoDocumento: 'DNI', empresa: null, interes: 'Laptops', mensaje: null };
+  const armar = (rolValido = 1) => {
+    const prisma = { usuarioMarcaRol: { count: vi.fn(async () => rolValido) }, leadCotizador: { findFirst: vi.fn(async () => lead) } };
+    const crm = new CrmService(prisma as never);
+    const registrar = vi.spyOn(crm, 'registrarSolicitud').mockResolvedValue({ oportunidadId: 'o1', nueva: true });
+    const actualizar = vi.spyOn(crm, 'actualizar').mockResolvedValue({} as never);
+    return { crm, registrar, actualizar, porOrigen: vi.spyOn(crm, 'porOrigen') };
+  };
+  const opp = (asignado: unknown) => ({ id: 'o1', numero: 'OPP-1', etapa: 'NUEVO', asignado }) as never;
+
+  it('crea la oportunidad desde el lead y asigna al responsable', async () => {
+    const { crm, registrar, actualizar, porOrigen } = armar();
+    porOrigen.mockResolvedValueOnce(null).mockResolvedValueOnce(opp(null)).mockResolvedValueOnce(opp({ id: 'u1' }));
+    await crm.pasarAlCrm('m1', 'COTIZADOR', 'L1', 'u1', actor);
+    expect(registrar).toHaveBeenCalledWith('m1', expect.objectContaining({ origenId: 'L1', nombre: 'Ana Pérez', titulo: 'Laptops' }));
+    expect(actualizar).toHaveBeenCalledWith('m1', 'o1', { asignadoId: 'u1' }, actor.email, { usuarioId: 'adm', veTodo: true });
+  });
+
+  it('si ya tiene responsable no duplica ni lo reemplaza', async () => {
+    const { crm, registrar, actualizar, porOrigen } = armar();
+    porOrigen.mockResolvedValue(opp({ id: 'otro' }));
+    await crm.pasarAlCrm('m1', 'COTIZADOR', 'L1', 'u1', actor);
+    expect(registrar).not.toHaveBeenCalled();
+    expect(actualizar).not.toHaveBeenCalled();
+  });
+
+  it('rechaza un responsable que no trabaja en la marca', async () => {
+    const { crm, registrar } = armar(0);
+    await expect(crm.pasarAlCrm('m1', 'COTIZADOR', 'L1', 'ajeno', actor)).rejects.toThrow();
+    expect(registrar).not.toHaveBeenCalled();
+  });
+});

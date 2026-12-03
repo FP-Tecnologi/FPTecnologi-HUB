@@ -15,8 +15,8 @@ vienen de la **API central** (`NEXT_PUBLIC_API_URL`) con la misma cuenta del das
 - **CORS:** la API acepta el origen `CRM_ORIGIN` (en local, `http://localhost:3010`).
 - **Comerciales** (`/comerciales`: super admin con `/usuarios/global`; jefe comercial y admin de marca con `/equipo-comercial`, con límites en la API) y **Mi perfil** (`/perfil`, `GET/PATCH /usuarios/me`).
 - **Tutorial guiado** (`components/tutorial/`): pasos por ruta en `pasos.ts`; se abre solo la primera vez en cada módulo y con el botón
-  «Tutorial» de la cabecera. Al cambiar o agregar una pantalla, actualizar sus pasos. Orden del menú: Inicio, Ventas, Campañas, Material, Captación.
-- Pantallas (menú `MENU` en `Shell.tsx`): `/inicio` (incluye las metas del mes de cada marca, `components/MisMetas.tsx`); **Captación** `/leads`, `/contactos` (bandejas de la web, sin reclamos; también siguen en el dashboard); **Ventas** `/embudo`, `/oportunidades`, `/empresas`, `/cotizaciones`, `/presupuestos` (comercial, jefe y admin, como la API; el menú oculta a cada rol lo que la API le niega), `/agenda`, `/reportes` (una ruta
+  «Tutorial» de la cabecera. Al cambiar o agregar una pantalla, actualizar sus pasos. Orden del menú: Inicio, Ventas, Campañas, Material, Administración.
+- Pantallas (menú `MENU` en `Shell.tsx`): `/inicio` (incluye las metas del mes de cada marca, `components/MisMetas.tsx`); los leads del cotizador y las consultas web NO están en el CRM: se gestionan en el dashboard, que los pasa como oportunidad con responsable (`POST /crm/pasar`); **Ventas** `/embudo`, `/oportunidades`, `/empresas`, `/cotizaciones`, `/presupuestos` (comercial, jefe y admin, como la API; el menú oculta a cada rol lo que la API le niega), `/agenda`, `/reportes` (una ruta
   por pantalla: jefe comercial/dirección/admin de la marca ven la del equipo, el comercial la suya, `screens/pages/crm/rutas.tsx`);
   **Campañas** `/landings`, `/mailing`, `/revision` (solo jefe comercial o admin); **Material de venta** `/recursos` (área Comercial por
   defecto), `/folletos`, `/tarjetas` (crear y editar su tarjeta digital).

@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PageHead } from '../../components/shell/PageHead';
 import { useAuth, ApiError } from '../../context/AuthContext';
 import { api } from '../../lib/api';
-import { VerEnCrm } from './crm/VerEnCrm';
+import { PasarAlCrm } from './crm/PasarAlCrm';
 import { teclaFila } from '../../lib/teclado';
 import { Modal } from '../../components/ui/Modal';
 import { Select } from '../../components/ui/Select';
@@ -225,7 +225,7 @@ export function CotizadorLeads() {
           <Modal
             titulo={nombre(sel)}
             subtitulo={`${sel.tipoPersona === 'JURIDICA' ? 'Persona jurídica' : 'Persona natural'} · ${sel.tipoDocumento} ${sel.nroDocumento}`}
-            acciones={<VerEnCrm origen="COTIZADOR" id={sel.id} />}
+            acciones={<PasarAlCrm origen="COTIZADOR" id={sel.id} />}
             onCerrar={() => setSelId(null)}
           >
               {editando ? (

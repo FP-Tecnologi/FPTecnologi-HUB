@@ -61,14 +61,6 @@ const MENU: { seccion: string; items: { href: string; titulo: string; icono: str
     seccion: 'Administración',
     items: [{ href: '/comerciales/', titulo: 'Comerciales', icono: 'users-group', roles: ['jefe_comercial', 'admin'] }],
   },
-  {
-    seccion: 'Captación',
-    items: [
-      // Bandejas de la web: la API las da a comercial, jefe comercial y admin.
-      { href: '/leads/', titulo: 'Leads del cotizador', icono: 'users-group', roles: ['comercial', 'jefe_comercial', 'admin'] },
-      { href: '/contactos/', titulo: 'Contactos web', icono: 'send', roles: ['comercial', 'jefe_comercial', 'admin'] },
-    ],
-  },
 ];
 
 const BURGER = (

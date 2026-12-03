@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { EtapaOportunidad, OrigenOportunidad, Prisma, TipoActividadCrm } from '../generated/prisma/client.js';
 import type {
@@ -45,6 +45,8 @@ const rucValido = (v: string | null | undefined) => (v && /^(10|15|16|17|20)\d{9
 const mesActual = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 const resumenVacio = () => ({ abiertas: 0, pipeline: {}, ponderado: {}, ganadas: 0, perdidas: 0, montoGanado: {}, conversion: null as number | null });
 const n = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));
+
+const RESUMEN_OPP = { id: true, numero: true, etapa: true, asignado: { select: { id: true, nombre: true, email: true } } } satisfies Prisma.CrmOportunidadSelect;
 
 const INCLUDE_LISTA = {
   empresa: { select: { id: true, razonSocial: true, ruc: true } },
@@ -149,6 +151,42 @@ export class CrmService {
         throw e;
       }
     }
+  }
+
+  /**
+   * El administrador pasa al CRM un lead del cotizador o una consulta web y le pone responsable. Si el cliente ya tenía una
+   * oportunidad abierta, la solicitud se suma a ella; si esa ya tiene responsable, se respeta (se cambia desde el CRM).
+   */
+  async pasarAlCrm(marcaId: string, origen: 'COTIZADOR' | 'CONTACTO_WEB', origenId: string, asignadoId: string, actor: { id: string; email: string }) {
+    await this.validarAsignado(marcaId, asignadoId);
+    let o = await this.porOrigen(marcaId, origen, origenId);
+    if (!o) {
+      const solicitud = await this.solicitudDeBandeja(marcaId, origen, origenId);
+      const r = await this.registrarSolicitud(marcaId, solicitud);
+      if (!r) throw new InternalServerErrorException('No se pudo pasar la solicitud al CRM. Inténtalo de nuevo.');
+      o = await this.porOrigen(marcaId, origen, origenId);
+      if (!o) throw new InternalServerErrorException('No se pudo pasar la solicitud al CRM. Inténtalo de nuevo.');
+    }
+    if (o.asignado) return o;
+    await this.actualizar(marcaId, o.id, { asignadoId }, actor.email, { usuarioId: actor.id, veTodo: true });
+    return (await this.porOrigen(marcaId, origen, origenId))!;
+  }
+
+  private async solicitudDeBandeja(marcaId: string, origen: 'COTIZADOR' | 'CONTACTO_WEB', id: string): Promise<Solicitud> {
+    if (origen === 'COTIZADOR') {
+      const l = await this.prisma.leadCotizador.findFirst({ where: { id, marcaId } });
+      if (!l) throw new NotFoundException('Lead no encontrado');
+      return {
+        origen, origenId: l.id, nombre: `${l.nombres} ${l.apellidos}`, email: l.email, celular: l.celular, documento: l.nroDocumento,
+        ruc: l.tipoDocumento === 'RUC' ? l.nroDocumento : null, empresa: l.empresa, titulo: l.interes, detalle: l.mensaje,
+      };
+    }
+    const c = await this.prisma.contactoWeb.findFirst({ where: { id, marcaId, tipo: 'CONTACTO' } });
+    if (!c) throw new NotFoundException('Consulta no encontrada');
+    return {
+      origen, origenId: c.id, nombre: c.nombre, email: c.email, celular: c.celular, empresa: c.empresa,
+      titulo: `Consulta web: ${c.mensaje.replace(/\s+/g, ' ').slice(0, 80)}`, detalle: c.mensaje,
+    };
   }
 
   // ----------------------------------------------------------- oportunidades
@@ -309,9 +347,9 @@ export class CrmService {
   /** ¿Qué oportunidad tiene esta solicitud? (la abrió o se sumó a su historial). Para «Ver en CRM» en las bandejas. */
   async porOrigen(marcaId: string, origen: OrigenOportunidad, origenId: string, ambito: AmbitoCrm = TODO) {
     const propias = ambito.veTodo ? {} : { asignadoId: ambito.usuarioId };
-    const directa = await this.prisma.crmOportunidad.findFirst({ where: { marcaId, origen, origenId, ...propias }, select: { id: true, numero: true, etapa: true } });
+    const directa = await this.prisma.crmOportunidad.findFirst({ where: { marcaId, origen, origenId, ...propias }, select: RESUMEN_OPP });
     if (directa) return directa;
-    const act = await this.prisma.crmActividad.findFirst({ where: { marcaId, origen, origenId, oportunidad: propias }, select: { oportunidad: { select: { id: true, numero: true, etapa: true } } } });
+    const act = await this.prisma.crmActividad.findFirst({ where: { marcaId, origen, origenId, oportunidad: propias }, select: { oportunidad: { select: RESUMEN_OPP } } });
     return act?.oportunidad ?? null;
   }
 
