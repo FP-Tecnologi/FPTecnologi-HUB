@@ -84,7 +84,7 @@ Antes (primer corte):
 - Cotizaciones y presupuestos de sus marcas (**hecho**, `/cotizaciones` y `/presupuestos`; la API no se los da a `jefe_comercial` ni
   `direccion`: a definir si se les abre).
 - En el dashboard, quien solo tiene rol comercial ve un aviso con el enlace al CRM en vez del panel.
-- Buscador ⌘K del CRM, notificaciones (campanita) y metas por mes en Inicio.
+- Buscador ⌘K del CRM, notificaciones (campanita). Las metas por mes en Inicio ya están hechas.
 
 ## Mejoras al copiar (no repetir fallas del dashboard)
 

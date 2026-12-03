@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Contact, ExternalLink, FileText, FolderOpen } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { urlWeb } from '@/lib/porMarca';
+import { MisMetas } from '@/components/MisMetas';
 import { BotonCopiar, Encabezado, EtiquetaMarca, tarjeta } from '@/components/ui';
 
 const ROL: Record<string, string> = { comercial: 'Comercial', jefe_comercial: 'Jefe comercial', direccion: 'Dirección', admin: 'Administrador' };
@@ -40,6 +41,8 @@ export default function Inicio() {
           </span>
         </Link>
       </div>
+
+      <MisMetas />
 
       <section className="flex flex-col gap-3">
       <h2 className="text-lg! font-semibold">Mis marcas</h2>
