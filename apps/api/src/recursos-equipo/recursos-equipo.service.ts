@@ -27,6 +27,13 @@ export class RecursosEquipoService {
     return !!u?.superAdmin;
   }
 
+  /** La biblioteca es interna: las cuentas de clientes de las webs (solo rol «cliente») no entran. */
+  private async exigirEquipo(user: AuthenticatedUser) {
+    if (user.marcas.some((m) => m.rol !== 'cliente')) return;
+    if (await this.esGestor(user)) return;
+    throw new ForbiddenException('Los recursos son solo para el equipo');
+  }
+
   private async marcaValida(marcaRef?: string) {
     const id = marcaRef?.trim();
     if (!id) return null;
@@ -35,6 +42,7 @@ export class RecursosEquipoService {
   }
 
   async listar(user: AuthenticatedUser) {
+    await this.exigirEquipo(user);
     const [filas, marcas, gestor] = await Promise.all([
       this.prisma.recursoEquipo.findMany({ orderBy: { createdAt: 'desc' }, take: 2000, select: LISTADO }),
       this.prisma.marca.findMany({ select: { id: true, nombre: true, logo: true }, orderBy: { nombre: 'asc' } }),
@@ -53,6 +61,7 @@ export class RecursosEquipoService {
   }
 
   async crear(user: AuthenticatedUser, dto: CrearRecursoEquipoDto, archivo?: { buffer: Buffer; size: number; originalname?: string }) {
+    await this.exigirEquipo(user);
     if (!archivo?.buffer?.length) throw new BadRequestException('Elige un archivo');
     if (archivo.size > MAX_BYTES_EQUIPO) throw new BadRequestException('El archivo pesa más de 25 MB. Comprímelo o comparte un enlace.');
     // Multer entrega el nombre en latin1: se recupera el UTF-8 (tildes, ñ).
@@ -105,7 +114,8 @@ export class RecursosEquipoService {
   }
 
   /** Descarga (cuenta una descarga) o vista previa (`inline`, no cuenta). */
-  async enviar(id: string, res: Response, inline: boolean) {
+  async enviar(user: AuthenticatedUser, id: string, res: Response, inline: boolean) {
+    await this.exigirEquipo(user);
     const r = await this.prisma.recursoEquipo.findUnique({ where: { id }, include: { archivo: true } });
     if (!r?.archivo) throw new NotFoundException('Recurso no encontrado');
     const verEnLinea = inline && PREVISUALIZABLE.has(r.ext);
@@ -123,6 +133,7 @@ export class RecursosEquipoService {
 
   /** Solo quien lo subió o un administrador puede editar o borrar. */
   private async exigirPermiso(user: AuthenticatedUser, id: string, accion: string) {
+    await this.exigirEquipo(user);
     const r = await this.prisma.recursoEquipo.findUnique({ where: { id }, select: { subidoPorId: true } });
     if (!r) throw new NotFoundException('Recurso no encontrado');
     if (r.subidoPorId !== user.sub && !(await this.esGestor(user))) throw new ForbiddenException(`Solo quien lo subió o un administrador puede ${accion}`);

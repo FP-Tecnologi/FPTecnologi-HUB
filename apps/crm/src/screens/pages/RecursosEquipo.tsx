@@ -55,7 +55,7 @@ function categoriaDe(nombre: string): string {
   if (['ai', 'eps', 'psd', 'svg', 'png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) return esLogo ? 'LOGOS' : 'IMAGENES';
   if (['html', 'eml'].includes(ext)) return 'CORREOS';
   if (['pptx', 'ppt'].includes(ext)) return 'PRESENTACIONES';
-  if (['mp4', 'webm', 'mp3'].includes(ext)) return 'VIDEOS';
+  if (['mp4', 'mov', 'webm', 'mp3'].includes(ext)) return 'VIDEOS';
   if (['ttf', 'otf', 'woff2'].includes(ext)) return 'TIPOGRAFIAS';
   if (['docx', 'doc', 'xlsx', 'xls', 'csv', 'pdf', 'txt'].includes(ext)) return /plantilla|modelo|formato/i.test(nombre) ? 'PLANTILLAS' : 'DOCUMENTOS';
   return 'OTROS';
@@ -68,7 +68,7 @@ function colorExt(ext: string): { bg: string; fg: string } {
   if (['docx', 'doc', 'txt'].includes(ext)) return { bg: '#dbeafe', fg: '#1d4ed8' };
   if (['xlsx', 'xls', 'csv'].includes(ext)) return { bg: '#dcfce7', fg: '#15803d' };
   if (['pptx', 'ppt'].includes(ext)) return { bg: '#ffedd5', fg: '#c2410c' };
-  if (['mp4', 'webm', 'mp3'].includes(ext)) return { bg: '#ede9fe', fg: '#6d28d9' };
+  if (['mp4', 'mov', 'webm', 'mp3'].includes(ext)) return { bg: '#ede9fe', fg: '#6d28d9' };
   if (['html', 'eml'].includes(ext)) return { bg: '#fae8ff', fg: '#a21caf' };
   return { bg: '#fef3c7', fg: '#b45309' };
 }
@@ -473,7 +473,7 @@ function Subir({ marcas, onCerrar, onTerminado }: { marcas: MarcaLite[]; onCerra
   }
 
   return (
-    <Modal titulo="Subir archivos" subtitulo="Imágenes, SVG, PDF, Word/Excel/PowerPoint, ZIP, HTML o EML (plantillas), AI/EPS/PSD, fuentes, MP4/WEBM/MP3 · hasta 25 MB cada uno. Los revisa el antivirus." onCerrar={onCerrar} tamano="lg"
+    <Modal titulo="Subir archivos" subtitulo="Imágenes, SVG, PDF, Word/Excel/PowerPoint, ZIP, HTML o EML (plantillas), AI/EPS/PSD, fuentes, MP4/MOV/WEBM/MP3 · hasta 25 MB cada uno. Los revisa el antivirus." onCerrar={onCerrar} tamano="lg"
       pie={<><button type="button" className="ax-btn" onClick={onCerrar} disabled={!!progreso}>Cancelar</button><button type="submit" form="rq-subir" className="ax-btn ax-btn--primary" disabled={!!progreso || archivos.length === 0}>{progreso ? 'Subiendo…' : archivos.length > 1 ? `Subir ${archivos.length} archivos` : 'Subir'}</button></>}>
       <form id="rq-subir" onSubmit={subir} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-4)' }}>
         <div

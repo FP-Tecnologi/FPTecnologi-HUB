@@ -16,7 +16,7 @@ const OFFICE = {
 /** Extensión permitida → tipo MIME con el que se entrega. */
 export const MIME_POR_EXT: Record<string, string> = {
   png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml',
-  pdf: 'application/pdf', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg',
+  pdf: 'application/pdf', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mp3: 'audio/mpeg',
   ...OFFICE, doc: 'application/msword', xls: 'application/vnd.ms-excel', ppt: 'application/vnd.ms-powerpoint',
   zip: 'application/zip', html: 'text/html', eml: 'message/rfc822', txt: 'text/plain', csv: 'text/csv',
   ai: 'application/postscript', eps: 'application/postscript', psd: 'image/vnd.adobe.photoshop',
@@ -30,7 +30,7 @@ const esTexto = (b: Buffer) => !b.subarray(0, 4096).includes(0);
 export function validarFormato(nombre: string, b: Buffer): { ext: string; mime: string } {
   const ext = (nombre.split('.').pop() ?? '').toLowerCase();
   const mime = MIME_POR_EXT[ext];
-  if (!mime || !nombre.includes('.')) throw new BadRequestException(`Formato .${ext || '?'} no permitido. Usa imágenes, SVG, PDF, Office, ZIP, HTML/EML (plantillas), AI/EPS/PSD, fuentes, MP4/WEBM o MP3.`);
+  if (!mime || !nombre.includes('.')) throw new BadRequestException(`Formato .${ext || '?'} no permitido. Usa imágenes, SVG, PDF, Office, ZIP, HTML/EML (plantillas), AI/EPS/PSD, fuentes, MP4/MOV/WEBM o MP3.`);
   const falla = (): never => { throw new BadRequestException(`El archivo no es un .${ext} válido`); };
   const img = tipoImagen(b);
   switch (ext) {
@@ -44,6 +44,7 @@ export function validarFormato(nombre: string, b: Buffer): { ext: string; mime: 
       break;
     }
     case 'pdf': if (ascii(b, 0, 5) !== '%PDF-') falla(); break;
+    case 'mov': if (!['ftyp', 'moov', 'wide', 'mdat', 'free'].includes(ascii(b, 4, 8))) falla(); break;
     case 'mp4': if (ascii(b, 4, 8) !== 'ftyp') falla(); break;
     case 'webm': if (!(b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3)) falla(); break;
     case 'mp3': if (!(ascii(b, 0, 3) === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0))) falla(); break;

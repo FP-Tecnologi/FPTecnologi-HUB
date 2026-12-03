@@ -9,8 +9,8 @@ import { Limite } from '../common/guards/limite-peticiones.guard.js';
 import type { AuthenticatedUser } from '../auth/types/authenticated-user.js';
 
 /**
- * Biblioteca interna del equipo: cualquier usuario con sesión ve, descarga y sube (es de todas las marcas, sin
- * `MarcaRolGuard`). Editar o borrar: quien lo subió o un administrador.
+ * Biblioteca interna del equipo: cualquier usuario del equipo (no los clientes de las webs) ve, descarga y sube
+ * (es de todas las marcas, sin `MarcaRolGuard`). Editar o borrar: quien lo subió o un administrador.
  */
 @Controller('recursos-equipo')
 export class RecursosEquipoController {
@@ -29,8 +29,8 @@ export class RecursosEquipoController {
   }
 
   @Get(':id/archivo')
-  archivo(@Param('id', ParseUUIDPipe) id: string, @Query('inline') inline: string | undefined, @Res() res: Response) {
-    return this.recursos.enviar(id, res, inline === '1');
+  archivo(@CurrentUser() user: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string, @Query('inline') inline: string | undefined, @Res() res: Response) {
+    return this.recursos.enviar(user, id, res, inline === '1');
   }
 
   @Patch(':id')
