@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Check, Link2, Mail, Send, Share2 } from 'lucide-react';
+import { Check, Link2, Mail, Share2 } from 'lucide-react';
 import { FacebookIcon, LinkedinIcon, WhatsAppIcon } from '@/components/site/icons';
 
 const XIcon = ({ className }: { className?: string }) => (
@@ -30,7 +30,6 @@ export function CompartirArticulo({ titulo, resumen, url }: { titulo: string; re
     { label: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`, Icon: LinkedinIcon },
     { label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}`, Icon: FacebookIcon },
     { label: 'X', href: `https://x.com/intent/post?text=${t}&url=${u}`, Icon: XIcon },
-    { label: 'Telegram', href: `https://t.me/share/url?url=${u}&text=${encodeURIComponent(r ? `${titulo}\n\n${r}` : titulo)}`, Icon: Send },
     {
       label: 'Correo',
       href: `mailto:?subject=${t}&body=${encodeURIComponent(`Te comparto este artículo de FPTecnologi:\n\n${titulo}\n${r ? `${r}\n` : ''}\n${url}`)}`,
