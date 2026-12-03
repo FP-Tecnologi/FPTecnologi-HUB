@@ -289,6 +289,6 @@ App de Node desplegada desde GitHub, como el dashboard (cPanel → Websites & Ap
 
 ## Recordatorios del CRM (2026-12-03)
 
-1. Antes de desplegar la API, en `apps/api` con `DATABASE_URL` por el puerto 5432: `npx tsx prisma/apply-migrations.ts 20261203120000_recordatorios` y luego `npx prisma migrate resolve --applied 20261203120000_recordatorios`.
+1. La migración `20261203120000_recordatorios` ya está aplicada en la base (2026-12-03).
 2. En la API poner `RECORDATORIOS=1` (no ponerlo en desarrollo contra la base real).
 3. El programador vive dentro de la API: si el hosting la duerme sin tráfico, los avisos salen cuando vuelve a haber visitas.
