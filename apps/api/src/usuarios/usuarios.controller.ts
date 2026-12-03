@@ -18,6 +18,11 @@ import type { AuthenticatedUser } from '../auth/types/authenticated-user.js';
 export class UsuariosController {
   constructor(private readonly usuariosService: UsuariosService) {}
 
+  @Get('me')
+  me(@CurrentUser() user: AuthenticatedUser) {
+    return this.usuariosService.perfil(user.sub);
+  }
+
   @Get('me/seguridad')
   seguridad(@CurrentUser() user: AuthenticatedUser) {
     return this.usuariosService.seguridad(user.sub);

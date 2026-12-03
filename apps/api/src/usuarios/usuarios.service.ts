@@ -14,6 +14,16 @@ import { UpdatePerfilDto } from './dto/update-perfil.dto.js';
 export class UsuariosService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Datos del propio perfil (el CRM los muestra y edita). */
+  async perfil(usuarioId: string) {
+    const u = await this.prisma.usuario.findUnique({
+      where: { id: usuarioId },
+      select: { id: true, email: true, nombre: true, avatarUrl: true, dni: true, telefono: true, cargo: true },
+    });
+    if (!u) throw new NotFoundException('Usuario no encontrado');
+    return u;
+  }
+
   /** Estado del 2FA por app autenticadora del propio usuario (la pantalla de Ajustes lo muestra). */
   async seguridad(usuarioId: string) {
     const u = await this.prisma.usuario.findUnique({ where: { id: usuarioId }, select: { totpEnabled: true, superAdmin: true } });

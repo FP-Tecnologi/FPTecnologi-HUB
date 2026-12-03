@@ -19,11 +19,12 @@ import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { BotonTutorial, Tutorial } from '@/components/tutorial/Tutorial';
 
 /** Menú del CRM. Para agregar una pantalla: su ruta aquí (con barra final) y un ícono de components/Icon.tsx. */
-const MENU: { seccion: string; items: { href: string; titulo: string; icono: string; roles?: string[] }[] }[] = [
+const MENU: { seccion: string; items: { href: string; titulo: string; icono: string; roles?: string[]; superAdmin?: boolean }[] }[] = [
   {
     seccion: 'Comercial',
     items: [
       { href: '/inicio/', titulo: 'Inicio', icono: 'home' },
+      { href: '/perfil/', titulo: 'Mi perfil', icono: 'id' },
     ],
   },
   {
@@ -55,6 +56,10 @@ const MENU: { seccion: string; items: { href: string; titulo: string; icono: str
       { href: '/folletos/', titulo: 'Folletos', icono: 'files', roles: ['comercial', 'jefe_comercial', 'admin'] },
       { href: '/tarjetas/', titulo: 'Mi tarjeta digital', icono: 'id' },
     ],
+  },
+  {
+    seccion: 'Administración',
+    items: [{ href: '/comerciales/', titulo: 'Comerciales', icono: 'users-group', superAdmin: true }],
   },
   {
     seccion: 'Captación',
@@ -111,7 +116,7 @@ const ROL: Record<string, string> = { comercial: 'Comercial', jefe_comercial: 'J
 
 function Sidebar({ cajonAbierto, onMenu }: { cajonAbierto: boolean; onMenu: () => void }) {
   const ruta = usePathname() || '/';
-  const { marcas } = useAuth();
+  const { marcas, superAdmin } = useAuth();
   const ref = useRef<HTMLElement>(null);
   useFocusTrap(ref, cajonAbierto, '.ax-sidebar__nav a');
   const activo = (href: string) => ruta === href || ruta === href.slice(0, -1);
@@ -142,7 +147,7 @@ function Sidebar({ cajonAbierto, onMenu }: { cajonAbierto: boolean; onMenu: () =
 
       <nav className="ax-sidebar__nav" role="tree" aria-label="Menú">
         {/* Cada quien ve solo lo que su rol permite en alguna marca; una sección sin nada no se muestra. */}
-        {MENU.map((s) => ({ ...s, items: s.items.filter((it) => !it.roles || marcas.some((m) => it.roles!.includes(m.rol.nombre.toLowerCase()))) })).filter((s) => s.items.length).map((s) => (
+        {MENU.map((s) => ({ ...s, items: s.items.filter((it) => (it.superAdmin ? superAdmin : !it.roles) || marcas.some((m) => it.roles!.includes(m.rol.nombre.toLowerCase()))) })).filter((s) => s.items.length).map((s) => (
           <div key={s.seccion}>
             <p className="ax-sidebar__section" role="presentation">{s.seccion}</p>
             {s.items.map((it) => {
@@ -197,6 +202,7 @@ function Header({ onMenu, apariencia }: { onMenu: () => void; apariencia: Return
           <span className="ax-profile__card-meta"><b>{usuario?.nombre || 'Cuenta'}</b><small>{usuario?.email || ''}</small></span>
         </div>
         <div className="ax-dropdown__divider" role="separator"></div>
+        <Link className="ax-dropdown__item" role="menuitem" href="/perfil/">Mi perfil</Link>
         <button type="button" className="ax-dropdown__item ax-dropdown__item--danger" role="menuitem" onClick={() => void salir()} style={{ width: '100%', textAlign: 'start', background: 'none', border: 'none', cursor: 'pointer' }}>
           Cerrar sesión
         </button>

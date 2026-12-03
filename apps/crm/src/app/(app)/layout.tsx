@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { Shell } from '@/components/shell/Shell';
+import { DialogosHost } from '@/components/ui/Dialogos';
 import { MarcaPantallaProvider } from '@/lib/marcaPantalla';
 
 /** Todas las pantallas con sesión: el marco del dashboard (menú lateral + cabecera) con el menú del CRM. */
@@ -49,5 +50,5 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  return <MarcaPantallaProvider><Shell>{children}</Shell></MarcaPantallaProvider>;
+  return <MarcaPantallaProvider><Shell>{children}</Shell><DialogosHost /></MarcaPantallaProvider>;
 }

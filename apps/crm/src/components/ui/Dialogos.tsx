@@ -3,7 +3,7 @@
  * Diálogos propios del dashboard (en vez de window.confirm / window.prompt del navegador).
  * Uso: `if (!(await confirmar('¿Eliminar al usuario?', { boton: 'Eliminar' }))) return;`
  *      `const motivo = await pedirTexto({ titulo: 'Motivo', etiqueta: '¿Por qué se perdió?' });` (null = cancelado)
- * <DialogosHost /> se monta una sola vez en app/layout.tsx.
+ * <DialogosHost /> se monta una sola vez en app/(app)/layout.tsx.
  */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';

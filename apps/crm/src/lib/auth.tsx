@@ -38,6 +38,9 @@ interface AuthValue {
   marcasListas: boolean;
   /** No se pudieron pedir las marcas por red o por la API: no significa que no tenga acceso. */
   sinConexion: boolean;
+  superAdmin: boolean;
+  /** Tras editar el perfil: refresca nombre y foto de la sesión. */
+  actualizarUsuario: (u: Usuario) => void;
   reintentar: () => Promise<void>;
   // Mismos nombres que el AuthContext del dashboard: las pantallas de ingreso son copia de las suyas.
   login: (email: string, password: string) => Promise<ResultadoLogin>;
@@ -57,6 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [marcasListas, setMarcasListas] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [sinConexion, setSinConexion] = useState(false);
+  const [superAdmin, setSuperAdmin] = useState(false);
 
   const limpiar = useCallback(() => {
     tokenStore.clear();
@@ -65,6 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setMarcas([]);
     setMarcasListas(false);
     setSinConexion(false);
+    setSuperAdmin(false);
   }, []);
 
   const cargarMarcas = useCallback(async () => {
@@ -74,6 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         api.get<{ superAdmin?: boolean }>('/usuarios/me/seguridad').catch(() => ({ superAdmin: false })),
       ]);
       setMarcas(seg.superAdmin ? lista : lista.filter((m) => ROLES_CRM.includes(m.rol.nombre.toLowerCase())));
+      setSuperAdmin(!!seg.superAdmin);
       setSinConexion(false);
     } catch (e) {
       setMarcas([]);
@@ -142,9 +148,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await cargarMarcas();
   }, [cargarMarcas]);
 
+  const actualizarUsuario = useCallback((u: Usuario) => {
+    try { window.localStorage.setItem(USER_KEY, JSON.stringify(u)); } catch { /* sin almacenamiento */ }
+    setUsuario(u);
+  }, []);
+
   const value = useMemo<AuthValue>(
-    () => ({ usuario, marcas, cargando, marcasListas, sinConexion, reintentar, login, verifyOtp, verifyTotp, requestPasswordReset, confirmPasswordReset, salir }),
-    [usuario, marcas, cargando, marcasListas, sinConexion, reintentar, login, verifyOtp, verifyTotp, requestPasswordReset, confirmPasswordReset, salir],
+    () => ({ usuario, marcas, cargando, marcasListas, sinConexion, superAdmin, actualizarUsuario, reintentar, login, verifyOtp, verifyTotp, requestPasswordReset, confirmPasswordReset, salir }),
+    [usuario, marcas, cargando, marcasListas, sinConexion, superAdmin, actualizarUsuario, reintentar, login, verifyOtp, verifyTotp, requestPasswordReset, confirmPasswordReset, salir],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

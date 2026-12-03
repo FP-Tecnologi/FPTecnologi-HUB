@@ -91,6 +91,16 @@ export const TUTORIALES: Record<string, Paso[]> = {
     { titulo: 'Edítala', texto: 'Completa tus datos y estilo; la vista previa muestra cómo queda.', boton: 'Editar tarjeta' },
     { titulo: 'Compártela', texto: 'Copia tu enlace o descarga el código QR.', sel: '[aria-label="Tu enlace único"]' },
   ],
+  '/comerciales': [
+    titulo('Las cuentas de tu equipo comercial.'),
+    { titulo: 'Nuevo comercial', texto: 'Envía una invitación por correo o crea la cuenta con una contraseña temporal. Elige sus marcas y su rol.', boton: 'Nuevo comercial' },
+    { titulo: 'Gestiona cada cuenta', texto: 'Edita datos y roles, desactiva a quien ya no esté o envíale un código para cambiar su contraseña.', sel: '[aria-label="Equipo comercial"]' },
+  ],
+  '/perfil': [
+    titulo('Completa tus datos para que tu equipo te identifique.'),
+    { titulo: 'Tu foto', texto: 'Súbela en JPG o PNG; se recorta en cuadrado.', sel: '[aria-label="Foto de perfil"]' },
+    { titulo: 'Tus datos', texto: 'Nombre, cargo, celular y DNI. No olvides guardar.', sel: '[aria-label="Mis datos"]' },
+  ],
   '/leads': [
     titulo('Solicitudes del cotizador de la web.'),
     marca,
