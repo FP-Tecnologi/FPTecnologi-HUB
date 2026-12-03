@@ -79,6 +79,11 @@ export const TUTORIALES: Record<string, Paso[]> = {
     { titulo: 'Descarga o comparte', texto: 'Abre un recurso para verlo, descargarlo o copiar su enlace.', sel: '[aria-label="Archivos"]' },
     { titulo: 'Sube material', texto: 'Comparte con el equipo lo que sirva para vender.', boton: 'Subir archivos' },
   ],
+  '/presentaciones': [
+    titulo('PowerPoint con tus datos, a partir de las plantillas de la marca.'),
+    { titulo: 'Elige la plantilla', texto: 'Pulsa «Personalizar», revisa tus datos, agrega los del cliente y genera.', sel: '[aria-label="Plantillas"]' },
+    { titulo: 'Guarda y comparte', texto: 'Las guardadas puedes descargarlas, enviar un enlace a tu cliente o mostrarlas al equipo.', sel: '[aria-label="Mis presentaciones"]' },
+  ],
   '/folletos': [
     titulo('PDF que compartes con un enlace propio.'),
     marca,

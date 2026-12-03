@@ -51,7 +51,8 @@ export class RecursosEquipoService {
     const nombreMarca = new Map(marcas.map((m) => [m.id, m.nombre]));
     return {
       marcas,
-      items: filas.map((f) => ({
+      // «privado»: presentaciones personales; solo las ve quien las generó.
+      items: filas.filter((f) => !f.etiquetas?.includes('privado') || f.subidoPorId === user.sub).map((f) => ({
         ...f,
         marcaNombre: f.marcaRef ? (nombreMarca.get(f.marcaRef) ?? null) : null,
         previsualizable: PREVISUALIZABLE.has(f.ext),
@@ -117,7 +118,7 @@ export class RecursosEquipoService {
   async enviar(user: AuthenticatedUser, id: string, res: Response, inline: boolean) {
     await this.exigirEquipo(user);
     const r = await this.prisma.recursoEquipo.findUnique({ where: { id }, include: { archivo: true } });
-    if (!r?.archivo) throw new NotFoundException('Recurso no encontrado');
+    if (!r?.archivo || (r.etiquetas?.includes('privado') && r.subidoPorId !== user.sub)) throw new NotFoundException('Recurso no encontrado');
     const verEnLinea = inline && PREVISUALIZABLE.has(r.ext);
     if (!inline) await this.prisma.recursoEquipo.update({ where: { id }, data: { descargas: { increment: 1 } }, select: { id: true } });
     const datos = Buffer.from(r.archivo.datos);

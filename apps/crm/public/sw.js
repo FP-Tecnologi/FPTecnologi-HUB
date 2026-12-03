@@ -1,9 +1,9 @@
 /* Service worker del CRM: deja las pantallas guardadas para que la app abra sin internet. Los datos NO pasan por aquí
    (la API es otro origen): la copia local de los datos está en src/lib/offline.ts. Sube VERSION para forzar limpieza. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `crm-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
-const PANTALLAS = ['/inicio/', '/embudo/', '/oportunidades/', '/empresas/', '/agenda/', '/reportes/', '/cotizaciones/', '/presupuestos/', '/recursos/', '/folletos/', '/tarjetas/', '/perfil/', '/ingresar/'];
+const PANTALLAS = ['/inicio/', '/embudo/', '/oportunidades/', '/empresas/', '/agenda/', '/reportes/', '/cotizaciones/', '/presupuestos/', '/recursos/', '/presentaciones/', '/folletos/', '/tarjetas/', '/perfil/', '/ingresar/'];
 const FIJOS = [OFFLINE_URL, '/manifest.webmanifest', '/pwa/icon-192.png', '/pwa/icon-512.png', '/logo-fptecnologi.svg', '/logo-fptecnologi-icon.svg', '/favicon.svg'];
 
 /** Guarda cada pantalla y los archivos de código que su HTML menciona, aunque todavía no se haya visitado. */

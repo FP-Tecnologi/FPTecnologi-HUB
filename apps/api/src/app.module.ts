@@ -23,6 +23,7 @@ import { ChatModule } from './chat/chat.module.js';
 import { BoletinModule } from './boletin/boletin.module.js';
 import { MailingModule } from './mailing/mailing.module.js';
 import { InvitacionesModule } from './invitaciones/invitaciones.module.js';
+import { PresentacionesModule } from './presentaciones/presentaciones.module.js';
 import { EquipoComercialModule } from './equipo-comercial/equipo-comercial.module.js';
 import { CotizadorModule } from './cotizador/cotizador.module.js';
 import { LibroReclamacionesModule } from './libro-reclamaciones/libro-reclamaciones.module.js';
@@ -88,7 +89,7 @@ import { AsistenteModule } from './asistente/asistente.module.js';
     BoletinModule,
     MailingModule,
     InvitacionesModule,
-    EquipoComercialModule,
+    PresentacionesModule, EquipoComercialModule,
     BlogModule,
     ProyectosModule,
     ClientesModule,

@@ -53,6 +53,7 @@ const MENU: { seccion: string; items: { href: string; titulo: string; icono: str
     seccion: 'Material de venta',
     items: [
       { href: '/recursos/', titulo: 'Recursos', icono: 'folders' },
+      { href: '/presentaciones/', titulo: 'Presentaciones', icono: 'files' },
       { href: '/folletos/', titulo: 'Folletos', icono: 'files', roles: ['comercial', 'jefe_comercial', 'admin'] },
       { href: '/tarjetas/', titulo: 'Mi tarjeta digital', icono: 'id' },
     ],

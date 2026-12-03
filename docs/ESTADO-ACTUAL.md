@@ -1323,3 +1323,7 @@ Plan: [`docs/superpowers/plans/2026-10-23-cms-fimav.md`](superpowers/plans/2026-
 - Agenda del CRM rediseñada (una lista de pendientes: vencidas/hoy/próximas, filtro por tipo, multimarca) y misma lista en Inicio comercial. Ficha de la oportunidad: «Cotizar» (`POST /cotizaciones/desde-crm`: cotización de un servicio con el contacto de la oportunidad, anotada en el historial, con envío por correo con PDF o WhatsApp).
 - Pendiente: probar con login real (no se verificó en navegador).
 - Metas de ventas: modelo `CrmMeta` (migración `20261119180000_crm_meta`, ya aplicada en Supabase), `GET/PUT/DELETE /crm/metas` (admin y jefe las fijan; cada comercial ve la suya y la de la marca) y tarjeta «Metas del mes» en Reportes del CRM.
+
+### 2026-12-03 — Presentaciones personalizadas en el CRM
+
+Módulo nuevo (API `presentaciones` + pantalla `/presentaciones` del CRM): rellena plantillas `.pptx` con los datos de Mi perfil, permite descargar, guardar en Recursos y compartir por enlace. Probado con un archivo creado en PowerPoint real. Sin migración. Falta redesplegar API y CRM y subir las plantillas; la foto se ajusta al marco de la imagen de muestra (conviene que tenga la misma proporción).
