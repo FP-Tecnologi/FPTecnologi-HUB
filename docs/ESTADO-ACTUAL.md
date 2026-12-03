@@ -1331,3 +1331,7 @@ Módulo nuevo (API `presentaciones` + pantalla `/presentaciones` del CRM): relle
 ### 2026-12-03 (2) — Campana y alertas de seguimiento
 
 Campana en el encabezado del CRM, bloque «Seguimiento» en su Inicio y tarjeta «Seguimiento comercial» en el resumen del admin (`GET /crm/global/alertas`). Sin migración. Etapas 3 a 5 en PENDIENTES, sección 7.
+
+### 2026-12-03 (3) — Recordatorios del CRM (en develop, sin pasar a main)
+
+Aviso en la campana 1 hora antes de reuniones y tareas con hora, y resumen a las 8:00 de lo vencido y de hoy; el jefe comercial recibe lo de su equipo. Hora opcional en la ficha. Migración `20261203120000_recordatorios` **sin aplicar**: no desplegar la API sin ella.

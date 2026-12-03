@@ -68,6 +68,9 @@ export const nombreDe = (u: Usuario | null | undefined) => (u ? u.nombre || u.em
 /** Fecha 'YYYY-MM-DD' (CampoFecha) ⇄ ISO. Solo fecha: se guarda a mediodía local para que ninguna zona horaria la corra de día. */
 export const aFecha = (iso: string | null) => { if (!iso) return ''; const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const deFecha = (v: string) => (v ? new Date(`${v}T12:00:00`).toISOString() : null);
+/** Con hora opcional (reuniones y tareas). Sin hora quedan las 12:00:00; un mediodía elegido se marca con 1 s para que la API lo recuerde. */
+const deFechaHora = (v: string, h: string) => (v && h ? new Date(`${v}T${h}:${h === '12:00' ? '01' : '00'}`).toISOString() : (deFecha(v) ?? undefined));
+const horaDe = (iso: string) => { const d = new Date(iso); return d.getHours() === 12 && !d.getMinutes() && !d.getSeconds() ? '' : d.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false }); };
 export const msg = (e: unknown, d: string) => (e instanceof ApiError ? e.message : d);
 
 /**
@@ -445,7 +448,8 @@ export function OportunidadPanel({ id, onClose, onCambio }: { id: string; onClos
   const [ok, setOk] = useState('');
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ titulo: '', tipoProceso: '', probabilidad: '', monto: '', moneda: 'PEN', cierreEstimado: '', asignadoId: '', proximaAccion: '', proximaAccionAt: '' });
-  const [act, setAct] = useState<{ tipo: TipoActividad; texto: string; fecha: string }>({ tipo: 'LLAMADA', texto: '', fecha: '' });
+  const [act, setAct] = useState<{ tipo: TipoActividad; texto: string; fecha: string; hora: string }>({ tipo: 'LLAMADA', texto: '', fecha: '', hora: '' });
+  const conHora = act.tipo === 'REUNION' || act.tipo === 'TAREA';
 
   const cargarForm = (d: Detalle) => {
     setO(d);
@@ -485,8 +489,9 @@ export function OportunidadPanel({ id, onClose, onCambio }: { id: string; onClos
     e.preventDefault();
     if (act.texto.trim().length < 2) return setError('Escribe el detalle de la actividad.');
     const tarea = act.tipo === 'TAREA';
-    correr(() => api.post<Detalle>(`/crm/oportunidades/${id}/actividades`, { tipo: act.tipo, texto: act.texto.trim(), fecha: act.fecha ? deFecha(act.fecha) : undefined, hecha: tarea ? false : undefined }), tarea ? 'Tarea agendada.' : 'Actividad registrada.')
-      .then(() => setAct({ tipo: act.tipo, texto: '', fecha: '' }));
+    if (conHora && act.hora && !act.fecha) return setError('Elige también el día.');
+    correr(() => api.post<Detalle>(`/crm/oportunidades/${id}/actividades`, { tipo: act.tipo, texto: act.texto.trim(), fecha: act.fecha ? deFechaHora(act.fecha, conHora ? act.hora : '') : undefined, hecha: tarea ? false : undefined }), tarea ? 'Tarea agendada.' : 'Actividad registrada.')
+      .then(() => setAct({ tipo: act.tipo, texto: '', fecha: '', hora: '' }));
   };
   /** Registra en el historial que se envió un folleto (WhatsApp o correo), para no perder qué se le mandó al cliente. */
   const registrarEnvio = (tipo: 'WHATSAPP' | 'CORREO', texto: string) =>
@@ -583,6 +588,7 @@ export function OportunidadPanel({ id, onClose, onCambio }: { id: string; onClos
                 placeholder={act.tipo === 'TAREA' ? 'Ej. Enviar la propuesta firmada' : 'Ej. Llamé a Ana: pide propuesta para 10 equipos'} />
               <div className="ax-cluster" style={{ gap: 'var(--ax-space-3)', alignItems: 'flex-end' }}>
                 <div className="ax-field"><label className="ax-label" htmlFor="ac-f">{act.tipo === 'TAREA' ? 'Vence' : 'Fecha (vacío = hoy)'}</label><CampoFecha id="ac-f" value={act.fecha} onChange={(v) => setAct((x) => ({ ...x, fecha: v }))} placeholder={act.tipo === 'TAREA' ? 'Elegir fecha' : 'Hoy'} /></div>
+                {conHora && <div className="ax-field"><label className="ax-label" htmlFor="ac-h">Hora (opcional)</label><input id="ac-h" type="time" className="ax-input" value={act.hora} onChange={(e) => setAct((x) => ({ ...x, hora: e.target.value }))} /></div>}
                 <button type="submit" className="ax-btn ax-btn--secondary ax-btn--sm" disabled={busy}><span className="ax-btn__label">{act.tipo === 'TAREA' ? 'Agendar tarea' : 'Registrar'}</span></button>
               </div>
             </form>
@@ -602,7 +608,7 @@ export function OportunidadPanel({ id, onClose, onCambio }: { id: string; onClos
                         <span className={`ax-badge ax-badge--soft ax-badge--sm ${a.tipo === 'TAREA' ? (a.hecha ? 'ax-badge--success' : vencida(a.fecha) ? 'ax-badge--danger' : 'ax-badge--warning') : a.tipo === 'SOLICITUD' ? 'ax-badge--info' : ''}`}>
                           {TIPOS[a.tipo]}{a.tipo === 'TAREA' ? (a.hecha ? ' · hecha' : vencida(a.fecha) ? ' · vencida' : ' · pendiente') : ''}
                         </span>
-                        <span style={{ fontSize: 'var(--ax-text-xs)', color: 'var(--ax-text-subtle)' }}>{fechaCorta(a.fecha)}{a.autor ? ` · ${a.autor}` : ' · automático'}</span>
+                        <span style={{ fontSize: 'var(--ax-text-xs)', color: 'var(--ax-text-subtle)' }}>{fechaCorta(a.fecha)}{(a.tipo === 'REUNION' || a.tipo === 'TAREA') && horaDe(a.fecha) ? ` ${horaDe(a.fecha)}` : ''}{a.autor ? ` · ${a.autor}` : ' · automático'}</span>
                       </span>
                       <span className="ax-list__title" style={{ whiteSpace: 'pre-wrap', fontWeight: 'var(--ax-weight-regular)', textDecoration: a.tipo === 'TAREA' && a.hecha ? 'line-through' : undefined }}>{a.texto}</span>
                     </span>

@@ -6,6 +6,7 @@
  */
 const POR_TITULO: [RegExp, string][] = [
   [/oportunidad asignada/i, '/crm/mis-oportunidades'],
+  [/^recordatorio:|seguimiento de hoy/i, '/crm/agenda'],
   [/lead del cotizador/i, '/cotizador/leads'],
   [/presupuesto mayorista/i, '/ecommerce/presupuestos'],
   [/solicitud de cotizaci/i, '/soluciones/cotizaciones'],

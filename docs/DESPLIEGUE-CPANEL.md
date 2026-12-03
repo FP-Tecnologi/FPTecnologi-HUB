@@ -286,3 +286,9 @@ App de Node desplegada desde GitHub, como el dashboard (cPanel → Websites & Ap
    `middleware.ts` pasó a `proxy.ts` en el dashboard y en web-fptecnologi (Next 16): sin cambios de configuración.
 4. **Comprobar**: abrir `/lineas/pinturas` (Kelqa/Imaninki) y `/catalogo` (Fimav); editar un texto en el dashboard y verlo en la web en menos de 30 s.
 5. **Después**: puerto de la base (`:5432` + `connection_limit=5` mide ~5× menos latencia que `:6543`) y CDN solo para archivos — ver `docs/ESTADO-ACTUAL.md` (2026-11-06) y `docs/CDN-CLOUDFLARE.md`.
+
+## Recordatorios del CRM (2026-12-03)
+
+1. Antes de desplegar la API, en `apps/api` con `DATABASE_URL` por el puerto 5432: `npx tsx prisma/apply-migrations.ts 20261203120000_recordatorios` y luego `npx prisma migrate resolve --applied 20261203120000_recordatorios`.
+2. En la API poner `RECORDATORIOS=1` (no ponerlo en desarrollo contra la base real).
+3. El programador vive dentro de la API: si el hosting la duerme sin tráfico, los avisos salen cuando vuelve a haber visitas.

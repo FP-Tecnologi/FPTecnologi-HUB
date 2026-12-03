@@ -526,8 +526,11 @@ model Notificacion {
   mensaje   String
   tipo      TipoNotificacion @default(SISTEMA)
   leida     Boolean          @default(false)
+  enlace    String? // ruta del CRM que abre el aviso
+  clave     String? // evita repetir un recordatorio (único por usuario)
   createdAt DateTime         @default(now())
 
+  @@unique([usuarioId, clave])
   @@index([usuarioId, createdAt])
   @@index([marcaId])
   @@index([usuarioId, leida])

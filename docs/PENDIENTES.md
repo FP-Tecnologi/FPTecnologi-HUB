@@ -276,7 +276,7 @@ Plan por etapas (sin empezar):
 - [x] (2026-12-03) **1. Campana en el encabezado del CRM**: contador de no leídas, lista, marcar leídas (reusa `/notificaciones`; sin migración). Revisar la del admin.
 - [x] (2026-12-03) **2. Alertas en Inicio del CRM y en el resumen del admin**: tareas y reuniones de hoy y vencidas, oportunidades sin próxima acción o sin movimiento
       (propuesta: 7 días) y cierres estimados próximos o pasados. Se calculan al consultar; sin migración.
-- [ ] **3. Recordatorios automáticos**: aviso antes de una reunión o tarea y resumen diario de lo vencido. Requiere un programador (intervalo en la API o cron de cPanel
+- [ ] **3. Recordatorios automáticos** (código hecho el 2026-12-03; falta aplicar la migración `20261203120000_recordatorios`, pasar a `main` y poner `RECORDATORIOS=1` en la API): aviso antes de una reunión o tarea y resumen diario de lo vencido. Requiere un programador (intervalo en la API o cron de cPanel
       contra una ruta protegida) y una migración: enlace al registro en `Notificacion`, hora del recordatorio en `CrmActividad` y marca de «ya avisado» para no repetir.
 - [ ] **4. Avisos de seguimiento**: nota o actividad nueva y cambio de etapa en una oportunidad ajena (al responsable); al jefe comercial, lo vencido de su equipo.
 - [ ] **5. Opcional**: correo (Resend) y notificación del sistema en el celular (push de la app instalada).

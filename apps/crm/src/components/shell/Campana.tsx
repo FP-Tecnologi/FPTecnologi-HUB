@@ -10,7 +10,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { leerAlertas, type Alertas } from '@/lib/alertas';
 
-interface Notificacion { id: string; titulo: string; mensaje: string; leida: boolean; createdAt: string }
+interface Notificacion { id: string; titulo: string; mensaje: string; leida: boolean; createdAt: string; enlace?: string | null }
 
 const hace = (iso: string) => {
   const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
@@ -19,8 +19,8 @@ const hace = (iso: string) => {
   if (min < 1440) return `hace ${Math.round(min / 60)} h`;
   return new Date(iso).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' });
 };
-/** La notificación no guarda destino: se deduce del título con que la crea la API. */
-const destino = (n: Notificacion) => (/oportunidad/i.test(n.titulo) ? '/oportunidades/' : /landing/i.test(n.titulo) ? '/landings/' : '/inicio/');
+/** Los recordatorios traen su enlace; en los demás avisos el destino se deduce del título con que los crea la API. */
+const destino = (n: Notificacion) => n.enlace?.startsWith('/') && !n.enlace.startsWith('//') ? n.enlace : (/oportunidad/i.test(n.titulo) ? '/oportunidades/' : /landing/i.test(n.titulo) ? '/landings/' : '/inicio/');
 
 export function Campana() {
   const { marcas } = useAuth();
