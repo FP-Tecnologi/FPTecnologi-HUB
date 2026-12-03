@@ -17,7 +17,8 @@ export function useAuth() {
     user: s.usuario,
     marcas: s.marcas,
     activeMarcaId: p.marcaId,
-    setActiveMarcaId: (id: string) => p.elegir(id),
+    /** El segundo argumento (opciones del dashboard) no aplica en el CRM. */
+    setActiveMarcaId: (id: string, _opts?: unknown) => p.elegir(id),
     /** El CRM siempre es la vista comercial. */
     comercialMode: true,
     esComercial: true,

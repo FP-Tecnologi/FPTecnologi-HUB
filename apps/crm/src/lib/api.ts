@@ -77,14 +77,18 @@ export interface Opciones {
 /** Marca de la pantalla abierta (la elige <BarraMarca>). Solo la usan las llamadas que no dicen su marca. */
 let marcaPantalla: string | null = null;
 export const setMarcaPantalla = (id: string | null) => { marcaPantalla = id; };
-/** Nombre del dashboard: sus pantallas fuerzan así la marca de una ficha. En el CRM es lo mismo que la marca de la pantalla. */
-export const setMarcaForzada = setMarcaPantalla;
+/**
+ * Marca forzada (nombre del dashboard): la ficha de una oportunidad de otra marca la fija mientras está abierta y la suelta
+ * con `null`. Manda sobre la marca de la pantalla, sin pisarla.
+ */
+let marcaForzada: string | null = null;
+export const setMarcaForzada = (id: string | null) => { marcaForzada = id; };
 
 function cabeceras(auth: boolean, marcaId?: string | null, json = true): Record<string, string> {
   const h: Record<string, string> = json ? { 'Content-Type': 'application/json' } : {};
   const token = auth ? tokenStore.access() : null;
   if (token) h.Authorization = `Bearer ${token}`;
-  const marca = marcaId === undefined ? marcaPantalla : marcaId;
+  const marca = marcaId === undefined ? (marcaForzada ?? marcaPantalla) : marcaId;
   if (marca) h['x-marca-id'] = marca;
   return h;
 }

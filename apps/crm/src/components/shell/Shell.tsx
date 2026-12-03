@@ -26,6 +26,16 @@ const MENU: { seccion: string; items: { href: string; titulo: string; icono: str
     ],
   },
   {
+    seccion: 'Ventas',
+    items: [
+      { href: '/embudo/', titulo: 'Embudo', icono: 'layout-grid' },
+      { href: '/oportunidades/', titulo: 'Oportunidades', icono: 'diamond' },
+      { href: '/empresas/', titulo: 'Empresas y contactos', icono: 'users-group' },
+      { href: '/agenda/', titulo: 'Agenda', icono: 'book' },
+      { href: '/reportes/', titulo: 'Reportes', icono: 'article' },
+    ],
+  },
+  {
     seccion: 'Material de venta',
     items: [
       { href: '/recursos/', titulo: 'Recursos', icono: 'folders' },
