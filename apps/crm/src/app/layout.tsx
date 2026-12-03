@@ -16,6 +16,7 @@ const ANTI_FLASH = `
   D.setAttribute('lang', 'es');
   D.setAttribute('dir', 'ltr');
   D.setAttribute('data-ax-shell-style', 'detached');
+  try { if (window.localStorage.getItem('ax:collapsed') === '1') D.setAttribute('data-ax-collapsed', ''); } catch (e) {}
 })();
 `;
 

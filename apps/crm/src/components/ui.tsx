@@ -5,10 +5,15 @@ import { copiar } from '@/lib/porMarca';
 
 export function Encabezado({ titulo, children }: { titulo: string; children?: ReactNode }) {
   return (
-    <header className="flex flex-col gap-1">
-      <h1 className="text-2xl! font-semibold tracking-tight">{titulo}</h1>
-      {children && <p className="max-w-2xl text-suave">{children}</p>}
-    </header>
+    // Mismo encabezado de página que el dashboard (PageHead), sin migas: el CRM tiene un solo nivel.
+    <div className="ax-page-head">
+      <div className="ax-page-head__row">
+        <div>
+          <h1 className="ax-page-head__title">{titulo}</h1>
+          {children && <p className="ax-page-head__subtitle">{children}</p>}
+        </div>
+      </div>
+    </div>
   );
 }
 

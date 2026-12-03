@@ -102,9 +102,9 @@ export default function Material() {
       ) : (
         <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-surface">
           {filtrados.map((i) => (
-            <li key={`${i.tipo}-${i.id}`} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:flex-nowrap">
+            <li key={`${i.tipo}-${i.id}`} className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex">
               <FileText className="size-5 shrink-0 text-suave" aria-hidden />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 sm:flex-1">
                 <p className="truncate font-medium">{i.titulo}</p>
                 <p className="mt-0.5! flex flex-wrap items-center gap-2 text-sm text-suave">
                   <EtiquetaMarca nombre={i.marca ? (misMarcas.get(i.marca) ?? 'Otra marca') : 'General'} />
@@ -113,7 +113,7 @@ export default function Material() {
                   {i.tipo === 'recurso' && i.recurso.variante && <span>· {i.recurso.variante}</span>}
                 </p>
               </div>
-              <div className="flex shrink-0 gap-2">
+              <div className="col-span-2 flex shrink-0 gap-2 sm:col-span-1">
                 {i.tipo === 'folleto' ? (
                   <>
                     <a href={i.folleto.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-linea px-2.5 py-1.5 text-sm font-medium hover:bg-fondo">

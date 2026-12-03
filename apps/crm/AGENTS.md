@@ -15,6 +15,10 @@ vienen de la **API central** (`NEXT_PUBLIC_API_URL`) con la misma cuenta del das
   Las pantallas de ingreso (`src/screens/auth/`: ingreso, código por correo, código de app, restablecer) son copia de las del dashboard con
   rutas `/ingresar/*` y textos del CRM; `src/lib/auth.tsx` usa los mismos nombres que su `AuthContext` para no tocarlas. Si cambia el diseño
   del dashboard, copiar de nuevo esas carpetas.
+- **Menú y cabecera = los del dashboard** (`src/components/shell/Shell.tsx`): misma estructura y clases que su `Layout`/`Sidebar`/`Header`
+  (cajón en celular, riel contraído en escritorio con `ax:collapsed`, tema, menú de la cuenta), pero con el menú fijo `MENU` del CRM y sin
+  selector de marca. Para una pantalla nueva: agregar su ruta e ícono (`src/components/Icon.tsx`) a `MENU`. `Icon`, `Dropdown`, `Avatar` y
+  los hooks de `src/hooks/` son copia del dashboard.
 - **Ojo con los márgenes:** `base.css` del sistema tiene `* { margin: 0 }` sin capa, que gana a las clases `m*-` de Tailwind. Separar bloques con
   `flex` + `gap`; si hace falta un margen o tamaño de título, usar la variante con `!` (`mt-4!`, `text-lg!`).
 
