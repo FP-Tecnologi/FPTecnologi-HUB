@@ -5,6 +5,8 @@
  * trabajan sobre una marca, usan la «marca de la pantalla» (setMarcaPantalla, la elige <BarraMarca>) cuando no la dicen.
  */
 
+import { EVENTO_COPIA, guardarCopia, leerCopia, sePuedeGuardar } from './offline';
+
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001').replace(/\/$/, '');
 
 const ACCESS_KEY = 'crm:auth:access';
@@ -99,14 +101,36 @@ async function request<T>(path: string, opts: Opciones = {}, reintento = false):
   const { method = 'GET', body, auth = true, marcaId, signal } = opts;
   // Con FormData el navegador arma el Content-Type (multipart + boundary): no se fija a mano.
   const esForm = typeof FormData !== 'undefined' && body instanceof FormData;
-  const res = await fetch(`${API_URL}${path}`, {
+  const headers = cabeceras(auth, marcaId, !esForm);
+  // Copia local para consultar sin internet: una por consulta y marca (se borra al cerrar sesión).
+  const clave = method === 'GET' && auth && sePuedeGuardar(path) ? `${headers['x-marca-id'] ?? ''} ${path}` : null;
+  const avisar = (guardado: number | null) => { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENTO_COPIA, { detail: guardado })); };
+  const desdeCopia = async () => {
+    const copia = clave ? await leerCopia<T>(clave) : undefined;
+    if (copia) avisar(copia.guardado);
+    return copia;
+  };
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
     method,
-    headers: cabeceras(auth, marcaId, !esForm),
+    headers,
     body: body === undefined ? undefined : esForm ? (body as FormData) : JSON.stringify(body),
     signal,
     // La cookie httpOnly de «dispositivo confiable» vive en el dominio de la API.
     credentials: 'include',
-  });
+    });
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    const copia = await desdeCopia();
+    if (copia) return copia.datos;
+    throw new ApiError(method === 'GET' ? 'Sin conexión: esto todavía no estaba guardado en este equipo.' : 'Sin conexión: el cambio no se guardó. Inténtalo cuando vuelva el internet.', 0);
+  }
+  // Servidor caído o reiniciando: mejor la copia que un error.
+  if ([502, 503, 504].includes(res.status)) {
+    const copia = await desdeCopia();
+    if (copia) return copia.datos;
+  }
 
   if (res.status === 401 && auth && !reintento) {
     if (await renovarToken()) return request<T>(path, opts, true);
@@ -120,6 +144,7 @@ async function request<T>(path: string, opts: Opciones = {}, reintento = false):
     const m = json?.message;
     throw new ApiError(m ? (Array.isArray(m) ? m.join(', ') : m) : `Error ${res.status}`, json?.statusCode ?? res.status);
   }
+  if (clave) { void guardarCopia(clave, json?.data); avisar(null); }
   return json?.data as T;
 }
 

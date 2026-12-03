@@ -5,6 +5,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ApiError, api, EVENTO_SESION_CERRADA, tokenStore } from './api';
+import { borrarCopias } from './offline';
 
 export { ApiError } from './api';
 
@@ -64,6 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const limpiar = useCallback(() => {
     tokenStore.clear();
+    void borrarCopias();
     try { window.localStorage.removeItem(USER_KEY); } catch { /* sin almacenamiento */ }
     setUsuario(null);
     setMarcas([]);
@@ -107,6 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [cargarMarcas, limpiar]);
 
   const completar = useCallback(async (t: Tokens) => {
+    await borrarCopias(); // otra persona pudo usar este equipo
     tokenStore.set(t.accessToken, t.refreshToken);
     window.localStorage.setItem(USER_KEY, JSON.stringify(t.usuario));
     setUsuario(t.usuario);

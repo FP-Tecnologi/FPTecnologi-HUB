@@ -1,0 +1,17 @@
+{
+  "name": "FPTecnologi · CRM comercial",
+  "short_name": "CRM FP",
+  "description": "CRM del equipo comercial de FPTecnologi.",
+  "id": "/",
+  "start_url": "/inicio/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "es",
+  "background_color": "#0A0C11",
+  "theme_color": "#008dc5",
+  "icons": [
+    { "src": "/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

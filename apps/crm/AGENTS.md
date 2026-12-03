@@ -1,6 +1,8 @@
 # apps/crm — CRM comercial (crm.fptecnologi.com)
 
-Herramienta del equipo comercial, separada del dashboard. Es una app de Next 16 con servidor de Node, desplegada en cPanel desde GitHub (ver `docs/DESPLIEGUE-CPANEL.md`). Todos los datos
+Herramienta del equipo comercial, separada del dashboard. **Instalable y consulta sin internet:** `public/sw.js` guarda las pantallas y `src/lib/offline.ts` (IndexedDB) las consultas de la lista `GUARDABLES`; solo lectura, se borra al cerrar sesión. Una pantalla nueva se agrega a `PANTALLAS` del sw. Los cambios sin internet (cola de sincronización) aún no existen.
+
+Es una app de Next 16 con servidor de Node, desplegada en cPanel desde GitHub (ver `docs/DESPLIEGUE-CPANEL.md`). Todos los datos
 vienen de la **API central** (`NEXT_PUBLIC_API_URL`) con la misma cuenta del dashboard. No tiene base de datos propia. Plan:
 [`docs/PLAN-ESPACIO-COMERCIAL.md`](../../docs/PLAN-ESPACIO-COMERCIAL.md).
 

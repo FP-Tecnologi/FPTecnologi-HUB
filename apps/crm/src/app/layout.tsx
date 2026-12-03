@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@/lib/auth';
+import { EstadoConexion } from '@/components/shell/EstadoConexion';
 import './globals.css';
 
 /*
@@ -24,7 +25,8 @@ export const metadata: Metadata = {
   title: { default: 'CRM · FPTecnologi', template: '%s · CRM FPTecnologi' },
   description: 'Herramienta del equipo comercial de FPTecnologi.',
   robots: { index: false, follow: false },
-  icons: { icon: '/favicon.svg' },
+  manifest: '/manifest.webmanifest',
+  icons: { icon: '/favicon.svg', apple: '/pwa/icon-192.png' },
 };
 
 export const viewport: Viewport = {
@@ -48,6 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <AuthProvider>{children}</AuthProvider>
+        <EstadoConexion />
       </body>
     </html>
   );
