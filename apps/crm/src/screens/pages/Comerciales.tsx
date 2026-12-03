@@ -1,6 +1,6 @@
 'use client';
 /*
- * FPTecnologi CRM — Comerciales (solo super administrador): lista del equipo comercial, alta por invitación o con
+ * FPTecnologi CRM — Comerciales, vista del super administrador: lista del equipo comercial, alta por invitación o con
  * contraseña, edición de datos y roles por marca, activar/desactivar y envío de código para restablecer la contraseña.
  * Usa la API global de usuarios (`/usuarios/global`), la misma de Administración en el dashboard. Los super
  * administradores no aparecen: sus cambios piden verificación y se hacen en el dashboard.
@@ -11,6 +11,7 @@ import { Modal } from '@/components/ui/Modal';
 import { confirmar } from '@/components/ui/Dialogos';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { ComercialesMarca } from './ComercialesMarca';
 
 const ROLES: Record<string, string> = { comercial: 'Comercial', jefe_comercial: 'Jefe comercial' };
 interface Asignacion { marcaId: string; rolId: string; marca: { nombre: string }; rol: { nombre: string } }
@@ -23,8 +24,13 @@ const error = (e: unknown, fb: string) => (e instanceof ApiError ? e.message : f
 const NUEVO = { email: '', nombre: '', cargo: '', telefono: '', dni: '', rolId: '', marcaIds: [] as string[], acceso: 'invitacion' as 'invitacion' | 'password', password: '' };
 const CAMPOS = [['nombre', 'Nombre completo', 'text'], ['email', 'Correo', 'email'], ['cargo', 'Cargo', 'text'], ['telefono', 'Celular', 'tel'], ['dni', 'DNI', 'text']] as const;
 
+/** El super administrador ve todo el equipo; el jefe comercial y el admin de una marca, el de sus marcas. */
 export function Comerciales() {
   const { superAdmin } = useAuth();
+  return superAdmin ? <ComercialesGlobal /> : <ComercialesMarca />;
+}
+
+function ComercialesGlobal() {
   const [datos, setDatos] = useState<Datos | null>(null);
   const [invitaciones, setInvitaciones] = useState<Invitacion[]>([]);
   const [q, setQ] = useState('');
@@ -42,7 +48,7 @@ export function Comerciales() {
       setInvitaciones(res.flatMap((r) => (r.status === 'fulfilled' ? r.value : [])).filter((i) => ROLES[i.rol.nombre]));
     } catch (e) { setAviso({ ok: false, texto: error(e, 'No se pudo cargar la lista.') }); }
   }, []);
-  useEffect(() => { if (superAdmin) void cargar(); }, [superAdmin, cargar]);
+  useEffect(() => { void cargar(); }, [cargar]);
 
   async function hacer(accion: () => Promise<unknown>, ok: string) {
     setBusy(true); setAviso(null);
@@ -56,10 +62,6 @@ export function Comerciales() {
       <div className="ax-alert__content"><p className="ax-alert__message">{aviso.texto}</p></div>
     </div>
   );
-
-  if (!superAdmin) {
-    return (<><PageHead title="Comerciales" sinMarca /><p className="text-suave">Esta pantalla es solo para el super administrador.</p></>);
-  }
 
   const rolesDeVenta = (datos?.roles ?? []).filter((r) => ROLES[r.nombre]);
   const t = q.trim().toLowerCase();

@@ -93,8 +93,8 @@ export const TUTORIALES: Record<string, Paso[]> = {
   ],
   '/comerciales': [
     titulo('Las cuentas de tu equipo comercial.'),
-    { titulo: 'Nuevo comercial', texto: 'Envía una invitación por correo o crea la cuenta con una contraseña temporal. Elige sus marcas y su rol.', boton: 'Nuevo comercial' },
-    { titulo: 'Gestiona cada cuenta', texto: 'Edita datos y roles, desactiva a quien ya no esté o envíale un código para cambiar su contraseña.', sel: '[aria-label="Equipo comercial"]' },
+    { titulo: 'Nuevo comercial', texto: 'Invita por correo a un comercial. El super administrador además puede crear la cuenta con contraseña y elegir marcas y rol.', boton: 'Nuevo comercial' },
+    { titulo: 'Gestiona cada cuenta', texto: 'Edita sus datos, desactiva a quien ya no esté o envíale un código para cambiar su contraseña. Si tiene otros roles, esos cambios los hace el administrador.', sel: '[aria-label="Equipo comercial"]' },
   ],
   '/perfil': [
     titulo('Completa tus datos para que tu equipo te identifique.'),
