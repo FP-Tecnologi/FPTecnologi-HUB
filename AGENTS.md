@@ -114,7 +114,7 @@ roles del token, el filtro solo recorta). El front elige alcance con `useAlcance
 
 ## CRM comercial (`apps/crm`, crm.fptecnologi.com)
 
-App aparte para el equipo comercial (decidido 2026-12-03): estática, misma API y misma cuenta, sin base propia ni selector de marca (muestra todas las
+App aparte para el equipo comercial (decidido 2026-12-03; repo espejo privado `FP-Tecnologi/crm`): estática, misma API y misma cuenta, sin base propia ni selector de marca (muestra todas las
 marcas asignadas). CORS por `CRM_ORIGIN`. Detalle en `apps/crm/AGENTS.md`; plan en `docs/PLAN-ESPACIO-COMERCIAL.md`.
 
 ## Recursos del equipo (dashboard)
