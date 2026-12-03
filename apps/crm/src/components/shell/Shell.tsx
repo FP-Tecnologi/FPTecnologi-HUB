@@ -23,8 +23,14 @@ const MENU: { seccion: string; items: { href: string; titulo: string; icono: str
     seccion: 'Comercial',
     items: [
       { href: '/inicio/', titulo: 'Inicio', icono: 'home' },
-      { href: '/material/', titulo: 'Material de venta', icono: 'folders' },
-      { href: '/tarjetas/', titulo: 'Mis tarjetas', icono: 'id' },
+    ],
+  },
+  {
+    seccion: 'Material de venta',
+    items: [
+      { href: '/recursos/', titulo: 'Recursos', icono: 'folders' },
+      { href: '/folletos/', titulo: 'Folletos', icono: 'files' },
+      { href: '/tarjetas/', titulo: 'Mi tarjeta digital', icono: 'id' },
     ],
   },
 ];

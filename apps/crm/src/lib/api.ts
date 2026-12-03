@@ -1,7 +1,8 @@
 /*
  * FPTecnologi CRM — cliente HTTP de la API central (apps/api), la misma que usa el dashboard.
  * Pone `Authorization` y `x-marca-id`, renueva el token una vez ante un 401 y desenvuelve { success, data }.
- * A diferencia del dashboard no hay «marca activa»: cada llamada que lo necesita dice de qué marca es.
+ * No hay «marca activa» global: cada llamada puede decir su marca (`marcaId`). Las pantallas copiadas del dashboard, que
+ * trabajan sobre una marca, usan la «marca de la pantalla» (setMarcaPantalla, la elige <BarraMarca>) cuando no la dicen.
  */
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001').replace(/\/$/, '');
@@ -9,7 +10,7 @@ export const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:300
 const ACCESS_KEY = 'crm:auth:access';
 const REFRESH_KEY = 'crm:auth:refresh';
 
-interface ApiEnvelope<T> {
+export interface ApiEnvelope<T> {
   success: boolean;
   statusCode: number;
   data?: T;
@@ -64,27 +65,41 @@ function renovarToken(): Promise<boolean> {
 /** Sesión vencida y sin forma de renovarla: la app escucha este evento y manda a /ingresar. */
 export const EVENTO_SESION_CERRADA = 'crm:sesion-cerrada';
 
-interface Opciones {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+export interface Opciones {
+  method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: unknown;
   auth?: boolean;
-  marcaId?: string;
+  /** Marca de esta llamada. Sin ella se usa la marca de la pantalla; `null` = sin marca. */
+  marcaId?: string | null;
+  signal?: AbortSignal;
 }
 
-function cabeceras(auth: boolean, marcaId?: string, json = true): Record<string, string> {
+/** Marca de la pantalla abierta (la elige <BarraMarca>). Solo la usan las llamadas que no dicen su marca. */
+let marcaPantalla: string | null = null;
+export const setMarcaPantalla = (id: string | null) => { marcaPantalla = id; };
+/** Nombre del dashboard: sus pantallas fuerzan así la marca de una ficha. En el CRM es lo mismo que la marca de la pantalla. */
+export const setMarcaForzada = setMarcaPantalla;
+
+function cabeceras(auth: boolean, marcaId?: string | null, json = true): Record<string, string> {
   const h: Record<string, string> = json ? { 'Content-Type': 'application/json' } : {};
   const token = auth ? tokenStore.access() : null;
   if (token) h.Authorization = `Bearer ${token}`;
-  if (marcaId) h['x-marca-id'] = marcaId;
+  const marca = marcaId === undefined ? marcaPantalla : marcaId;
+  if (marca) h['x-marca-id'] = marca;
   return h;
 }
 
+export const esErrorDeRed = (e: unknown) => e instanceof TypeError;
+
 async function request<T>(path: string, opts: Opciones = {}, reintento = false): Promise<T> {
-  const { method = 'GET', body, auth = true, marcaId } = opts;
+  const { method = 'GET', body, auth = true, marcaId, signal } = opts;
+  // Con FormData el navegador arma el Content-Type (multipart + boundary): no se fija a mano.
+  const esForm = typeof FormData !== 'undefined' && body instanceof FormData;
   const res = await fetch(`${API_URL}${path}`, {
     method,
-    headers: cabeceras(auth, marcaId),
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: cabeceras(auth, marcaId, !esForm),
+    body: body === undefined ? undefined : esForm ? (body as FormData) : JSON.stringify(body),
+    signal,
     // La cookie httpOnly de «dispositivo confiable» vive en el dominio de la API.
     credentials: 'include',
   });
@@ -104,12 +119,17 @@ async function request<T>(path: string, opts: Opciones = {}, reintento = false):
   return json?.data as T;
 }
 
-/** Descarga un archivo privado (recursos del equipo) con la sesión y lo abre o lo guarda. */
-export async function abrirArchivoPrivado(path: string, nombre?: string, reintento = false): Promise<void> {
-  const res = await fetch(`${API_URL}${path}`, { headers: cabeceras(true, undefined, false), credentials: 'include' });
-  if (res.status === 401 && !reintento && (await renovarToken())) return abrirArchivoPrivado(path, nombre, true);
+/** Descarga un archivo privado (recursos del equipo): no tiene URL pública, un enlace directo no llevaría el token. */
+export async function obtenerArchivoPrivado(path: string, marcaId?: string | null, reintento = false): Promise<Blob> {
+  const res = await fetch(`${API_URL}${path}`, { headers: cabeceras(true, marcaId, false), credentials: 'include' });
+  if (res.status === 401 && !reintento && (await renovarToken())) return obtenerArchivoPrivado(path, marcaId, true);
   if (!res.ok) throw new ApiError('No se pudo abrir el archivo.', res.status);
-  const url = URL.createObjectURL(await res.blob());
+  return res.blob();
+}
+
+/** Abre un archivo privado en otra pestaña o, con `nombre`, lo guarda. */
+export async function abrirArchivoPrivado(path: string, nombre?: string): Promise<void> {
+  const url = URL.createObjectURL(await obtenerArchivoPrivado(path));
   const a = document.createElement('a');
   a.href = url;
   if (nombre) a.download = nombre; else { a.target = '_blank'; a.rel = 'noopener'; }
@@ -117,7 +137,11 @@ export async function abrirArchivoPrivado(path: string, nombre?: string, reinten
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
+type O = Omit<Opciones, 'method' | 'body'>;
 export const api = {
-  get: <T>(path: string, opts?: Omit<Opciones, 'method' | 'body'>) => request<T>(path, { ...opts, method: 'GET' }),
-  post: <T>(path: string, body?: unknown, opts?: Omit<Opciones, 'method' | 'body'>) => request<T>(path, { ...opts, method: 'POST', body }),
+  get: <T>(path: string, opts?: O) => request<T>(path, { ...opts, method: 'GET' }),
+  post: <T>(path: string, body?: unknown, opts?: O) => request<T>(path, { ...opts, method: 'POST', body }),
+  patch: <T>(path: string, body?: unknown, opts?: O) => request<T>(path, { ...opts, method: 'PATCH', body }),
+  put: <T>(path: string, body?: unknown, opts?: O) => request<T>(path, { ...opts, method: 'PUT', body }),
+  delete: <T>(path: string, opts?: O) => request<T>(path, { ...opts, method: 'DELETE' }),
 };

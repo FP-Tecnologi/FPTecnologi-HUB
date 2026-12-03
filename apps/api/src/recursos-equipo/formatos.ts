@@ -5,7 +5,7 @@ import { tipoImagen } from '../uploads/uploads.service.js';
 export const MAX_BYTES_EQUIPO = 25 * 1024 * 1024;
 
 export const AREAS = ['GENERAL', 'MARKETING', 'COMERCIAL', 'VENTAS', 'SOPORTE', 'LOGISTICA', 'FINANZAS'] as const;
-export const CATEGORIAS = ['LOGOS', 'IMAGENES', 'CORREOS', 'DOCUMENTOS', 'PLANTILLAS', 'PRESENTACIONES', 'VIDEOS', 'TIPOGRAFIAS', 'OTROS'] as const;
+export const CATEGORIAS = ['LOGOS', 'IMAGENES', 'CORREOS', 'DOCUMENTOS', 'PLANTILLAS', 'PRESENTACIONES', 'PRESUPUESTOS', 'FICHAS', 'VIDEOS', 'TIPOGRAFIAS', 'OTROS'] as const;
 
 const OFFICE = {
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

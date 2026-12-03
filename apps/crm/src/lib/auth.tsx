@@ -10,7 +10,7 @@ export { ApiError } from './api';
 
 export interface MarcaAsignada {
   marcaId: string;
-  marca: { id: string; nombre: string; dominioPrincipal?: string | null };
+  marca: { id: string; nombre: string; dominioPrincipal?: string | null; colorPrimario?: string | null; logo?: string | null };
   rol: { id: string; nombre: string };
 }
 export interface Usuario {

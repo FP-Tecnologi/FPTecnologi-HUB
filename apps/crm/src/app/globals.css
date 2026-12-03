@@ -10,3 +10,9 @@
   --color-linea: var(--ax-border);
   --color-fondo: var(--ax-surface-subtle);
 }
+
+/* Mejora del CRM sobre el dashboard: en tablet (o con el menú abierto) las tablas de 5+ columnas también mantienen
+   un ancho legible y se desplazan dentro de .ax-table-wrap, en vez de partir los títulos letra por letra. */
+@media (max-width: 1100px) {
+  .ax-table:has(thead th:nth-child(5)) { min-width: 760px; }
+}

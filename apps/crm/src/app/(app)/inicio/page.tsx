@@ -1,9 +1,9 @@
 'use client';
 import Link from 'next/link';
-import { Contact, ExternalLink, FolderOpen } from 'lucide-react';
+import { Contact, ExternalLink, FileText, FolderOpen } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { urlWeb } from '@/lib/porMarca';
-import { BotonCopiar, Encabezado, tarjeta } from '@/components/ui';
+import { BotonCopiar, Encabezado, EtiquetaMarca, tarjeta } from '@/components/ui';
 
 const ROL: Record<string, string> = { comercial: 'Comercial', jefe_comercial: 'Jefe comercial', direccion: 'Dirección', admin: 'Administrador' };
 
@@ -17,19 +17,26 @@ export default function Inicio() {
         Todo lo que necesitas para vender, de cada marca que tienes asignada.
       </Encabezado>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Link href="/material/" className={`${tarjeta} flex items-center gap-4 transition-colors hover:border-brand`}>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <Link href="/recursos/" className={`${tarjeta} flex items-center gap-4 transition-colors hover:border-brand`}>
           <FolderOpen className="size-6 shrink-0 text-brand" aria-hidden />
           <span>
-            <span className="block font-medium">Material de venta</span>
-            <span className="text-sm text-suave">Folletos, presentaciones, logos y plantillas</span>
+            <span className="block font-medium">Recursos</span>
+            <span className="text-sm text-suave">Presentaciones, plantillas de presupuesto, correos y logos</span>
+          </span>
+        </Link>
+        <Link href="/folletos/" className={`${tarjeta} flex items-center gap-4 transition-colors hover:border-brand`}>
+          <FileText className="size-6 shrink-0 text-brand" aria-hidden />
+          <span>
+            <span className="block font-medium">Folletos</span>
+            <span className="text-sm text-suave">Sube un PDF y comparte su enlace con el cliente</span>
           </span>
         </Link>
         <Link href="/tarjetas/" className={`${tarjeta} flex items-center gap-4 transition-colors hover:border-brand`}>
           <Contact className="size-6 shrink-0 text-brand" aria-hidden />
           <span>
-            <span className="block font-medium">Mis tarjetas</span>
-            <span className="text-sm text-suave">Tu tarjeta digital y su QR en cada marca</span>
+            <span className="block font-medium">Mi tarjeta digital</span>
+            <span className="text-sm text-suave">Crea y edita tu tarjeta y su QR en cada marca</span>
           </span>
         </Link>
       </div>
@@ -44,7 +51,7 @@ export default function Inicio() {
             const web = urlWeb(m.marca.dominioPrincipal);
             return (
               <li key={m.marcaId} className={tarjeta}>
-                <p className="font-semibold">{m.marca.nombre}</p>
+                <EtiquetaMarca nombre={m.marca.nombre} color={m.marca.colorPrimario} logo={m.marca.logo} />
                 <p className="text-sm text-suave">{ROL[m.rol.nombre.toLowerCase()] ?? m.rol.nombre}</p>
                 {web && (
                   <div className="mt-4! flex flex-wrap items-center gap-2">

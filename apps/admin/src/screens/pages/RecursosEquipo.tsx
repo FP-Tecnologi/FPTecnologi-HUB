@@ -38,7 +38,7 @@ interface Datos { items: Recurso[]; marcas: MarcaLite[] }
 interface Meta { titulo: string; descripcion: string; area: string; categoria: string; variante: string; marcaRef: string; etiquetas: string }
 
 const AREAS: Record<string, string> = { GENERAL: 'General', MARKETING: 'Marketing', COMERCIAL: 'Comercial', VENTAS: 'Ventas', SOPORTE: 'Soporte', LOGISTICA: 'Logística', FINANZAS: 'Finanzas' };
-const CATEGORIAS: Record<string, string> = { LOGOS: 'Logos', IMAGENES: 'Imágenes', CORREOS: 'Plantillas de correo', DOCUMENTOS: 'Documentos', PLANTILLAS: 'Plantillas', PRESENTACIONES: 'Presentaciones', VIDEOS: 'Videos y audio', TIPOGRAFIAS: 'Tipografías', OTROS: 'Otros' };
+const CATEGORIAS: Record<string, string> = { LOGOS: 'Logos', IMAGENES: 'Imágenes', CORREOS: 'Plantillas de correo', DOCUMENTOS: 'Documentos', PLANTILLAS: 'Plantillas', PRESENTACIONES: 'Presentaciones', PRESUPUESTOS: 'Plantillas de presupuesto', FICHAS: 'Fichas técnicas', VIDEOS: 'Videos y audio', TIPOGRAFIAS: 'Tipografías', OTROS: 'Otros' };
 const ORDENES = { recientes: 'Más recientes', nombre: 'Nombre (A–Z)', tamano: 'Más pesados', descargas: 'Más descargados' } as const;
 type Orden = keyof typeof ORDENES;
 

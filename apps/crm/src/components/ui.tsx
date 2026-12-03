@@ -2,6 +2,8 @@
 import { useState, type ReactNode } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { copiar } from '@/lib/porMarca';
+import { useAuth } from '@/lib/auth';
+import { colorMarca, useMarcaPantalla } from '@/lib/marcaPantalla';
 
 export function Encabezado({ titulo, children }: { titulo: string; children?: ReactNode }) {
   return (
@@ -34,8 +36,58 @@ export function BotonCopiar({ texto, etiqueta = 'Copiar enlace' }: { texto: stri
   );
 }
 
-export function EtiquetaMarca({ nombre }: { nombre: string }) {
-  return <span className="inline-block rounded-md bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand-dark">{nombre}</span>;
+/** Etiqueta de marca: punto (o logo) con el color de la marca + nombre. Va en cada fila que junta varias marcas. */
+export function EtiquetaMarca({ nombre, color, logo }: { nombre: string; color?: string | null; logo?: string | null }) {
+  const c = color || 'var(--ax-accent)';
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium"
+      style={{ background: `color-mix(in srgb, ${c} 12%, transparent)`, color: 'var(--ax-text-strong)' }}
+    >
+      {logo
+        ? <img src={logo} alt="" width={14} height={14} style={{ objectFit: 'contain', borderRadius: 3 }} />
+        : <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: c }} />}
+      {nombre}
+    </span>
+  );
+}
+
+/**
+ * Barra «Marca:» arriba de las pantallas que trabajan sobre una marca a la vez (las copiadas del dashboard).
+ * Cambiarla recarga la pantalla con esa marca. Con una sola marca solo la muestra.
+ */
+export function BarraMarca({ texto = 'Trabajando con' }: { texto?: string }) {
+  const { marcas } = useAuth();
+  const { marcaId, elegir } = useMarcaPantalla();
+  if (marcas.length === 0) return null;
+  return (
+    <div role="group" aria-label="Marca de esta pantalla" className="flex flex-wrap items-center gap-2">
+      <span className="text-sm text-suave">{texto}</span>
+      {marcas.map((m) => {
+        const activa = m.marcaId === marcaId;
+        const c = colorMarca(m);
+        return (
+          <button
+            key={m.marcaId}
+            type="button"
+            aria-pressed={activa}
+            disabled={marcas.length === 1}
+            onClick={() => elegir(m.marcaId)}
+            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium transition-colors"
+            style={{
+              borderColor: activa ? c : 'var(--ax-border)',
+              background: activa ? `color-mix(in srgb, ${c} 14%, var(--ax-surface))` : 'var(--ax-surface)',
+              color: 'var(--ax-text-strong)',
+              cursor: marcas.length === 1 ? 'default' : 'pointer',
+            }}
+          >
+            <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: c }} />
+            {m.marca.nombre}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 export function Aviso({ children }: { children: ReactNode }) {
