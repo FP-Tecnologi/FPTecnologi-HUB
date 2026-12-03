@@ -268,6 +268,8 @@ Estático, como Quamtu: no ocupa una app de Node en cPanel.
 3. En tu equipo: `cd apps/crm`, crea `.env.production.local` con `NEXT_PUBLIC_API_URL=https://<dominio de la API>` y corre `npm run build`.
 4. Sube el contenido de `apps/crm/out/` (incluye `.htaccess`) a la raíz del subdominio.
 5. Prueba: abre `https://crm.fptecnologi.com`, ingresa con una cuenta comercial y revisa Material y Mis tarjetas.
+6. Solo cuando lo anterior funcione: compila el dashboard con `NEXT_PUBLIC_CRM_URL=https://crm.fptecnologi.com` para que quien solo es
+   comercial vea el aviso hacia el CRM en vez del panel.
 
 ## Checklist al desplegar los cambios del 2026-11-06
 

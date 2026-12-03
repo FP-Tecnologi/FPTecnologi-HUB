@@ -83,8 +83,18 @@ Antes (primer corte):
 ### Fase 7 — Después
 - Cotizaciones y presupuestos de sus marcas (**hecho**, `/cotizaciones` y `/presupuestos`; la API no se los da a `jefe_comercial` ni
   `direccion`: a definir si se les abre).
-- En el dashboard, quien solo tiene rol comercial ve un aviso con el enlace al CRM en vez del panel.
+- En el dashboard, quien solo tiene rol comercial ve un aviso con el enlace al CRM en vez del panel (**hecho**; se activa con
+  `NEXT_PUBLIC_CRM_URL`, ver `DESPLIEGUE-CPANEL.md`).
 - Buscador ⌘K del CRM, notificaciones (campanita). Las metas por mes en Inicio ya están hechas.
+
+## Reparto CRM / dashboard (decidido con el usuario)
+
+CRM = equipo comercial. Dashboard = administradores, marketing y las demás áreas.
+
+- **En los dos:** Leads del cotizador y Contactos web (hecho en el CRM, sección «Captación»). En el dashboard quedan para el admin.
+- **No pasan al CRM:** consultas de tarjetas BBVA (admin y marketing), libro de reclamaciones y tickets.
+- **Pendiente, al final** (con el CRM ya publicado y probado con una cuenta comercial): quitar del dashboard el modo Comercial y el CRM,
+  quitar al rol comercial de Leads y Contactos web, pasar BBVA a admin y marketing (revisar menú y API) y apuntar «Ver en CRM» a la app nueva.
 
 ## Mejoras al copiar (no repetir fallas del dashboard)
 

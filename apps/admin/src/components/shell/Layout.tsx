@@ -33,6 +33,7 @@ import { Loader } from './Loader';
 import { CommandPalette } from './CommandPalette';
 import { MobileNav } from './MobileNav';
 import { ModuloDeLaMarca } from './ModuloDeLaMarca';
+import { AvisoCrm } from './AvisoCrm';
 import { slugFromPath } from '../../lib/manifest';
 import { useCustomizer } from '../../context/CustomizerContext';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -128,7 +129,7 @@ export function Layout({ children }: { children: ReactNode }) {
             onNavToggle={onNavToggle}
           />
           <main className="ax-main" id="ax-main">
-            <ModuloDeLaMarca>{children}</ModuloDeLaMarca>
+            <AvisoCrm><ModuloDeLaMarca>{children}</ModuloDeLaMarca></AvisoCrm>
           </main>
           <Footer />
         </div>
