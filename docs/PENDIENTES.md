@@ -263,3 +263,22 @@ Hecho: Fimav, Kelqa e Imaninki gestionan categorías/líneas y productos desde e
 - [ ] **Rendimiento**: los 2 PDF de catálogo de FPTecnologi (12 y 11 MB), imagen social real (og.jpg 1200×630), paginar listados grandes de la API (~426 `findMany` sin `take`).
 - [ ] **Dependencias**: 3 alertas moderadas de Dependabot (`minimatch`, solo herramientas de eslint; `npm audit fix` no las resuelve sin subir versión mayor).
 - [ ] **Menú de arriba** de Fimav y FPTecnologi sin enlace a Catálogos PDF (Kelqa e Imaninki sí lo tienen cuando hay catálogos).
+
+## 7. Notificaciones, alertas y recordatorios (pedido del 2026-12-03)
+
+**Pedido:** notificaciones y alertas en el dashboard y en el encabezado, para el seguimiento de oportunidades, reuniones, notas y recordatorios.
+
+**Hoy:** la API ya tiene `Notificacion` y `/notificaciones`; el admin tiene campana y pantalla. El **CRM no tiene campana**, así que el aviso «Oportunidad asignada» no se ve ahí.
+Las actividades (`CrmActividad`: llamada, reunión, nota, tarea; `fecha` y `hecha`) y la agenda ya existen. No hay tareas programadas en la API.
+
+Plan por etapas (sin empezar):
+
+- [ ] **1. Campana en el encabezado del CRM**: contador de no leídas, lista, marcar leídas (reusa `/notificaciones`; sin migración). Revisar la del admin.
+- [ ] **2. Alertas en Inicio del CRM y en el resumen del admin**: tareas y reuniones de hoy y vencidas, oportunidades sin próxima acción o sin movimiento
+      (propuesta: 7 días) y cierres estimados próximos o pasados. Se calculan al consultar; sin migración.
+- [ ] **3. Recordatorios automáticos**: aviso antes de una reunión o tarea y resumen diario de lo vencido. Requiere un programador (intervalo en la API o cron de cPanel
+      contra una ruta protegida) y una migración: enlace al registro en `Notificacion`, hora del recordatorio en `CrmActividad` y marca de «ya avisado» para no repetir.
+- [ ] **4. Avisos de seguimiento**: nota o actividad nueva y cambio de etapa en una oportunidad ajena (al responsable); al jefe comercial, lo vencido de su equipo.
+- [ ] **5. Opcional**: correo (Resend) y notificación del sistema en el celular (push de la app instalada).
+
+**Por decidir:** con cuánta anticipación recordar, si va también por correo y qué recibe el jefe comercial.
