@@ -10,6 +10,7 @@ import type { MensajePublicoDto } from './dto/mensaje.dto.js';
 const MAX_MENSAJES = 300;
 // Roles que reciben el aviso de conversación nueva.
 const ROLES_AVISO = ['admin', 'asesores'];
+const CRM_URL = (process.env.CRM_ORIGIN ?? 'http://localhost:3010').split(',')[0]!.trim().replace(/\/$/, '');
 
 type EstadoChat = 'BOT' | 'ASESOR' | 'CERRADA';
 type AutorChat = 'CLIENTE' | 'BOT' | 'ASESOR' | 'SISTEMA';
@@ -65,15 +66,27 @@ export class ChatService {
 
   // ------------------------------------------------------- dashboard (bandeja)
 
-  async listConversaciones(marcaId: string, estado?: string) {
+  /** Marcas donde el usuario atiende el chat de la web (perfil de asesor activo vinculado a él), entre las suyas. */
+  async marcasAsesor(usuarioId: string, marcas: string[]) {
+    if (!marcas.length) return [];
+    const rows = await this.prisma.chatAsesor.findMany({
+      where: { marcaId: { in: marcas }, usuarioId, activo: true },
+      select: { marcaId: true, marca: { select: { nombre: true } } },
+    });
+    return rows.map((r) => ({ marcaId: r.marcaId, nombre: r.marca.nombre }));
+  }
+
+  /** Una marca (dashboard) o varias (bandeja del asesor en el CRM). */
+  async listConversaciones(marcaId: string | string[], estado?: string) {
     const estados: EstadoChat[] = ['BOT', 'ASESOR', 'CERRADA'];
     const filtro = estados.includes(estado as EstadoChat) ? { estado: estado as EstadoChat } : {};
     const rows = await this.prisma.chatConversacion.findMany({
-      where: { marcaId, ...filtro },
+      where: { marcaId: Array.isArray(marcaId) ? { in: marcaId } : marcaId, ...filtro },
       orderBy: { updatedAt: 'desc' },
       take: 200,
       include: {
         asesor: { select: { id: true, nombre: true, email: true } },
+        marca: { select: { id: true, nombre: true } },
         mensajes: { orderBy: { createdAt: 'desc' }, take: 1 },
         _count: { select: { mensajes: true } },
       },
@@ -233,17 +246,26 @@ export class ChatService {
     const usuarios = [
       ...new Map(asignaciones.filter((a) => a.usuario.activo).map((a) => [a.usuario.id, a.usuario])).values(),
     ];
-    if (usuarios.length === 0) return;
-    const url = `${process.env.WEB_ORIGIN ?? 'http://localhost:3000'}/chat/conversaciones?id=${conversacionId}`;
-    await this.prisma.notificacion.createMany({
-      data: usuarios.map((u) => ({
-        marcaId,
-        usuarioId: u.id,
-        tipo: 'CHAT' as const,
-        titulo: 'Nueva conversación en el chat de la web',
-        mensaje: primerMensaje.slice(0, 140),
-      })),
+    // Asesores del chat de la web sin rol de dashboard (comerciales): el aviso los lleva a su bandeja del CRM.
+    const perfiles = await this.prisma.chatAsesor.findMany({
+      where: { marcaId, activo: true, usuarioId: { not: null } },
+      select: { usuarioId: true },
     });
-    await Promise.all(usuarios.map((u) => this.mail.sendChatNuevo(u.email, primerMensaje, url, marcaId)));
+    const yaAvisados = new Set(usuarios.map((u) => u.id));
+    const ids = [...new Set(perfiles.map((p) => p.usuarioId!).filter((id) => !yaAvisados.has(id)))];
+    const delCrm = ids.length
+      ? await this.prisma.usuario.findMany({ where: { id: { in: ids }, activo: true }, select: { id: true, email: true } })
+      : [];
+    if (usuarios.length + delCrm.length === 0) return;
+    const url = `${process.env.WEB_ORIGIN ?? 'http://localhost:3000'}/chat/conversaciones?id=${conversacionId}`;
+    const enlaceCrm = `/chat/?id=${conversacionId}&marca=${marcaId}`;
+    const base = { marcaId, tipo: 'CHAT' as const, titulo: 'Nueva conversación en el chat de la web', mensaje: primerMensaje.slice(0, 140) };
+    await this.prisma.notificacion.createMany({
+      data: [...usuarios.map((u) => ({ ...base, usuarioId: u.id })), ...delCrm.map((u) => ({ ...base, usuarioId: u.id, enlace: enlaceCrm }))],
+    });
+    await Promise.all([
+      ...usuarios.map((u) => this.mail.sendChatNuevo(u.email, primerMensaje, url, marcaId)),
+      ...delCrm.map((u) => this.mail.sendChatNuevo(u.email, primerMensaje, `${CRM_URL}${enlaceCrm}`, marcaId)),
+    ]);
   }
 }

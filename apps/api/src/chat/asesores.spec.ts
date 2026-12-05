@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { PublicChatController } from './chat.controller.js';
 import { ChatService } from './chat.service.js';
+import { ChatCrmController } from './chat-crm.controller.js';
 
 const servicio = (perfilDeLaPersona: { id: string } | null, esMiembro = true) => {
   const update = vi.fn();
@@ -25,5 +26,25 @@ describe('asesores', () => {
 
   it('la lista pública exige marcaId', async () => {
     await expect(new PublicChatController({} as never).asesores(undefined as never)).rejects.toThrow('marcaId');
+  });
+});
+
+describe('bandeja del chat en el CRM', () => {
+  const crm = (perfiles: { marcaId: string }[]) => {
+    const findMany = vi.fn(async () => perfiles.map((p) => ({ ...p, marca: { nombre: p.marcaId.toUpperCase() } })));
+    const chat = new ChatService({ chatAsesor: { findMany }, chatConversacion: { findMany: vi.fn(async () => []) } } as never, {} as never);
+    return { ctrl: new ChatCrmController(chat), findMany };
+  };
+  const u = { sub: 'u1', email: 'x@x.pe', marcas: [{ marcaId: 'm1', rol: 'comercial' }, { marcaId: 'm2', rol: 'comercial' }] };
+
+  it('sin perfil de asesor no abre conversaciones aunque tenga rol en la marca', async () => {
+    await expect(crm([]).ctrl.conversacion('m1', 'c1', u)).rejects.toThrow('No atiendes');
+    expect(await crm([]).ctrl.conversaciones(u)).toEqual([]);
+  });
+
+  it('solo busca perfiles activos de la persona dentro de sus marcas', async () => {
+    const { ctrl, findMany } = crm([{ marcaId: 'm2' }]);
+    expect(await ctrl.marcas(u)).toEqual([{ marcaId: 'm2', nombre: 'M2' }]);
+    expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { marcaId: { in: ['m1', 'm2'] }, usuarioId: 'u1', activo: true } }));
   });
 });

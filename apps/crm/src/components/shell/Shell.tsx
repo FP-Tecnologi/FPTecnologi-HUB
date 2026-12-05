@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
+import { api } from '@/lib/api';
 import { Icon } from '@/components/Icon';
 import { Dropdown } from '@/components/Dropdown';
 import { Avatar } from '@/components/Avatar';
@@ -20,7 +21,7 @@ import { Campana } from '@/components/shell/Campana';
 import { BotonTutorial, Tutorial } from '@/components/tutorial/Tutorial';
 
 /** Menú del CRM. Para agregar una pantalla: su ruta aquí (con barra final) y un ícono de components/Icon.tsx. */
-const MENU: { seccion: string; items: { href: string; titulo: string; icono: string; roles?: string[] }[] }[] = [
+const MENU: { seccion: string; items: { href: string; titulo: string; icono: string; roles?: string[]; asesorChat?: true }[] }[] = [
   {
     seccion: 'Comercial',
     items: [
@@ -38,6 +39,8 @@ const MENU: { seccion: string; items: { href: string; titulo: string; icono: str
       { href: '/cotizaciones/', titulo: 'Cotizaciones', icono: 'article', roles: ['comercial', 'jefe_comercial', 'admin'] },
       { href: '/presupuestos/', titulo: 'Presupuestos', icono: 'files', roles: ['comercial', 'jefe_comercial', 'admin'] },
       { href: '/agenda/', titulo: 'Agenda', icono: 'book', roles: ['comercial', 'jefe_comercial', 'admin'] },
+      // Solo quien la marca asignó como asesor del chat de su web (perfil vinculado a su usuario).
+      { href: '/chat/', titulo: 'Chat de la web', icono: 'messages', asesorChat: true },
       { href: '/reportes/', titulo: 'Reportes', icono: 'article' },
     ],
   },
@@ -112,6 +115,10 @@ function Sidebar({ cajonAbierto, onMenu }: { cajonAbierto: boolean; onMenu: () =
   const ruta = usePathname() || '/';
   const { marcas } = useAuth();
   const ref = useRef<HTMLElement>(null);
+  const [asesorChat, setAsesorChat] = useState(false);
+  useEffect(() => {
+    api.get<unknown[]>('/crm/chat/marcas', { marcaId: null }).then((m) => setAsesorChat(m.length > 0)).catch(() => setAsesorChat(false));
+  }, []);
   useFocusTrap(ref, cajonAbierto, '.ax-sidebar__nav a');
   const activo = (href: string) => ruta === href || ruta === href.slice(0, -1);
 
@@ -141,7 +148,7 @@ function Sidebar({ cajonAbierto, onMenu }: { cajonAbierto: boolean; onMenu: () =
 
       <nav className="ax-sidebar__nav" role="tree" aria-label="Menú">
         {/* Cada quien ve solo lo que su rol permite en alguna marca; una sección sin nada no se muestra. */}
-        {MENU.map((s) => ({ ...s, items: s.items.filter((it) => !it.roles || marcas.some((m) => it.roles!.includes(m.rol.nombre.toLowerCase()))) })).filter((s) => s.items.length).map((s) => (
+        {MENU.map((s) => ({ ...s, items: s.items.filter((it) => (!it.asesorChat || asesorChat) && (!it.roles || marcas.some((m) => it.roles!.includes(m.rol.nombre.toLowerCase())))) })).filter((s) => s.items.length).map((s) => (
           <div key={s.seccion}>
             <p className="ax-sidebar__section" role="presentation">{s.seccion}</p>
             {s.items.map((it) => {
