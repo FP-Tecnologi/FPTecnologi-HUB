@@ -7,7 +7,7 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  AuthStandalone, OffappTools, BrandCentered, EYE, EYE_OFF,
+  AuthStandalone, OffappTools, BrandInline, EYE, EYE_OFF,
 } from './authShared';
 import { useAuth, ApiError } from '@/lib/auth';
 import { tokenStore } from '@/lib/api';
@@ -73,17 +73,18 @@ function SignInBasicInner() {
   }
 
   return (
-    <AuthStandalone>
+    <AuthStandalone cover>
       <OffappTools style={{ position: 'fixed', insetBlockStart: 'var(--ax-space-5)', insetInlineEnd: 'var(--ax-space-5)', zIndex: 5 }} />
 
-      <main className="ax-center" id="ax-main" style={{ inlineSize: '100%', maxInlineSize: 400, position: 'relative', zIndex: 1 }}>
-        <div style={{ inlineSize: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-5)' }}>
-          <BrandCentered />
+      <div className="crm-login">
+      <main className="crm-login__form" id="ax-main">
+        <div style={{ inlineSize: '100%', maxInlineSize: 420, display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-5)' }}>
+          <BrandInline />
 
-          <section className="ax-card" role="region" aria-label="Iniciar sesión en el CRM" style={{ borderRadius: 'var(--ax-radius-xl)' }}>
-            <div className="ax-card__body" style={{ padding: 'var(--ax-space-8)', display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-5)' }}>
-              <header style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-1)' }}>
-                <h1 style={{ margin: 0, fontFamily: 'var(--ax-font-display)', fontSize: 'var(--ax-text-2xl)', fontWeight: 'var(--ax-weight-semibold)', color: 'var(--ax-text-strong)', letterSpacing: '-.015em' }}>Iniciar sesión</h1>
+          <section role="region" aria-label="Iniciar sesión en el CRM">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-5)' }}>
+              <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-1)' }}>
+                <h1 style={{ margin: 0, fontFamily: 'var(--ax-font-display)', fontSize: 'var(--ax-text-3xl, 2rem)', fontWeight: 'var(--ax-weight-semibold)', color: 'var(--ax-text-strong)', letterSpacing: '-.015em' }}>Iniciar sesión</h1>
                 <p style={{ margin: 0, fontSize: 'var(--ax-text-sm)', color: 'var(--ax-text-muted)' }}>CRM comercial — usa la misma cuenta del dashboard.</p>
               </header>
 
@@ -133,18 +134,29 @@ function SignInBasicInner() {
                   <span className="ax-btn__label">Iniciar sesión</span>
                 </button>
               </form>
-              <p style={{ margin: 0, textAlign: 'center', fontSize: 'var(--ax-text-sm)', color: 'var(--ax-text-muted)' }}>
+              <p style={{ margin: 0, fontSize: 'var(--ax-text-sm)', color: 'var(--ax-text-muted)' }}>
                 ¿Necesitas soporte o una cuenta nueva? Solicítala al equipo de desarrollo:{' '}
                 <a className="ax-link" href="mailto:dev@fptecnologi.com" style={{ fontWeight: 'var(--ax-weight-medium)' }}>dev@fptecnologi.com</a>
               </p>
             </div>
           </section>
 
-          <p style={{ textAlign: 'center', margin: 0, fontSize: 'var(--ax-text-2xs)', color: 'var(--ax-text-subtle)' }}>
+          <p style={{ margin: 0, fontSize: 'var(--ax-text-2xs)', color: 'var(--ax-text-subtle)' }}>
             Al continuar aceptas los <a className="ax-link" href={`${WEB}/legal/terminos`} target="_blank" rel="noopener noreferrer">Términos</a> y la <a className="ax-link" href={`${WEB}/legal/privacidad`} target="_blank" rel="noopener noreferrer">Política de privacidad</a>.
           </p>
         </div>
       </main>
+
+      <aside className="crm-login__hero" aria-hidden="true">
+        <span className="crm-login__crm">CRM</span>
+        <p className="crm-login__lema">Comercial · FPTecnologi</p>
+        <ul className="crm-login__puntos">
+          <li>Embudo y oportunidades de todas tus marcas</li>
+          <li>Agenda con recordatorios de reuniones y tareas</li>
+          <li>Material de venta, folletos y tarjeta digital</li>
+        </ul>
+      </aside>
+      </div>
     </AuthStandalone>
   );
 }

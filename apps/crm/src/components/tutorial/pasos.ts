@@ -10,9 +10,12 @@ const titulo = (texto: string): Paso => ({ titulo: '¿Para qué sirve?', texto, 
 
 export const TUTORIALES: Record<string, Paso[]> = {
   '/inicio': [
-    { titulo: 'Bienvenido al CRM', texto: 'Aquí tienes tus accesos, las metas del mes y tus marcas.' },
-    { titulo: 'El menú', texto: 'Primero lo de ventas, luego campañas y material de venta. En el celular se abre con el botón de arriba a la izquierda.', sel: '.ax-sidebar__nav' },
-    { titulo: 'Ayuda en cada módulo', texto: 'Este botón repite el tutorial de la pantalla en la que estés.', sel: '[data-tutorial="abrir"]' },
+    { titulo: '{nombre}, este es tu Inicio', texto: 'Cada vez que entres verás aquí tus accesos rápidos, lo pendiente del día, las metas del mes y tus marcas.', sel: '.ax-page-head, main h1' },
+    { titulo: 'Lo urgente primero', texto: 'Tareas y reuniones de hoy o vencidas, y oportunidades que se quedaron sin seguimiento.', sel: '#seguimiento' },
+    { titulo: 'El menú', texto: 'Arriba lo de ventas (embudo, oportunidades, agenda), luego campañas y material de venta. En el celular se abre con el botón de arriba a la izquierda.', sel: '.ax-sidebar__nav' },
+    { titulo: 'Avisos', texto: 'La campana te avisa cuando te asignan una oportunidad o se acerca una reunión.', sel: '.ax-notif__trigger' },
+    { titulo: 'Ayuda en cada módulo', texto: 'Cada pantalla tiene su propio recorrido. Este botón lo repite cuando lo necesites.', sel: '[data-tutorial="abrir"]' },
+    { titulo: '¡Todo listo, {nombre}!', texto: 'Empieza por el Embudo para ver tus oportunidades. ¡Buenas ventas!' },
   ],
   '/embudo': [
     titulo('Muestra tus oportunidades por etapa. Las solicitudes de la web entran solas en «Nuevo».'),
