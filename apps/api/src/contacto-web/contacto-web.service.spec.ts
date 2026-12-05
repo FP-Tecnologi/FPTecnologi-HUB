@@ -60,7 +60,7 @@ describe('ContactoWebService.actualizar', () => {
   function conContacto() {
     const update = vi.fn(async ({ data }) => ({ id: 'c1', ...data }));
     const prisma = { contactoWeb: { findFirst: vi.fn(async () => ({ id: 'c1' })), update } };
-    return { service: new ContactoWebService(prisma as never, {} as never, {} as never), update };
+    return { service: new ContactoWebService(prisma as never, {} as never), update };
   }
 
   it('corrige el contacto normalizado y anota quién lo hizo', async () => {

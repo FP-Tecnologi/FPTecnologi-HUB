@@ -71,7 +71,7 @@ describe('CotizadorService.actualizar', () => {
   function conLead(tipoPersona: 'NATURAL' | 'JURIDICA') {
     const update = vi.fn(async ({ data }) => ({ id: 'l1', ...data }));
     const prisma = { leadCotizador: { findFirst: vi.fn(async () => ({ id: 'l1', tipoPersona })), update } };
-    return { service: new CotizadorService(prisma as never, {} as never, {} as never), update };
+    return { service: new CotizadorService(prisma as never, {} as never), update };
   }
 
   it('corrige el contacto normalizado y anota quién lo hizo', async () => {
