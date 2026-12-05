@@ -8,7 +8,7 @@ import { PageHead } from '../../../components/shell/PageHead';
 import { api } from '../../../lib/api';
 import { useAuth } from '../../../context/AuthContext';
 import {
-  Alerta, BotonIcono, ETAPAS, NuevaOportunidad, ORIGENES, TIPOS_PROCESO, OportunidadPanel, aFecha, dinero, etapa, fechaCorta, msg, nombreDe, useAsignables, useConfirmar, vencida, type Etapa, type Oportunidad, type Origen, EtiquetaResponsable, useVeTodoCrm, useAlcanceMarcas, SelectorAlcance, EtiquetaMarca, useFichaOportunidad,
+  Alerta, BotonIcono, ETAPAS, NuevaOportunidad, ORIGENES, TIPOS_PROCESO, OportunidadPanel, aFecha, dinero, etapa, fechaCorta, msg, nombreDe, useAsignables, useConfirmar, vencida, type Etapa, type Oportunidad, type Origen, EtiquetaResponsable, useVeTodoCrm, useAlcanceMarcas, SelectorAlcance, MasFiltros, EtiquetaMarca, useFichaOportunidad,
 } from './comun';
 import { teclaFila } from '../../../lib/teclado';
 import { descargarCsv } from '../../../lib/csv';
@@ -80,6 +80,7 @@ export function CrmOportunidades({ propio = false }: { propio?: boolean }) {
                   <button key={v} type="button" role="radio" aria-checked={estado === v} className={`ax-btn ax-btn--sm${estado === v ? ' is-selected' : ''}`} onClick={() => { setEstado(v); setEt(''); }}>{v[0]!.toUpperCase() + v.slice(1)}</button>
                 ))}
               </div>
+              <MasFiltros activos={[et, asignado, tipo, origen].filter(Boolean).length}>
               <Select className="ax-select" aria-label="Etapa" value={et} onChange={(e) => setEt(e.target.value as '' | Etapa)} style={{ maxWidth: 190 }}>
                 <option value="">Todas las etapas</option>{ETAPAS.map((e) => <option key={e.v} value={e.v}>{e.label}</option>)}
               </Select>
@@ -95,11 +96,12 @@ export function CrmOportunidades({ propio = false }: { propio?: boolean }) {
               <Select className="ax-select" aria-label="Origen" value={origen} onChange={(e) => setOrigen(e.target.value as '' | Origen)} style={{ maxWidth: 210 }}>
                 <option value="">Todos los orígenes</option>{(Object.keys(ORIGENES) as Origen[]).map((o) => <option key={o} value={o}>{ORIGENES[o]}</option>)}
               </Select>
-              <input type="search" className="ax-input" placeholder="Buscar cliente, empresa, n.º…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar" style={{ maxWidth: 260 }} />
+              </MasFiltros>
+              <input type="search" className="ax-input" placeholder="Buscar cliente, empresa, n.º…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar" style={{ flex: '1 1 220px', maxWidth: 320 }} />
             </div>
           </div>
           <div className="ax-table-wrap">
-            <table className="ax-table ax-table--hover">
+            <table className="ax-table ax-table--hover crm-tabla-movil">
               <thead className="ax-table__head">
                 <tr>
                   <th className="ax-table__th" scope="col">Oportunidad</th>
@@ -123,18 +125,18 @@ export function CrmOportunidades({ propio = false }: { propio?: boolean }) {
                       <div style={{ fontSize: 'var(--ax-text-xs)', color: 'var(--ax-text-subtle)' }}>{o.numero} · {fechaCorta(o.createdAt)}</div>
                       {o.marca && <div style={{ marginBlockStart: 4 }}><EtiquetaMarca m={o.marca} /></div>}
                     </td>
-                    <td className="ax-table__td">
+                    <td data-label="Cliente" className="ax-table__td">
                       <div>{o.empresa?.razonSocial ?? o.contacto?.nombre ?? '—'}</div>
                       {o.empresa && o.contacto && <div style={{ fontSize: 'var(--ax-text-xs)', color: 'var(--ax-text-subtle)' }}>{o.contacto.nombre}</div>}
                     </td>
-                    <td className="ax-table__td" style={{ fontSize: 'var(--ax-text-sm)', color: 'var(--ax-text-muted)' }}>{o.tipoProceso ? TIPOS_PROCESO[o.tipoProceso] : '—'}</td>
-                    <td className="ax-table__td"><span className={`ax-badge ax-badge--soft ax-badge--sm ${etapa(o.etapa).badge}`}>{etapa(o.etapa).label}</span></td>
-                    <td className="ax-table__td ax-num">{dinero(o.monto, o.moneda)}</td>
-                    <td className="ax-table__td"><EtiquetaResponsable u={o.asignado} /></td>
-                    <td className="ax-table__td" style={{ fontSize: 'var(--ax-text-sm)', color: vencida(o.proximaAccionAt) ? 'var(--ax-danger-500)' : 'var(--ax-text-muted)' }}>
+                    <td data-label="Proceso" className="ax-table__td" style={{ fontSize: 'var(--ax-text-sm)', color: 'var(--ax-text-muted)' }}>{o.tipoProceso ? TIPOS_PROCESO[o.tipoProceso] : '—'}</td>
+                    <td data-label="Etapa" className="ax-table__td"><span className={`ax-badge ax-badge--soft ax-badge--sm ${etapa(o.etapa).badge}`}>{etapa(o.etapa).label}</span></td>
+                    <td data-label="Monto" className="ax-table__td ax-num">{dinero(o.monto, o.moneda)}</td>
+                    <td data-label="Responsable" className="ax-table__td"><EtiquetaResponsable u={o.asignado} /></td>
+                    <td data-label="Próxima acción" className="ax-table__td" style={{ fontSize: 'var(--ax-text-sm)', color: vencida(o.proximaAccionAt) ? 'var(--ax-danger-500)' : 'var(--ax-text-muted)' }}>
                       {o.proximaAccion ? <>{o.proximaAccion}{o.proximaAccionAt ? <div style={{ fontSize: 'var(--ax-text-xs)' }}>{fechaCorta(o.proximaAccionAt)}{vencida(o.proximaAccionAt) ? ' · vencida' : ''}</div> : null}</> : '—'}
                     </td>
-                    <td className="ax-table__td" style={{ fontSize: 'var(--ax-text-sm)', color: 'var(--ax-text-muted)' }}>{ORIGENES[o.origen]}</td>
+                    <td data-label="Origen" className="ax-table__td" style={{ fontSize: 'var(--ax-text-sm)', color: 'var(--ax-text-muted)' }}>{ORIGENES[o.origen]}</td>
                     <td className="ax-table__td" onClick={(e) => e.stopPropagation()}>
                       <div className="ax-cluster" style={{ gap: 'var(--ax-space-1)', flexWrap: 'nowrap', justifyContent: 'flex-end' }}>
                         <BotonIcono icono="edit" label={`Editar ${o.numero}`} onClick={() => setAbierta(o.id)} />

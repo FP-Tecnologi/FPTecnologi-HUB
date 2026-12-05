@@ -47,3 +47,18 @@
   .crm-login__puntos li::before { content: ''; inline-size: .6rem; block-size: .6rem; border-radius: 999px; background: #fff; flex: none; }
   .crm-login__hero::after { content: ''; position: absolute; inset-inline-end: -12vw; inset-block-end: -12vw; inline-size: 36vw; aspect-ratio: 1; border-radius: 50%; border: 3vw solid rgb(255 255 255 / .08); }
 }
+
+/* Celular, o tablet con el menú abierto: las tablas marcadas con .crm-tabla-movil se leen como tarjetas (una fila = una
+   tarjeta, cada dato con su título). Depende del ancho del contenido, no de la pantalla. */
+.ax-table-wrap:has(> .crm-tabla-movil) { container-type: inline-size; }
+@container (max-width: 639.98px) {
+  .ax-table.crm-tabla-movil { min-width: 0 !important; display: block; }
+  .crm-tabla-movil thead { display: none; }
+  .crm-tabla-movil tbody { display: flex; flex-direction: column; }
+  .crm-tabla-movil tr.ax-table__row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1rem; padding: 1rem; border-block-end: 1px solid var(--ax-border); }
+  .crm-tabla-movil td.ax-table__td { display: block; padding: 0; border: 0; min-width: 0; position: static; background: none; box-shadow: none; }
+  .crm-tabla-movil td.ax-table__td:first-child, .crm-tabla-movil td.ax-table__td:last-child { grid-column: 1 / -1; }
+  .crm-tabla-movil td.ax-table__td:last-child:not([data-label]) { margin-top: -.25rem !important; }
+  .crm-tabla-movil td[data-label]::before { content: attr(data-label); display: block; font-size: var(--ax-text-2xs, .7rem); text-transform: uppercase; letter-spacing: .04em; color: var(--ax-text-subtle); margin-bottom: 2px; }
+  .crm-tabla-movil td.ax-num { text-align: start; }
+}

@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { api, setMarcaForzada } from '../../../lib/api';
 import { ApiError, useAuth } from '../../../context/AuthContext';
 import { useFocusTrap } from '../../../hooks/useFocusTrap';
+import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { manifest, hrefForSlug } from '../../../lib/manifest';
 import { Icon } from '../../../components/ui/Icon';
 import { Select } from '../../../components/ui/Select';
@@ -122,6 +123,21 @@ export function SelectorAlcance({ alcance }: { alcance: ReturnType<typeof useAlc
 /** Días sin movimiento a partir de los cuales una oportunidad abierta se marca como «sin seguimiento». */
 export const DIAS_SIN_MOVIMIENTO = 7;
 /** Días desde la última actividad de una oportunidad abierta, o null si está cerrada o se movió hace poco. */
+/** En el celular, los filtros secundarios se pliegan tras un botón para que la lista quede a la vista; en pantallas grandes se ven siempre. */
+export function MasFiltros({ activos, children }: { activos: number; children: ReactNode }) {
+  const movil = useMediaQuery('(max-width: 767.98px)');
+  const [abierto, setAbierto] = useState(false);
+  if (!movil) return <>{children}</>;
+  return (
+    <>
+      <button type="button" className="ax-btn ax-btn--secondary ax-btn--sm" aria-expanded={abierto} onClick={() => setAbierto((v) => !v)}>
+        {abierto ? 'Ocultar filtros' : `Más filtros${activos ? ` (${activos})` : ''}`}
+      </button>
+      {abierto && <div className="flex w-full flex-col gap-3">{children}</div>}
+    </>
+  );
+}
+
 export function diasSinMovimiento(o: Pick<Oportunidad, 'etapa' | 'updatedAt'>): number | null {
   if (o.etapa === 'GANADO' || o.etapa === 'PERDIDO') return null;
   const d = Math.floor((Date.now() - new Date(o.updatedAt).getTime()) / 86_400_000);

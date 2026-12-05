@@ -10,7 +10,7 @@ import { PageHead } from '../../../components/shell/PageHead';
 import { api } from '../../../lib/api';
 import { useAuth } from '../../../context/AuthContext';
 import {
-  Alerta, ETAPAS, NuevaOportunidad, OportunidadPanel, dinero, etapa, msg, montos, nombreDe, pedirMotivo, vencida, fechaCorta, type Etapa, type Oportunidad, EtiquetaResponsable, useVeTodoCrm, useAlcanceMarcas, SelectorAlcance, EtiquetaMarca, useFichaOportunidad, AccionesRapidas, diasSinMovimiento,
+  Alerta, ETAPAS, NuevaOportunidad, OportunidadPanel, dinero, etapa, msg, montos, nombreDe, pedirMotivo, vencida, fechaCorta, type Etapa, type Oportunidad, EtiquetaResponsable, useVeTodoCrm, useAlcanceMarcas, SelectorAlcance, MasFiltros, EtiquetaMarca, useFichaOportunidad, AccionesRapidas, diasSinMovimiento,
 } from './comun';
 import { teclaFila } from '../../../lib/teclado';
 import { Select } from '../../../components/ui/Select';
@@ -152,6 +152,7 @@ export function CrmEmbudo({ propio = false }: { propio?: boolean }) {
           <button type="button" role="radio" aria-checked={vista === 'lista'} className={`ax-btn ax-btn--sm${vista === 'lista' ? ' is-selected' : ''}`} onClick={() => setVista('lista')}>Lista</button>
         </div>
         <SelectorAlcance alcance={alcance} />
+        <MasFiltros activos={[marcaFiltro, mias, cerradas].filter(Boolean).length}>
         {alcance.todas && marcasEnLista.length > 1 && (
           <select className="ax-select" aria-label="Filtrar por marca" value={marcaFiltro} onChange={(e) => setMarcaFiltro(e.target.value)} style={{ width: 'auto' }}>
             <option value="">Todas las marcas</option>
@@ -167,7 +168,8 @@ export function CrmEmbudo({ propio = false }: { propio?: boolean }) {
         <label className="ax-cluster" style={{ gap: 'var(--ax-space-2)', fontSize: 'var(--ax-text-sm)' }}>
           <input type="checkbox" checked={cerradas} onChange={(e) => setCerradas(e.target.checked)} /> Ver ganadas y perdidas
         </label>
-        <input type="search" className="ax-input" placeholder="Buscar cliente, empresa, n.º…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar oportunidades" style={{ maxWidth: 280 }} />
+        </MasFiltros>
+        <input type="search" className="ax-input" placeholder="Buscar cliente, empresa, n.º…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar oportunidades" style={{ flex: '1 1 220px', maxWidth: 320 }} />
       </div>
 
       {/* Resumen del embudo: cantidad y monto por etapa (el ancho de cada tramo sigue a la cantidad). */}
