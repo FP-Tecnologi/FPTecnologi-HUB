@@ -16,6 +16,7 @@
 /* ── App layers ── */
 @import './base.css'; /* reset, root typography, shell scaffolding, RTL logical props */
 @import './components.css'; /* ax-* component classes (one block per 05 contract) */
+@import './campos-iconos.css'; /* iconos dentro de los campos de texto (por tipo o final del id) */
 @import './nav.css'; /* sidebar navigation tree (manifest-driven menu) */
 @import './shell.css'; /* shell-chrome: customizer drawer, header dropdowns, command palette, etc. */
 @import './mobile-nav.css'; /* barra inferior en celular */
