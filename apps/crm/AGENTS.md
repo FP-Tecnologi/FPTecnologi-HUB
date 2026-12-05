@@ -17,6 +17,7 @@ vienen de la **API central** (`NEXT_PUBLIC_API_URL`) con la misma cuenta del das
   `setMarcaForzada` (ficha de otra marca) manda sobre ella sin pisarla. `usePorMarca` (`src/lib/porMarca.ts`) junta lo mismo de cada marca.
 - **Sesión:** tokens en `localStorage` (`crm:auth:*`), renovación automática ante un 401; si no se puede renovar, vuelve a `/ingresar/`.
 - **CORS:** la API acepta el origen `CRM_ORIGIN` (en local, `http://localhost:3010`).
+- **RUC y DNI:** `components/ConsultaDocumento.tsx` (`BotonConsulta`) trae datos de SUNAT/RENIEC solo cuando el comercial pulsa el botón (tope mensual del proveedor; API `DECOLECTA_TOKEN`).
 - **Calendario:** «Ver en mi calendario» en la Agenda (`components/SuscribirCalendario.tsx`) suscribe el .ics privado de la API (`GET /crm/global/calendario` da el token; `/public/crm/calendario/<token>.ics`).
 - **Comerciales** (`/comerciales`: super admin con `/usuarios/global`; jefe comercial y admin de marca con `/equipo-comercial`, con límites en la API) y **Mi perfil** (`/perfil`, `GET/PATCH /usuarios/me`).
 - **Tutorial guiado** (`components/tutorial/`): pasos por ruta en `pasos.ts`; se abre solo la primera vez en cada módulo y con el botón

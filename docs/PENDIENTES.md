@@ -283,6 +283,6 @@ Plan por etapas (sin empezar):
 - [x] (2026-12-05) **Agenda en el calendario del comercial**: enlace .ics privado (`/public/crm/calendario/<token>.ics`, firma HMAC que cambia con la contraseña) con reuniones, tareas y próximas acciones de lo asignado; botón «Ver en mi calendario» en la Agenda del CRM (Google, Outlook, celular).
 - [ ] **Chat de asistente en el CRM (decidido con el usuario, 2026-12-05)**: los comerciales asignados como asesores de una web (`ChatAsesor`) tendrán en el CRM su vista del chat de esa web, para atender y retomar conversaciones como hoy desde el dashboard.
 - [ ] **WhatsApp Business (después)**: enviar plantillas y guardar los mensajes en la ficha de la oportunidad; requiere cuenta verificada de Meta.
-- [ ] **Consulta de RUC/DNI al crear empresa o contacto**: falta elegir proveedor (API de terceros con token, o padrón reducido de SUNAT cargado en la base; DNI solo con terceros).
+- [x] (2026-12-05) **Consulta de RUC/DNI** con Decolecta (`ConsultaDocumentoService`, `GET /crm/global/consulta/{ruc,dni}/:numero`, caché de 30 días en memoria): botón «Buscar en SUNAT/RENIEC» en empresa, contacto y nueva oportunidad del CRM. **Falta**: crear la cuenta en decolecta.com y poner `DECOLECTA_TOKEN` en la API (plan gratis: 100 consultas al mes).
 
 **Por decidir:** con cuánta anticipación recordar, si va también por correo y qué recibe el jefe comercial.

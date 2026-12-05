@@ -6,6 +6,7 @@
  * (las personas con las que se trata): ambos se administran dentro de la ficha de la empresa.
  * Borrar: solo admin (las oportunidades quedan, sin la empresa o el contacto; las sedes pasan a ser empresas principales).
  */
+import { BotonConsulta } from '@/components/ConsultaDocumento';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { PageHead } from '../../../components/shell/PageHead';
@@ -250,6 +251,7 @@ export function CrmEmpresas() {
             {modalErr && <Alerta>{modalErr}</Alerta>}
             {campo(fe, setFe as never, 'razonSocial', fe.empresaPadreId ? 'Nombre de la sede o subempresa *' : 'Razón social *', { maxLength: 160, placeholder: fe.empresaPadreId ? 'Ej. Sede Arequipa' : undefined })}
             <div style={fila}>{campo(fe, setFe as never, 'ruc', fe.empresaPadreId ? 'RUC (si es distinto al de la principal)' : 'RUC', { inputMode: 'numeric', maxLength: 11 })}{campo(fe, setFe as never, 'rubro', 'Rubro', { maxLength: 80, placeholder: 'Ej. Educación, Minería' })}</div>
+            <BotonConsulta numero={fe.ruc} onRuc={(d) => setFe((v) => ({ ...v, razonSocial: v.empresaPadreId && v.razonSocial ? v.razonSocial : d.razonSocial, direccion: v.direccion || d.direccion || '' }))} />
             <div style={fila}>{campo(fe, setFe as never, 'telefono', 'Teléfono', { maxLength: 40 })}{campo(fe, setFe as never, 'web', 'Web', { maxLength: 200 })}</div>
             {campo(fe, setFe as never, 'direccion', 'Dirección', { maxLength: 200 })}
             <div className="ax-field"><label className="ax-label" htmlFor="crm-padre">Es sede o subempresa de</label>
@@ -314,6 +316,7 @@ export function CrmEmpresas() {
             {modalErr && <Alerta>{modalErr}</Alerta>}
             <div style={fila}>{campo(fc, setFc as never, 'nombre', 'Nombre *', { maxLength: 160 })}{campo(fc, setFc as never, 'cargo', 'Cargo', { maxLength: 80 })}</div>
             <div style={fila}>{campo(fc, setFc as never, 'email', 'Correo', { type: 'email', maxLength: 120 })}{campo(fc, setFc as never, 'celular', 'Celular', { maxLength: 30 })}{campo(fc, setFc as never, 'documento', 'DNI / RUC', { maxLength: 15 })}</div>
+            <BotonConsulta numero={fc.documento} onDni={(d) => setFc((v) => ({ ...v, nombre: d.nombreCompleto }))} />
             <div className="ax-field"><label className="ax-label" htmlFor="crm-cemp">Empresa o sede</label>
               <Select id="crm-cemp" className="ax-select" value={fc.empresaId} onChange={(e) => setFc({ ...fc, empresaId: e.target.value })}>
                 <option value="">Sin empresa</option>{todas.map((e) => <option key={e.id} value={e.id}>{nombreCompleto(e)}</option>)}

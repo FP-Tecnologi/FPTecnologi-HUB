@@ -1,9 +1,11 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Limite } from '../common/guards/limite-peticiones.guard.js';
 import { IsOptional, IsString, MaxLength } from 'class-validator';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import type { AuthenticatedUser } from '../auth/types/authenticated-user.js';
 import { CrmService } from './crm.service.js';
 import { CalendarioService } from './calendario.service.js';
+import { ConsultaDocumentoService } from './consulta-documento.service.js';
 import { FiltrosOportunidades } from './crm.dto.js';
 
 class FiltrosConsolidado extends FiltrosOportunidades {
@@ -20,7 +22,21 @@ const ids = (v?: string) => v?.split(',').map((x) => x.trim()).filter(Boolean).s
  */
 @Controller('crm/global')
 export class CrmGlobalController {
-  constructor(private readonly crm: CrmService, private readonly calendario: CalendarioService) {}
+  constructor(private readonly crm: CrmService, private readonly calendario: CalendarioService, private readonly consulta: ConsultaDocumentoService) {}
+
+  /** Datos de SUNAT para autocompletar una empresa (razón social, estado, condición y dirección). */
+  @Limite(20)
+  @Get('consulta/ruc/:numero')
+  consultaRuc(@Param('numero') numero: string) {
+    return this.consulta.ruc(numero.trim());
+  }
+
+  /** Nombres y apellidos de RENIEC para autocompletar un contacto. */
+  @Limite(20)
+  @Get('consulta/dni/:numero')
+  consultaDni(@Param('numero') numero: string) {
+    return this.consulta.dni(numero.trim());
+  }
 
   /** Token del enlace privado del calendario (.ics) del usuario, para suscribirlo en Google Calendar u Outlook. */
   @Get('calendario')

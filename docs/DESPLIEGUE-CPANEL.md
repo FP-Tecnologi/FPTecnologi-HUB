@@ -292,3 +292,13 @@ App de Node desplegada desde GitHub, como el dashboard (cPanel → Websites & Ap
 1. La migración `20261203120000_recordatorios` ya está aplicada en la base (2026-12-03).
 2. En la API poner `RECORDATORIOS=1` (no ponerlo en desarrollo contra la base real).
 3. El programador vive dentro de la API: si el hosting la duerme sin tráfico, los avisos salen cuando vuelve a haber visitas.
+
+## Consulta de RUC y DNI del CRM (2026-12-05)
+
+1. Crear la cuenta en https://decolecta.com/profile y copiar el token.
+2. En la API poner `DECOLECTA_TOKEN=<token>`. Sin él, «Buscar en SUNAT/RENIEC» responde que la consulta no está configurada.
+3. El plan gratis da 100 consultas al mes; la API guarda cada número 30 días en memoria para no gastar de más.
+
+## Calendario de la agenda (2026-12-05)
+
+No necesita configuración: el enlace `.ics` usa la URL pública de la API. Google Calendar solo lo lee si la API está en una dirección pública con HTTPS.
