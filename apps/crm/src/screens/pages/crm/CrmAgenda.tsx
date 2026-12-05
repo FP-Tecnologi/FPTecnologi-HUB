@@ -7,6 +7,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PageHead } from '../../../components/shell/PageHead';
+import { SuscribirCalendario } from '@/components/SuscribirCalendario';
 import { Select } from '../../../components/ui/Select';
 import { CampoFecha } from '../../../components/ui/CampoFecha';
 import { api } from '../../../lib/api';
@@ -154,6 +155,7 @@ export function CrmAgenda({ propio = false }: { propio?: boolean }) {
       <style>{ESTILOS}</style>
       <PageHead sinMarca={alcance.todas} title={propio ? 'Mi agenda' : 'Agenda comercial'} subtitle="Tus pendientes en un solo lugar: tareas y próximas acciones de las oportunidades. Se llena solo y también puedes agregar a mano." actions={
         <div className="ax-cluster" style={{ gap: 'var(--ax-space-2)', flexWrap: 'wrap' }}>
+          <SuscribirCalendario />
           <SelectorAlcance alcance={alcance} />
           {veTodo && (
             <div className="ax-btn-group ax-btn-group--segmented" role="radiogroup" aria-label="De quién">

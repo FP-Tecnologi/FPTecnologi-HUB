@@ -3,6 +3,7 @@ import { IsOptional, IsString, MaxLength } from 'class-validator';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import type { AuthenticatedUser } from '../auth/types/authenticated-user.js';
 import { CrmService } from './crm.service.js';
+import { CalendarioService } from './calendario.service.js';
 import { FiltrosOportunidades } from './crm.dto.js';
 
 class FiltrosConsolidado extends FiltrosOportunidades {
@@ -19,7 +20,13 @@ const ids = (v?: string) => v?.split(',').map((x) => x.trim()).filter(Boolean).s
  */
 @Controller('crm/global')
 export class CrmGlobalController {
-  constructor(private readonly crm: CrmService) {}
+  constructor(private readonly crm: CrmService, private readonly calendario: CalendarioService) {}
+
+  /** Token del enlace privado del calendario (.ics) del usuario, para suscribirlo en Google Calendar u Outlook. */
+  @Get('calendario')
+  calendarioToken(@CurrentUser() u: AuthenticatedUser) {
+    return this.calendario.token(u.sub);
+  }
 
   @Get('oportunidades')
   oportunidades(@Query() f: FiltrosConsolidado, @CurrentUser() u: AuthenticatedUser) {

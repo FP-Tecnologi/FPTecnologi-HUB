@@ -280,5 +280,9 @@ Plan por etapas (sin empezar):
       contra una ruta protegida) y una migración: enlace al registro en `Notificacion`, hora del recordatorio en `CrmActividad` y marca de «ya avisado» para no repetir.
 - [x] (2026-12-05) **4. Avisos de seguimiento**: actividad nueva y cambio de etapa hechos por otra persona avisan al responsable (`CrmService.avisar`, con enlace a la ficha; sin migración). Lo vencido del equipo al jefe comercial ya llega en el «Seguimiento de hoy» de los recordatorios.
 - [ ] **5. Opcional**: correo (Resend) y notificación del sistema en el celular (push de la app instalada).
+- [x] (2026-12-05) **Agenda en el calendario del comercial**: enlace .ics privado (`/public/crm/calendario/<token>.ics`, firma HMAC que cambia con la contraseña) con reuniones, tareas y próximas acciones de lo asignado; botón «Ver en mi calendario» en la Agenda del CRM (Google, Outlook, celular).
+- [ ] **Chat de asistente en el CRM (decidido con el usuario, 2026-12-05)**: los comerciales asignados como asesores de una web (`ChatAsesor`) tendrán en el CRM su vista del chat de esa web, para atender y retomar conversaciones como hoy desde el dashboard.
+- [ ] **WhatsApp Business (después)**: enviar plantillas y guardar los mensajes en la ficha de la oportunidad; requiere cuenta verificada de Meta.
+- [ ] **Consulta de RUC/DNI al crear empresa o contacto**: falta elegir proveedor (API de terceros con token, o padrón reducido de SUNAT cargado en la base; DNI solo con terceros).
 
 **Por decidir:** con cuánta anticipación recordar, si va también por correo y qué recibe el jefe comercial.
