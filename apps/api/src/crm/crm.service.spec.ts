@@ -308,13 +308,25 @@ describe('CrmService: aviso de asignación', () => {
     prisma.db.opps.push({ id: 'o1', marcaId: 'm1', numero: 'OPP-1', titulo: 'Laptops', etapa: 'NUEVO', asignadoId: null });
     const crm = new CrmService(prisma as never);
     vi.spyOn(crm, 'obtener').mockResolvedValue({} as never);
-    return { crm, notificacion };
+    return { crm, notificacion, prisma };
   };
 
   it('avisa a quien recibe la oportunidad', async () => {
     const { crm, notificacion } = servicio();
     await crm.actualizar('m1', 'o1', { asignadoId: 'u2' }, 'jefe@x.pe', { usuarioId: 'u1', veTodo: true });
-    expect(notificacion.create).toHaveBeenCalledWith({ data: { marcaId: 'm1', usuarioId: 'u2', titulo: 'Oportunidad asignada', mensaje: 'OPP-1 · Laptops' } });
+    expect(notificacion.create).toHaveBeenCalledWith({ data: { marcaId: 'm1', usuarioId: 'u2', titulo: 'Oportunidad asignada', mensaje: 'OPP-1 · Laptops', enlace: '/oportunidades/?id=o1&marca=m1' } });
+  });
+
+  it('avisa al responsable la actividad y el cambio de etapa de otra persona, no los suyos', async () => {
+    const { crm, notificacion, prisma } = servicio();
+    prisma.db.opps[0]!.asignadoId = 'u2';
+    await crm.agregarActividad('m1', 'o1', { tipo: 'NOTA', texto: 'Pidió otra marca' } as never, 'jefe@x.pe', { usuarioId: 'u1', veTodo: true });
+    expect(notificacion.create).toHaveBeenLastCalledWith({ data: expect.objectContaining({ usuarioId: 'u2', titulo: 'Nota nueva en tu oportunidad', mensaje: 'OPP-1 · Laptops · Pidió otra marca (jefe@x.pe)' }) });
+    await crm.cambiarEtapa('m1', 'o1', { etapa: 'CONTACTADO' }, 'jefe@x.pe', { usuarioId: 'u1', veTodo: true });
+    expect(notificacion.create).toHaveBeenLastCalledWith({ data: expect.objectContaining({ usuarioId: 'u2', titulo: 'Cambió la etapa de tu oportunidad' }) });
+    notificacion.create.mockClear();
+    await crm.agregarActividad('m1', 'o1', { tipo: 'LLAMADA', texto: 'Llamé' } as never, 'u2@x.pe', { usuarioId: 'u2', veTodo: false });
+    expect(notificacion.create).not.toHaveBeenCalled();
   });
 
   it('no avisa si te la asignas a ti mismo', async () => {

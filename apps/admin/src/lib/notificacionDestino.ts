@@ -5,7 +5,7 @@
  * en cada notificacion.createMany de la API; este mapeo queda como respaldo para las notificaciones antiguas.
  */
 const POR_TITULO: [RegExp, string][] = [
-  [/oportunidad asignada/i, '/crm/mis-oportunidades'],
+  [/oportunidad asignada|en tu oportunidad|etapa de tu oportunidad/i, '/crm/mis-oportunidades'],
   [/^recordatorio:|seguimiento de hoy/i, '/crm/agenda'],
   [/lead del cotizador/i, '/cotizador/leads'],
   [/presupuesto mayorista/i, '/ecommerce/presupuestos'],

@@ -278,7 +278,7 @@ Plan por etapas (sin empezar):
       (propuesta: 7 días) y cierres estimados próximos o pasados. Se calculan al consultar; sin migración.
 - [x] (2026-12-03) **3. Recordatorios automáticos** (migración aplicada; falta redesplegar y poner `RECORDATORIOS=1` en la API): aviso antes de una reunión o tarea y resumen diario de lo vencido. Requiere un programador (intervalo en la API o cron de cPanel
       contra una ruta protegida) y una migración: enlace al registro en `Notificacion`, hora del recordatorio en `CrmActividad` y marca de «ya avisado» para no repetir.
-- [ ] **4. Avisos de seguimiento**: nota o actividad nueva y cambio de etapa en una oportunidad ajena (al responsable); al jefe comercial, lo vencido de su equipo.
+- [x] (2026-12-05) **4. Avisos de seguimiento**: actividad nueva y cambio de etapa hechos por otra persona avisan al responsable (`CrmService.avisar`, con enlace a la ficha; sin migración). Lo vencido del equipo al jefe comercial ya llega en el «Seguimiento de hoy» de los recordatorios.
 - [ ] **5. Opcional**: correo (Resend) y notificación del sistema en el celular (push de la app instalada).
 
 **Por decidir:** con cuánta anticipación recordar, si va también por correo y qué recibe el jefe comercial.

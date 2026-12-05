@@ -19,6 +19,7 @@ const TODO: AmbitoCrm = { usuarioId: '', veTodo: true };
 export const ETAPAS_ABIERTAS: EtapaOportunidad[] = ['NUEVO', 'CONTACTADO', 'PROPUESTA', 'NEGOCIACION'];
 /** Probabilidad por defecto de cada etapa (para el pipeline ponderado). */
 export const PROBABILIDAD: Record<EtapaOportunidad, number> = { NUEVO: 10, CONTACTADO: 25, PROPUESTA: 50, NEGOCIACION: 75, GANADO: 100, PERDIDO: 0 };
+const TIPO_TXT: Partial<Record<TipoActividadCrm, string>> = { LLAMADA: 'Llamada', REUNION: 'Reunión', NOTA: 'Nota', CORREO: 'Correo', WHATSAPP: 'WhatsApp', TAREA: 'Tarea' };
 const ETAPA_TXT: Record<EtapaOportunidad, string> = { NUEVO: 'Nuevo', CONTACTADO: 'Contactado', PROPUESTA: 'Propuesta enviada', NEGOCIACION: 'Negociación', GANADO: 'Ganado', PERDIDO: 'Perdido' };
 const ORIGEN_TXT: Record<OrigenOportunidad, string> = { MANUAL: 'registro manual', COTIZADOR: 'cotizador web', COTIZACION: 'cotización de servicio', CONTACTO_WEB: 'formulario de contacto', PRESUPUESTO: 'presupuesto mayorista' };
 
@@ -221,13 +222,18 @@ export class CrmService {
     if (!ok) throw new BadRequestException('El responsable debe ser un comercial o administrador de esta marca');
   }
 
-  /** Avisa en la campana a quien recibe una oportunidad (no a quien se la queda para sí). El aviso nunca frena el guardado. */
-  private async avisarAsignacion(marcaId: string, usuarioId: string | null | undefined, actorId: string, o: { numero: string; titulo: string }) {
+  /**
+   * Avisa en la campana al responsable de una oportunidad lo que otra persona hizo en ella (asignársela, una actividad, un cambio
+   * de etapa). Lo propio no se avisa. El aviso nunca frena el guardado.
+   */
+  private async avisar(marcaId: string, usuarioId: string | null | undefined, actorId: string, titulo: string, o: { id: string; numero: string; titulo: string }, detalle?: string) {
     if (!usuarioId || usuarioId === actorId) return;
     try {
-      await this.prisma.notificacion.create({ data: { marcaId, usuarioId, titulo: 'Oportunidad asignada', mensaje: `${o.numero} · ${o.titulo}`.slice(0, 140) } });
+      await this.prisma.notificacion.create({
+        data: { marcaId, usuarioId, titulo, mensaje: [o.numero, o.titulo, detalle].filter(Boolean).join(' · ').slice(0, 140), enlace: `/oportunidades/?id=${o.id}&marca=${marcaId}` },
+      });
     } catch (e) {
-      this.logger.warn(`No se pudo avisar la asignación de ${o.numero}: ${(e as Error).message}`);
+      this.logger.warn(`No se pudo avisar «${titulo}» de ${o.numero}: ${(e as Error).message}`);
     }
   }
 
@@ -462,7 +468,7 @@ export class CrmService {
       ...(etapa === 'GANADO' ? { ganadoAt: new Date(), cerradoAt: new Date() } : {}),
     });
     await this.prisma.crmActividad.create({ data: { marcaId, oportunidadId: o.id, tipo: 'NOTA', texto: `Oportunidad creada por ${email}.`, autor: email } });
-    await this.avisarAsignacion(marcaId, o.asignadoId, ambito.usuarioId, o);
+    await this.avisar(marcaId, o.asignadoId, ambito.usuarioId, 'Oportunidad asignada', o);
     return this.obtener(marcaId, o.id, ambito);
   }
 
@@ -494,14 +500,14 @@ export class CrmService {
     if (dto.asignadoId !== undefined && dto.asignadoId !== o.asignadoId) {
       const nuevo = dto.asignadoId ? (await this.asignables(marcaId)).find((u) => u.id === dto.asignadoId) : null;
       await this.prisma.crmActividad.create({ data: { marcaId, oportunidadId: id, tipo: 'NOTA', texto: nuevo ? `Asignada a ${nuevo.nombre ?? nuevo.email}.` : 'Quedó sin responsable.', autor: email } });
-      await this.avisarAsignacion(marcaId, dto.asignadoId, ambito.usuarioId, { numero: o.numero, titulo: dto.titulo?.trim() || o.titulo });
+      await this.avisar(marcaId, dto.asignadoId, ambito.usuarioId, 'Oportunidad asignada', { id, numero: o.numero, titulo: dto.titulo?.trim() || o.titulo });
     }
     return this.obtener(marcaId, id, ambito);
   }
 
   async cambiarEtapa(marcaId: string, id: string, dto: CambiarEtapaDto, email: string, ambito: AmbitoCrm = TODO) {
     await this.asegurarAcceso(marcaId, id, ambito);
-    const o = await this.prisma.crmOportunidad.findFirst({ where: { id, marcaId }, select: { etapa: true } });
+    const o = await this.prisma.crmOportunidad.findFirst({ where: { id, marcaId }, select: { etapa: true, numero: true, titulo: true, asignadoId: true } });
     if (!o) throw new NotFoundException('Oportunidad no encontrada');
     if (o.etapa === dto.etapa) return this.obtener(marcaId, id, ambito);
     const motivo = limpio(dto.motivoPerdida);
@@ -520,6 +526,7 @@ export class CrmService {
     });
     const texto = `${ETAPA_TXT[o.etapa]} → ${ETAPA_TXT[dto.etapa]}${motivo && dto.etapa === 'PERDIDO' ? `. Motivo: ${motivo}` : ''}`;
     await this.prisma.crmActividad.create({ data: { marcaId, oportunidadId: id, tipo: 'ETAPA', texto, autor: email } });
+    await this.avisar(marcaId, o.asignadoId, ambito.usuarioId, 'Cambió la etapa de tu oportunidad', { id, numero: o.numero, titulo: o.titulo }, `${texto} (${email})`);
     return this.obtener(marcaId, id, ambito);
   }
 
@@ -533,12 +540,15 @@ export class CrmService {
 
   async agregarActividad(marcaId: string, oportunidadId: string, dto: ActividadDto, email: string, ambito: AmbitoCrm = TODO) {
     await this.asegurarAcceso(marcaId, oportunidadId, ambito);
-    if (!(await this.prisma.crmOportunidad.count({ where: { id: oportunidadId, marcaId } }))) throw new NotFoundException('Oportunidad no encontrada');
+    const o = await this.prisma.crmOportunidad.findFirst({ where: { id: oportunidadId, marcaId }, select: { numero: true, titulo: true, asignadoId: true } });
+    if (!o) throw new NotFoundException('Oportunidad no encontrada');
     const tarea = dto.tipo === 'TAREA';
     await this.prisma.crmActividad.create({
       data: { marcaId, oportunidadId, tipo: dto.tipo as TipoActividadCrm, texto: dto.texto.trim(), fecha: dto.fecha ? new Date(dto.fecha) : new Date(), hecha: tarea ? !!dto.hecha : true, autor: email },
     });
     await this.prisma.crmOportunidad.update({ where: { id: oportunidadId, marcaId }, data: { updatedAt: new Date() } });
+    const tipo = TIPO_TXT[dto.tipo as TipoActividadCrm] ?? 'Actividad';
+    await this.avisar(marcaId, o.asignadoId, ambito.usuarioId, `${tipo} nueva en tu oportunidad`, { id: oportunidadId, numero: o.numero, titulo: o.titulo }, `${dto.texto.trim()} (${email})`);
     return this.obtener(marcaId, oportunidadId, ambito);
   }
 
