@@ -2,12 +2,11 @@
 /* Botón «Ver en CRM» de las bandejas (Leads, Cotizaciones, Contactos, Presupuestos): abre la oportunidad que esta
    solicitud creó o alimentó. Solo para admin y comercial (los roles del CRM). */
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { enlaceOportunidad } from '../../../lib/crm';
 import { api } from '../../../lib/api';
 import { useAuth } from '../../../context/AuthContext';
 
 export function VerEnCrm({ origen, id }: { origen: 'COTIZADOR' | 'COTIZACION' | 'CONTACTO_WEB' | 'PRESUPUESTO'; id: string }) {
-  const router = useRouter();
   const { marcas, activeMarcaId } = useAuth();
   const rol = marcas.find((m) => m.marcaId === activeMarcaId)?.rol.nombre;
   const [aviso, setAviso] = useState('');
@@ -17,7 +16,7 @@ export function VerEnCrm({ origen, id }: { origen: 'COTIZADOR' | 'COTIZACION' | 
     setAviso('');
     try {
       const o = await api.get<{ id: string }>(`/crm/por-origen?origen=${origen}&id=${encodeURIComponent(id)}`);
-      router.push(`/crm/oportunidades?id=${o.id}`);
+      window.open(enlaceOportunidad(o.id, activeMarcaId), '_blank', 'noopener');
     } catch {
       setAviso('No hay una oportunidad tuya para esta solicitud (llegó antes del CRM o la lleva otro comercial).');
     }

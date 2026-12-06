@@ -121,13 +121,14 @@ export function passwordResetCodeEmail(codigo: string, minutos: number, marca?: 
   };
 }
 
-export function welcomeEmail(nombre: string | null, marca?: MarcaCorreo): { subject: string; html: string } {
+export function welcomeEmail(nombre: string | null, marca?: MarcaCorreo, entrar?: string): { subject: string; html: string } {
   const saludo = nombre ? `¡Hola, ${nombre}!` : '¡Hola!';
   return {
     subject: asunto(`Bienvenido a ${tema(marca).nombre}`, marca),
     html: layout(`
       <h1 style="margin:0 0 12px;font-size:20px;">${saludo}</h1>
       <p style="margin:0 0 12px;color:${MUTED_COLOR};">Tu cuenta se creó correctamente. Ya puedes iniciar sesión y empezar a usar la plataforma.</p>
+      ${entrar ? `<p style="margin:20px 0;">${boton(entrar, 'Entrar', marca)}</p>` : ''}
       <p style="margin:0;color:${MUTED_COLOR};">Si no creaste esta cuenta, contáctanos respondiendo este correo.</p>
     `, marca),
   };
@@ -206,12 +207,12 @@ export function contactoNuevoEmail(titulo: string, nombre: string, mensaje: stri
   };
 }
 
-export function invitacionEmail(nombreMarca: string, rol: string, url: string, dias: number, marca?: MarcaCorreo): { subject: string; html: string } {
+export function invitacionEmail(nombreMarca: string, rol: string, url: string, dias: number, marca?: MarcaCorreo, destino = 'el dashboard'): { subject: string; html: string } {
   return {
     subject: asunto(`Te invitaron a ${nombreMarca}`, marca),
     html: layout(`
       <h1 style="margin:0 0 12px;font-size:20px;">Te invitaron a unirte al equipo</h1>
-      <p style="margin:0 0 12px;color:${MUTED_COLOR};">Te sumaron a <b>${escapeHtml(nombreMarca)}</b> con el rol <b>${escapeHtml(rol)}</b>. Acepta la invitación para crear tu acceso al dashboard.</p>
+      <p style="margin:0 0 12px;color:${MUTED_COLOR};">Te sumaron a <b>${escapeHtml(nombreMarca)}</b> con el rol <b>${escapeHtml(rol)}</b>. Acepta la invitación para crear tu acceso a ${escapeHtml(destino)}.</p>
       <p style="margin:20px 0;">${boton(url, 'Aceptar invitación', marca)}</p>
       <p style="margin:0;color:${MUTED_COLOR};">El enlace vence en ${dias} días.</p>
     `, marca),

@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
+import { CRM_URL, ROLES_CRM } from '../../lib/crm';
 import { useAuth } from '../../context/AuthContext';
 import {
   manifest,
@@ -55,13 +56,14 @@ const CARET = (
 );
 
 function MarcaSwitcher() {
-  const { marcas, activeMarcaId, setActiveMarcaId, adminMode, setAdminMode, esSuperAdmin, comercialMode, esComercial, setComercialMode, marcasComerciales } = useAuth();
+  const { marcas, activeMarcaId, setActiveMarcaId, adminMode, setAdminMode, esSuperAdmin } = useAuth();
+  const esComercial = esSuperAdmin || marcas.some((m) => ROLES_CRM.includes(m.rol.nombre.toLowerCase()));
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const active = marcas.find((m) => m.marcaId === activeMarcaId) ?? marcas[0] ?? null;
   const isAdmin = esSuperAdmin;
   const showCombo = marcas.length > 1 || isAdmin || esComercial;
-  const enMarca = !adminMode && !comercialMode;
+  const enMarca = !adminMode;
 
   return (
     <div className="ax-marcaswitch" style={{ padding: 'var(--ax-space-3) var(--ax-space-4)', borderBottom: '1px solid var(--ax-border)' }}>
@@ -84,12 +86,12 @@ function MarcaSwitcher() {
           >
             <span className="ax-cluster" style={{ gap: 'var(--ax-space-2)' }}>
               <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--ax-accent)' }} />
-              <span className="ax-btn__label" style={{ fontWeight: 600 }}>{adminMode ? 'Administración' : comercialMode ? 'Comercial' : (active?.marca.nombre ?? 'Elegir')}</span>
+              <span className="ax-btn__label" style={{ fontWeight: 600 }}>{adminMode ? 'Administración' : (active?.marca.nombre ?? 'Elegir')}</span>
             </span>
             {CARET}
           </button>
           {open && (
-            <ul role="listbox" aria-label="Elegir vista: administración, comercial o marca" style={{ listStyle: 'none', margin: 'var(--ax-space-2) 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <ul role="listbox" aria-label="Elegir vista: administración o marca" style={{ listStyle: 'none', margin: 'var(--ax-space-2) 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
               {isAdmin && (
                 <li key="__admin__">
                   <button
@@ -106,18 +108,11 @@ function MarcaSwitcher() {
                 </li>
               )}
               {esComercial && (
-                <li key="__comercial__">
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={comercialMode}
-                    onClick={() => { setComercialMode(true); setOpen(false); router.push('/comercial/inicio'); }}
-                    className="ax-btn ax-btn--ghost ax-btn--block"
-                    style={{ justifyContent: 'flex-start', fontWeight: comercialMode ? 600 : 400 }}
-                  >
-                    <span>Comercial</span>
-                    <span style={{ marginLeft: 'auto', fontSize: 'var(--ax-text-2xs)', color: 'var(--ax-text-subtle)' }}>CRM y ventas</span>
-                  </button>
+                <li key="__crm__">
+                  <a href={CRM_URL} target="_blank" rel="noopener noreferrer" className="ax-btn ax-btn--ghost ax-btn--block" style={{ justifyContent: 'flex-start', fontWeight: 400 }} onClick={() => setOpen(false)}>
+                    <span>CRM comercial</span>
+                    <span style={{ marginLeft: 'auto', fontSize: 'var(--ax-text-2xs)', color: 'var(--ax-text-subtle)' }}>Abre aparte ↗</span>
+                  </a>
                 </li>
               )}
               {marcas.map((m) => (
@@ -137,14 +132,6 @@ function MarcaSwitcher() {
               ))}
             </ul>
           )}
-        </div>
-      )}
-      {comercialMode && marcasComerciales.length > 1 && (
-        <div style={{ marginBlockStart: 'var(--ax-space-3)' }}>
-          <label htmlFor="marca-trabajo" className="ax-label" style={{ fontSize: 'var(--ax-text-2xs)' }}>Marca de trabajo</label>
-          <select id="marca-trabajo" className="ax-select" value={activeMarcaId ?? ''} onChange={(e) => setActiveMarcaId(e.target.value, { mantenerVista: true })}>
-            {marcasComerciales.map((m) => <option key={m.marcaId} value={m.marcaId}>{m.marca.nombre}</option>)}
-          </select>
         </div>
       )}
       {marcas.length === 0 && (
@@ -358,7 +345,7 @@ export function Sidebar({ drawerOpen = false, onNavToggle }: { drawerOpen?: bool
   const ctx = useVistaMenu();
   const { roleName } = ctx;
   useFocusTrap(rootRef, drawerOpen, '.ax-marcaswitch__trigger');
-  // Cada vista (Administración, Comercial o una marca) ve solo sus módulos: ver visibleEnDashboard en lib/manifest.ts.
+  // Cada vista (Administración o una marca) ve solo sus módulos: ver visibleEnDashboard en lib/manifest.ts.
 
   return (
     <aside className="ax-sidebar" role="navigation" aria-label="Primary" ref={rootRef}>
@@ -416,7 +403,6 @@ function sectionLabel(s: string, marcaNombre?: string): string {
   if (s === 'MARCA') return marcaNombre ? `${marcaNombre} Web` : 'Marca activa';
   const map: Record<string, string> = {
     GENERAL: 'General',
-    COMERCIAL: 'Comercial',
     MAIN: 'Cuenta',
     APPLICATIONS: 'Applications',
     MODULES: 'Modules',

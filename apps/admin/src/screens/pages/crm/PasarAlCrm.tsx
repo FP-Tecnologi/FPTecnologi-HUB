@@ -2,7 +2,7 @@
 /* Leads del cotizador y consultas web: quien gestiona la bandeja (admin o jefe comercial) las pasa al CRM como oportunidad
    y elige el responsable. Si ya está en el CRM muestra quién la lleva; si no tiene responsable, deja asignarlo. */
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { enlaceOportunidad } from '../../../lib/crm';
 import { api } from '../../../lib/api';
 import { useAuth, ApiError } from '../../../context/AuthContext';
 
@@ -42,7 +42,7 @@ export function PasarAlCrm({ origen, id }: { origen: 'COTIZADOR' | 'CONTACTO_WEB
   return (
     <span className="ax-cluster" style={{ gap: 'var(--ax-space-2)' }}>
       {error && <span role="alert" style={{ fontSize: 'var(--ax-text-xs)', color: 'var(--ax-danger-500)' }}>{error}</span>}
-      {opp && <Link href={`/crm/oportunidades?id=${opp.id}`} style={{ fontSize: 'var(--ax-text-sm)' }}>{opp.numero}{opp.asignado ? ` · ${opp.asignado.nombre || opp.asignado.email}` : ' · sin responsable'}</Link>}
+      {opp && <a href={enlaceOportunidad(opp.id, activeMarcaId)} target="_blank" rel="noopener noreferrer" style={{ fontSize: 'var(--ax-text-sm)' }}>{opp.numero}{opp.asignado ? ` · ${opp.asignado.nombre || opp.asignado.email}` : ' · sin responsable'}</a>}
       {!opp?.asignado && (<>
         <select className="ax-select ax-select--sm" aria-label="Responsable" value={elegido} onChange={(e) => setElegido(e.target.value)} style={{ width: 'auto' }}>
           <option value="">Elige responsable…</option>

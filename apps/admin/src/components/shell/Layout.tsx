@@ -37,7 +37,6 @@ import { AvisoCrm } from './AvisoCrm';
 import { slugFromPath } from '../../lib/manifest';
 import { useCustomizer } from '../../context/CustomizerContext';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
-import { useSincronizarVista } from '../../hooks/useVistaMenu';
 
 export function Layout({ children }: { children: ReactNode }) {
   const pathname = usePathname() || '/';
@@ -46,7 +45,6 @@ export function Layout({ children }: { children: ReactNode }) {
   const [customizerOpen, setCustomizerOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const isMobile = useMediaQuery('(max-width: 767.98px)');
-  useSincronizarVista();
 
   // Keep <html data-ax-route> aligned with the active route.
   useEffect(() => {

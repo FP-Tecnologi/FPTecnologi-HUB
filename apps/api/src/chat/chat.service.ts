@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { MailService } from '../mail/mail.service.js';
+import { CRM_URL, MARCA_CRM, MailService } from '../mail/mail.service.js';
 import type { CreateChatAsesorDto, UpdateChatAsesorDto } from './dto/asesor.dto.js';
 import type { MensajePublicoDto } from './dto/mensaje.dto.js';
 
@@ -10,7 +10,6 @@ import type { MensajePublicoDto } from './dto/mensaje.dto.js';
 const MAX_MENSAJES = 300;
 // Roles que reciben el aviso de conversación nueva.
 const ROLES_AVISO = ['admin', 'asesores'];
-const CRM_URL = (process.env.CRM_ORIGIN ?? 'http://localhost:3010').split(',')[0]!.trim().replace(/\/$/, '');
 
 type EstadoChat = 'BOT' | 'ASESOR' | 'CERRADA';
 type AutorChat = 'CLIENTE' | 'BOT' | 'ASESOR' | 'SISTEMA';
@@ -265,7 +264,7 @@ export class ChatService {
     });
     await Promise.all([
       ...usuarios.map((u) => this.mail.sendChatNuevo(u.email, primerMensaje, url, marcaId)),
-      ...delCrm.map((u) => this.mail.sendChatNuevo(u.email, primerMensaje, `${CRM_URL}${enlaceCrm}`, marcaId)),
+      ...delCrm.map((u) => this.mail.sendChatNuevo(u.email, primerMensaje, `${CRM_URL}${enlaceCrm}`, marcaId, MARCA_CRM)),
     ]);
   }
 }

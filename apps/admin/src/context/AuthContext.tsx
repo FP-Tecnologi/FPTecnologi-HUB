@@ -13,7 +13,6 @@ import {
 } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, ApiError, borrarDatosOffline, tokenStore } from '../lib/api';
-import { ROLES_ENTRAN_COMERCIAL } from '../lib/manifest';
 
 export interface MarcaAsignada {
   marcaId: string;
@@ -57,8 +56,7 @@ interface AuthContextValue {
   requestPasswordReset: (email: string) => Promise<{ sent: true }>;
   confirmPasswordReset: (email: string, codigo: string, newPassword: string) => Promise<void>;
   logout: () => Promise<void>;
-  /** `mantenerVista`: cambia la marca de trabajo sin salir de la vista Comercial. */
-  setActiveMarcaId: (marcaId: string, opts?: { mantenerVista?: boolean }) => void;
+  setActiveMarcaId: (marcaId: string) => void;
   updateProfile: (data: {
     nombre?: string; email?: string; currentPassword?: string;
     dni?: string; telefono?: string; cargo?: string; avatarUrl?: string;
@@ -68,13 +66,6 @@ interface AuthContextValue {
   /** Super administrador de la plataforma: el único que ve y usa Administración. */
   esSuperAdmin: boolean;
   setAdminMode: (on: boolean) => void;
-  /** Vista Comercial: CRM, captación, campañas y material de venta de todas las marcas donde el usuario es comercial. */
-  comercialMode: boolean;
-  /** Tiene rol comercial o admin en alguna marca (o es super administrador): puede entrar a la vista Comercial. */
-  esComercial: boolean;
-  /** Marcas con las que se puede trabajar dentro de Comercial. */
-  marcasComerciales: MarcaAsignada[];
-  setComercialMode: (on: boolean) => void;
   refreshMarcas: () => Promise<void>;
 }
 
@@ -101,25 +92,8 @@ function writeAdminFlag(on: boolean): void {
   }
 }
 
-const COMERCIAL_FLAG = 'ax:auth:comercialmode';
-export const esRolComercial = (rol?: string | null) => ROLES_ENTRAN_COMERCIAL.includes((rol ?? '').toLowerCase());
-/** Quien solo tiene estos roles entra directo a Comercial mientras no elija otra cosa. */
-const ROLES_SOLO_COMERCIAL = ['comercial', 'jefe_comercial'];
-/** true / false = lo que eligió el usuario; null = todavía no eligió. */
-function readComercialFlag(): boolean | null {
-  try {
-    const v = typeof window !== 'undefined' ? window.localStorage.getItem(COMERCIAL_FLAG) : null;
-    return v === null ? null : v === '1';
-  } catch { return null; }
-}
-function writeComercialFlag(on: boolean | null): void {
-  try {
-    if (typeof window === 'undefined') return;
-    if (on === null) window.localStorage.removeItem(COMERCIAL_FLAG); else window.localStorage.setItem(COMERCIAL_FLAG, on ? '1' : '0');
-  } catch { /* ignore */ }
-}
-/** Salir de Comercial se recuerda solo si se estaba dentro (así «todavía no eligió» sigue siendo distinto). */
-const salirDeComercial = () => { if (readComercialFlag()) writeComercialFlag(false); };
+/** Marca de la vista Comercial que tuvo el dashboard (ahora el CRM es aparte): se borra al iniciar o cerrar sesión. */
+const borrarFlagComercial = () => { try { window.localStorage.removeItem('ax:auth:comercialmode'); } catch { /* ignore */ } };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -128,7 +102,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [activeMarcaId, setActiveMarcaIdState] = useState<string | null>(null);
   const [adminMode, setAdminModeState] = useState(false);
   const [esSuperAdmin, setEsSuperAdmin] = useState(false);
-  const [comercialMode, setComercialModeState] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const setAdminMode = useCallback((on: boolean) => {
@@ -136,36 +109,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       tokenStore.setActiveMarcaId(null);
       setActiveMarcaIdState(null);
     }
-    if (on) { salirDeComercial(); setComercialModeState(false); }
     writeAdminFlag(on);
     setAdminModeState(on);
   }, []);
 
-  const setActiveMarcaId = useCallback((marcaId: string, opts?: { mantenerVista?: boolean }) => {
+  const setActiveMarcaId = useCallback((marcaId: string) => {
     writeAdminFlag(false);
     setAdminModeState(false);
-    if (!opts?.mantenerVista) { salirDeComercial(); setComercialModeState(false); }
     tokenStore.setActiveMarcaId(marcaId);
     setActiveMarcaIdState(marcaId);
   }, []);
-
-  const marcasComerciales = useMemo(() => marcas.filter((m) => esRolComercial(m.rol.nombre)), [marcas]);
-  const esComercial = esSuperAdmin || marcasComerciales.length > 0;
-
-  const setComercialMode = useCallback((on: boolean) => {
-    writeComercialFlag(on);
-    setComercialModeState(on);
-    if (!on) return;
-    writeAdminFlag(false);
-    setAdminModeState(false);
-    // La vista Comercial trabaja siempre con una marca donde el usuario es comercial (el CRM se filtra por esa marca).
-    const actual = tokenStore.getActiveMarcaId();
-    const ok = (esSuperAdmin ? marcas : marcasComerciales).some((m) => m.marcaId === actual);
-    if (!ok) {
-      const destino = marcasComerciales[0] ?? marcas[0];
-      if (destino) { tokenStore.setActiveMarcaId(destino.marcaId); setActiveMarcaIdState(destino.marcaId); }
-    }
-  }, [marcas, marcasComerciales, esSuperAdmin]);
 
   const refreshMarcas = useCallback(async () => {
     try {
@@ -180,23 +133,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         tokenStore.setActiveMarcaId(null);
         setActiveMarcaIdState(null);
         setAdminModeState(true);
-        setComercialModeState(false);
         return;
       }
       setAdminModeState(false);
-      const puedeComercial = isAdmin || list.some((m) => esRolComercial(m.rol.nombre));
-      const soloComercial = !isAdmin && list.length > 0 && list.every((m) => ROLES_SOLO_COMERCIAL.includes(m.rol.nombre.toLowerCase()));
-      const quiereComercial = puedeComercial && (readComercialFlag() ?? soloComercial);
-      if (!puedeComercial) writeComercialFlag(null);
-      else if (quiereComercial) writeComercialFlag(true);
-      setComercialModeState(quiereComercial);
+      borrarFlagComercial();
       const current = tokenStore.getActiveMarcaId();
-      // En Comercial la marca de trabajo debe ser una donde se pueda vender.
-      const stillValid = current && list.some((m) => m.marcaId === current && (!quiereComercial || isAdmin || esRolComercial(m.rol.nombre)));
-      if (!stillValid && list.length > 0) {
-        const primera = (quiereComercial ? list.find((m) => esRolComercial(m.rol.nombre)) : null) ?? list[0];
-        setActiveMarcaId(primera.marcaId, { mantenerVista: quiereComercial });
-      }
+      const stillValid = current && list.some((m) => m.marcaId === current);
+      if (!stillValid && list.length > 0) setActiveMarcaId(list[0].marcaId);
     } catch {
       setMarcas([]);
     }
@@ -293,8 +236,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenStore.clear();
     void borrarDatosOffline();
     writeAdminFlag(false);
-    writeComercialFlag(null);
-    setComercialModeState(false);
+    borrarFlagComercial();
     if (typeof window !== 'undefined') window.localStorage.removeItem(USER_KEY);
     setUser(null);
     setMarcas([]);
@@ -310,13 +252,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(() => ({
     user, marcas, activeMarcaId, loading, login, verifyOtp, verifyTotp, completeGoogleLogin,
     requestPasswordReset, confirmPasswordReset,
-    logout, setActiveMarcaId, adminMode, esSuperAdmin, setAdminMode, comercialMode, esComercial, setComercialMode, refreshMarcas, updateProfile,
-    marcasComerciales: esSuperAdmin ? marcas : marcasComerciales,
+    logout, setActiveMarcaId, adminMode, esSuperAdmin, setAdminMode, refreshMarcas, updateProfile,
   }), [
     user, marcas, activeMarcaId, loading, login, verifyOtp, verifyTotp, completeGoogleLogin,
     requestPasswordReset, confirmPasswordReset,
-    logout, setActiveMarcaId, adminMode, esSuperAdmin, setAdminMode, comercialMode, esComercial, setComercialMode, refreshMarcas, updateProfile,
-    marcasComerciales,
+    logout, setActiveMarcaId, adminMode, esSuperAdmin, setAdminMode, refreshMarcas, updateProfile,
   ]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

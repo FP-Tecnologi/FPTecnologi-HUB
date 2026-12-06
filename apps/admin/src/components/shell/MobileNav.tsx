@@ -24,14 +24,13 @@ const PRIORIDAD: [id: string, etiqueta: string][] = [
   ['inicio.reportes', 'Reportes'],
   ['marca.herramientas', 'Herramientas'],
 ];
-const PRIORIDAD_COMERCIAL: [string, string][] = [['marca.crm', 'CRM'], ['com.captacion', 'Captación'], ['com.campanas', 'Campañas'], ['com.material', 'Material']];
 const PRIORIDAD_ADMIN: [string, string][] = [['grp.configuracion', 'Config.'], ['grp.soporte', 'Soporte']];
 
 interface Destino { id: string; etiqueta: string; href: string; icon: string }
 
 export function MobileNav({ onMenu }: { onMenu: () => void }) {
   const pathname = usePathname() || '/';
-  const { adminMode, esSuperAdmin, comercialMode } = useAuth();
+  const { adminMode, esSuperAdmin } = useAuth();
   const ctx = useVistaMenu();
   const [teclado, setTeclado] = useState(false);
 
@@ -45,7 +44,7 @@ export function MobileNav({ onMenu }: { onMenu: () => void }) {
     return () => { document.removeEventListener('focusin', dentro); document.removeEventListener('focusout', fuera); };
   }, []);
 
-  const modulos: Destino[] = (adminMode ? PRIORIDAD_ADMIN : comercialMode ? PRIORIDAD_COMERCIAL : PRIORIDAD)
+  const modulos: Destino[] = (adminMode ? PRIORIDAD_ADMIN : PRIORIDAD)
     .map(([id, etiqueta]) => ({ nodo: manifest.byId.get(id), etiqueta }))
     .filter((x) => x.nodo && tieneContenido(x.nodo, ctx))
     .slice(0, esSuperAdmin ? 2 : 3)
@@ -54,14 +53,12 @@ export function MobileNav({ onMenu }: { onMenu: () => void }) {
   const slug = slugFromPath(pathname);
   const raizActiva = manifest.trail(manifest.bySlug.get(slug))[0]?.id;
   const destinos: Destino[] = [
-    { id: 'inicio', etiqueta: 'Inicio', href: comercialMode ? '/comercial/inicio' : '/', icon: 'home' },
+    { id: 'inicio', etiqueta: 'Inicio', href: '/', icon: 'home' },
     ...modulos,
     // La pantalla del asistente es solo para el super administrador: al resto no se le ofrece un callejón sin salida.
     ...(esSuperAdmin ? [{ id: 'asistente', etiqueta: 'Asistente', href: '/asistente', icon: 'sparkles' }] : []),
   ];
-  // En la vista Comercial los grupos usan alias (la misma página vive en otro grupo): se busca el slug entre los hijos ya resueltos.
-  const contiene = (id: string): boolean => manifest.childrenOf(id).some((c) => manifest.resolve(c)?.slug === slug || contiene(c.id));
-  const activo = (d: Destino) => (d.id === 'inicio' ? slug === (comercialMode ? 'comercial/inicio' : '') : d.id === 'asistente' ? slug === 'asistente' : comercialMode ? contiene(d.id) : raizActiva === d.id);
+  const activo = (d: Destino) => (d.id === 'inicio' ? slug === '' : d.id === 'asistente' ? slug === 'asistente' : raizActiva === d.id);
 
   return (
     <nav className={`ax-mobnav${teclado ? ' is-hidden' : ''}`} aria-label="Navegación rápida">

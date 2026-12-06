@@ -37,7 +37,9 @@ export function AceptarInvitacion() {
     try {
       await api.post('/public/invitaciones/aceptar', { token, nombre: nombre.trim() || undefined, password: info.cuentaExiste ? undefined : password }, { auth: false });
       setListo(true);
-      setTimeout(() => router.push('/auth/iniciar-sesion'), 1600);
+      // Los comerciales trabajan en el CRM aparte: entran allí con la misma cuenta.
+      const crm = process.env.NEXT_PUBLIC_CRM_URL;
+      setTimeout(() => (crm && ['comercial', 'jefe_comercial'].includes(info.rol.toLowerCase()) ? window.location.assign(crm) : router.push('/auth/iniciar-sesion')), 1600);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'No se pudo aceptar la invitación.');
     } finally {

@@ -28,6 +28,13 @@ import {
   tema,
 } from './templates.js';
 
+/** Dirección pública del CRM comercial (la primera de CRM_ORIGIN): los enlaces de sus correos llevan ahí. */
+export const CRM_URL = (process.env.CRM_ORIGIN ?? 'http://localhost:3010').split(',')[0]!.trim().replace(/\/$/, '');
+/** Firma de los correos del CRM: mismo remitente configurado, con nombre y cabecera propios. */
+export const MARCA_CRM: MarcaCorreo = { nombre: 'CRM FPTecnologi', color: '#0B4F7A' };
+/** Roles que trabajan solo desde el CRM: su bienvenida e invitación llevan al CRM, no al dashboard. */
+export const ROLES_SOLO_CRM = ['comercial', 'jefe_comercial'];
+
 /** Archivo adjunto de un correo (ej. el PDF del presupuesto). */
 export interface Adjunto {
   filename: string;
@@ -90,6 +97,7 @@ export class MailService {
    * si a varias, la del sitio desde el que escribe (`origen` = cabecera Origin/Referer); si no, FPTecnologi.
    */
   async marcaDeUsuario(usuarioId: string, origen?: string | null): Promise<MarcaCorreo | undefined> {
+    if (esDelCrm(origen)) return MARCA_CRM;
     try {
       const filas = await this.prisma.usuarioMarcaRol.findMany({ where: { usuarioId }, select: { marcaId: true } });
       const ids = [...new Set(filas.map((f) => f.marcaId))];
@@ -121,8 +129,29 @@ export class MailService {
     await this.send(to, passwordResetCodeEmail(codigo, this.otpExpiresInMinutes, marca), marca);
   }
 
-  async sendWelcome(to: string, nombre: string | null, marca?: MarcaCorreo): Promise<void> {
-    await this.send(to, welcomeEmail(nombre, marca), marca);
+  async sendWelcome(to: string, nombre: string | null, marca?: MarcaCorreo, entrar?: string): Promise<void> {
+    await this.send(to, welcomeEmail(nombre, marca, entrar), marca);
+  }
+
+  /** Bienvenida de un miembro nuevo del equipo: si su rol es solo comercial, firmada por el CRM y con el botón para entrar a él. */
+  async sendWelcomeEquipo(to: string, nombre: string | null, rol: string, marcaId: string): Promise<void> {
+    if (ROLES_SOLO_CRM.includes(rol)) return this.sendWelcome(to, nombre, MARCA_CRM, `${CRM_URL}/ingresar/`);
+    await this.sendWelcome(to, nombre, await this.marcaDe(marcaId));
+  }
+
+  /**
+   * Aviso del CRM por correo (recordatorios, asignaciones, actividad en tus oportunidades): firmado por el CRM y con el botón
+   * a `enlace` dentro del CRM. Solo a usuarios activos; un fallo de envío solo se registra.
+   */
+  async sendAvisoCrm(usuarioIds: string[], d: { asunto: string; titulo: string; parrafos: string[]; enlace: string; boton?: string }): Promise<void> {
+    const ids = [...new Set(usuarioIds)];
+    if (!ids.length) return;
+    try {
+      const usuarios = await this.prisma.usuario.findMany({ where: { id: { in: ids }, activo: true }, select: { email: true } });
+      await Promise.all(usuarios.map((u) => this.send(u.email, avisoEmail({ ...d, marca: MARCA_CRM, boton: { texto: d.boton ?? 'Abrir en el CRM', url: `${CRM_URL}${d.enlace}` } }), MARCA_CRM)));
+    } catch (error) {
+      this.logger.error('No se pudo enviar el aviso del CRM', error as Error);
+    }
   }
 
   async sendPasswordChanged(to: string, marca?: MarcaCorreo): Promise<void> {
@@ -134,8 +163,8 @@ export class MailService {
     await this.send(to, pedidoConfirmadoEmail(pedidoId, marca), marca);
   }
 
-  async sendChatNuevo(to: string, primerMensaje: string, url: string, marcaId?: string | null): Promise<void> {
-    const marca = await this.marcaDe(marcaId);
+  async sendChatNuevo(to: string, primerMensaje: string, url: string, marcaId?: string | null, firma?: MarcaCorreo): Promise<void> {
+    const marca = firma ?? (await this.marcaDe(marcaId));
     await this.send(to, chatNuevoEmail(primerMensaje, url, marca), marca);
   }
 
@@ -165,8 +194,9 @@ export class MailService {
   }
 
   async sendInvitacion(to: string, nombreMarca: string, rol: string, url: string, dias: number, marcaId?: string | null): Promise<void> {
-    const marca = (await this.marcaDe(marcaId)) ?? { nombre: nombreMarca };
-    await this.send(to, invitacionEmail(nombreMarca, rol, url, dias, marca), marca);
+    const crm = ROLES_SOLO_CRM.includes(rol);
+    const marca = crm ? MARCA_CRM : ((await this.marcaDe(marcaId)) ?? { nombre: nombreMarca });
+    await this.send(to, invitacionEmail(nombreMarca, rol, url, dias, marca, crm ? 'el CRM comercial' : 'el dashboard'), marca);
   }
 
   /** Aviso genérico por correo (no lanza si el envío falla: `send` solo registra el error). Con `d.marca` firma esa marca. */
@@ -231,5 +261,18 @@ export class MailService {
       // se registra para poder reintentar/alertar.
       this.logger.error(`No se pudo enviar el correo a ${to}`, error as Error);
     }
+  }
+}
+
+/** El pedido viene del CRM (cabecera Origin/Referer con el dominio de alguna dirección de CRM_ORIGIN). */
+export function esDelCrm(origen?: string | null): boolean {
+  if (!origen) return false;
+  try {
+    const host = new URL(origen).host;
+    return (process.env.CRM_ORIGIN ?? 'http://localhost:3010').split(',').some((o) => {
+      try { return new URL(o.trim()).host === host; } catch { return false; }
+    });
+  } catch {
+    return false;
   }
 }

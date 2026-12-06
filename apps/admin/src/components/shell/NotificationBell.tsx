@@ -17,7 +17,7 @@ import { api } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
 import { useMarcaDelAviso } from '../../hooks/useVistaMenu';
 
-interface Notificacion { id: string; marcaId?: string | null; titulo: string; mensaje: string; tipo: string; leida: boolean; createdAt: string }
+interface Notificacion { id: string; marcaId?: string | null; enlace?: string | null; titulo: string; mensaje: string; tipo: string; leida: boolean; createdAt: string }
 
 const CADA_MS = 30_000;
 const TOAST_MS = 7_000;

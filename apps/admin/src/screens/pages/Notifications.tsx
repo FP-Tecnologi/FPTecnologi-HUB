@@ -15,6 +15,7 @@ import { useMarcaDelAviso } from '../../hooks/useVistaMenu';
 type Notificacion = {
   id: string;
   marcaId: string | null;
+  enlace?: string | null;
   titulo: string;
   mensaje: string;
   tipo: string;

@@ -4,9 +4,8 @@
  * movimiento y cierres cercanos (GET /crm/global/alertas, las mismas del CRM). Sin nada que atender no se muestra.
  */
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { api } from '../../lib/api';
-import { useMarcaDelAviso } from '../../hooks/useVistaMenu';
+import { CRM_URL, enlaceOportunidad } from '../../lib/crm';
 import { Card } from './piezas';
 
 interface Alerta { clave: string; tipo: string; texto: string; fecha: string; oportunidadId: string; oportunidad: string; marcaId: string; marca: string }
@@ -16,8 +15,6 @@ type Alertas = Record<Clave, { total: number; items: Alerta[] }>;
 const GRUPOS: [Clave, string][] = [['vencidas', 'Vencidas'], ['hoy', 'Para hoy'], ['sinMovimiento', 'Sin movimiento hace 7 días o más'], ['cierres', 'Cierres en 7 días o atrasados']];
 
 export function AlertasSeguimiento({ marcaIds }: { marcaIds: string[] }) {
-  const router = useRouter();
-  const irAMarca = useMarcaDelAviso();
   const [datos, setDatos] = useState<Alertas | null>(null);
   const clave = marcaIds.join(',');
 
@@ -30,10 +27,10 @@ export function AlertasSeguimiento({ marcaIds }: { marcaIds: string[] }) {
 
   const grupos = datos ? GRUPOS.filter(([g]) => datos[g]?.total) : [];
   if (!datos || !grupos.length) return null;
-  const abrir = (a: Alerta) => { irAMarca(a.marcaId); router.push(`/crm/oportunidades?id=${a.oportunidadId}`); };
+  const abrir = (a: Alerta) => window.open(enlaceOportunidad(a.oportunidadId, a.marcaId), '_blank', 'noopener');
 
   return (
-    <Card titulo="Seguimiento comercial" sub={grupos.map(([g, t]) => `${t}: ${datos[g].total}`).join(' · ')} cols={12} enlace={{ href: '/crm/agenda', label: 'Ver agenda' }}>
+    <Card titulo="Seguimiento comercial" sub={grupos.map(([g, t]) => `${t}: ${datos[g].total}`).join(' · ')} cols={12} enlace={{ href: `${CRM_URL}/agenda/`, label: 'Ver agenda en el CRM' }}>
       <div style={{ display: 'grid', gap: 'var(--ax-space-4)', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))' }}>
         {grupos.map(([g, titulo]) => (
           <div key={g}>

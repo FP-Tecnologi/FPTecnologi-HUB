@@ -3,9 +3,9 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ETAPAS_ABIERTAS, ROLES_CRM } from './crm.service.js';
 import { tieneHora } from './recordatorios.service.js';
+import { CRM_URL } from '../mail/mail.service.js';
 
 const DIA = 86_400_000;
-const CRM_URL = (process.env.CRM_ORIGIN ?? 'http://localhost:3010').split(',')[0]!.trim().replace(/\/$/, '');
 
 /**
  * Agenda del comercial como calendario suscribible (.ics) para Google Calendar, Outlook o el calendario del celular: sus

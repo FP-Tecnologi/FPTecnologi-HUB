@@ -38,8 +38,6 @@ export interface NavNode {
   roles?: string[];
   /** Solo en la vista de una marca; oculto en el modo Administración (global). */
   soloMarca?: boolean;
-  /** Ya vive en la vista Comercial (sección COMERCIAL): se oculta en la vista de marca para quien tiene rol comercial. */
-  ocultoAComercial?: boolean;
   /** Solo para estas marcas (parte del nombre, sin distinguir mayúsculas). Ej. ["fimav"]. Sin lista = todas. */
   marcas?: string[];
 }
@@ -202,21 +200,16 @@ export function rutaPermitidaEnMarca(slug: string, marcaNombre: string): boolean
  * vista de Administración; MARCA nunca en Administración y, dentro de una marca, solo sus módulos (visibleParaMarca).
  * La usa el buscador (⌘K) para no listar módulos que el menú oculta.
  */
-export function visibleEnDashboard(node: NavNode, ctx: { roleName: string | null; adminMode: boolean; marcaNombre: string | null | undefined; comercialMode?: boolean }): boolean {
+export function visibleEnDashboard(node: NavNode, ctx: { roleName: string | null; adminMode: boolean; marcaNombre: string | null | undefined }): boolean {
   const trail = manifest.trail(node);
   const raiz = trail[0];
   if (!raiz) return false;
   if (trail.some((n) => !n.inMenu || !visibleForRole(n, ctx.roleName))) return false;
   if (raiz.section === 'GENERAL' && !ctx.adminMode) return false;
   if (raiz.id === 'inicio.dashboards' && !ctx.adminMode) return false;
-  // En Comercial el inicio es «Inicio comercial»: el resumen de la marca no se ofrece.
-  if (raiz.id === 'inicio.panel' && ctx.comercialMode) return false;
-  if (raiz.section === 'MARCA' && (ctx.adminMode || ctx.comercialMode)) return false;
-  if (raiz.section === 'COMERCIAL' && !ctx.comercialMode) return false;
+  if (raiz.section === 'MARCA' && ctx.adminMode) return false;
   if (ctx.adminMode) return !trail.some((n) => n.soloMarca);
-  // En Comercial cada módulo sigue siendo de su marca: se evalúa la página real (la del alias) contra la marca de trabajo.
-  const reales = ctx.comercialMode ? manifest.trail(manifest.resolve(node)) : trail;
-  return reales.every((n) => visibleParaMarca(n, ctx.marcaNombre, ctx.roleName));
+  return trail.every((n) => visibleParaMarca(n, ctx.marcaNombre, ctx.roleName));
 }
 
 /**
@@ -235,13 +228,7 @@ export function destinoDeGrupo(node: NavNode, ctx: Parameters<typeof visibleEnDa
   return hijo ? destinoDeGrupo(hijo, ctx) : (manifest.resolve(node)?.slug ?? node.slug);
 }
 
-/** Roles que trabajan desde la vista Comercial (CRM, captación, campañas y material de venta). */
-export const ROLES_VISTA_COMERCIAL = ['comercial', 'jefe_comercial', 'direccion'];
-/** Quién puede abrir la vista Comercial: los anteriores y el admin de una marca (el CRM vive solo allí). */
-export const ROLES_ENTRAN_COMERCIAL = [...ROLES_VISTA_COMERCIAL, 'admin'];
-
 export function visibleForRole(node: NavNode, roleName: string | null): boolean {
-  if (node.ocultoAComercial && ROLES_VISTA_COMERCIAL.includes((roleName ?? '').toLowerCase())) return false;
   if (!node.roles || node.roles.length === 0) return true;
   if (!roleName) return false;
   const role = roleName.toLowerCase();

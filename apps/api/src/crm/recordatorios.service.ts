@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { MailService } from '../mail/mail.service.js';
 import { CrmService, ETAPAS_ABIERTAS, ROLES_CRM, type MarcaCrm } from './crm.service.js';
 
 const MINUTO = 60_000;
@@ -24,7 +25,7 @@ export class RecordatoriosService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RecordatoriosService.name);
   private reloj?: ReturnType<typeof setInterval>;
 
-  constructor(private readonly prisma: PrismaService, private readonly crm: CrmService) {}
+  constructor(private readonly prisma: PrismaService, private readonly crm: CrmService, private readonly mail?: MailService) {}
 
   onModuleInit() {
     if (process.env.RECORDATORIOS !== '1') return;
@@ -74,7 +75,10 @@ export class RecordatoriosService implements OnModuleInit, OnModuleDestroy {
         clave: `actividad:${a.id}:${a.fecha.toISOString()}`,
       }));
     });
-    if (data.length) await this.prisma.notificacion.createMany({ data, skipDuplicates: true });
+    if (!data.length) return;
+    // Solo los recién creados: la clave única descarta lo que ya se avisó, así el correo tampoco se repite.
+    const nuevos = await this.prisma.notificacion.createManyAndReturn({ data, skipDuplicates: true, select: { usuarioId: true, titulo: true, mensaje: true, enlace: true } });
+    await Promise.all(nuevos.map((n) => this.mail?.sendAvisoCrm([n.usuarioId], { asunto: n.titulo, titulo: n.titulo, parrafos: [n.mensaje], enlace: n.enlace ?? '/agenda/' })));
   }
 
   private async resumenDelDia(equipo: { usuarioId: string; marcaId: string; rol: { nombre: string } }[], ahora: Date) {
@@ -92,7 +96,8 @@ export class RecordatoriosService implements OnModuleInit, OnModuleDestroy {
       const { vencidas, hoy } = await this.crm.alertas(marcas, usuarioId, undefined, ahora);
       if (!vencidas.total && !hoy.total) continue;
       const mensaje = [vencidas.total && `${vencidas.total} vencidas`, hoy.total && `${hoy.total} para hoy`].filter(Boolean).join(' · ');
-      await this.prisma.notificacion.createMany({ data: [{ usuarioId, titulo: 'Seguimiento de hoy', mensaje, enlace: '/inicio/#seguimiento', clave }], skipDuplicates: true });
+      const nuevo = await this.prisma.notificacion.createManyAndReturn({ data: [{ usuarioId, titulo: 'Seguimiento de hoy', mensaje, enlace: '/inicio/#seguimiento', clave }], skipDuplicates: true, select: { id: true } });
+      if (nuevo.length) await this.mail?.sendAvisoCrm([usuarioId], { asunto: `Seguimiento de hoy: ${mensaje}`, titulo: 'Tu seguimiento de hoy', parrafos: [`Tienes ${mensaje}. Revísalas en el CRM para que ningún cliente se enfríe.`], enlace: '/inicio/#seguimiento', boton: 'Ver mi seguimiento' });
     }
   }
 }

@@ -1,5 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException, InternalServerErrorException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { MailService } from '../mail/mail.service.js';
 import type { EtapaOportunidad, OrigenOportunidad, Prisma, TipoActividadCrm } from '../generated/prisma/client.js';
 import type {
   ActividadDto, ActualizarActividadDto, ActualizarOportunidadDto, CambiarEtapaDto, ContactoDto, CrearOportunidadDto, EmpresaDto, FiltrosOportunidades, MetaDto,
@@ -68,7 +69,7 @@ const INCLUDE_LISTA = {
 export class CrmService {
   private readonly logger = new Logger(CrmService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly mail?: MailService) {}
 
   // ------------------------------------------------------- entrada automática
 
@@ -229,9 +230,12 @@ export class CrmService {
   private async avisar(marcaId: string, usuarioId: string | null | undefined, actorId: string, titulo: string, o: { id: string; numero: string; titulo: string }, detalle?: string) {
     if (!usuarioId || usuarioId === actorId) return;
     try {
+      const enlace = `/oportunidades/?id=${o.id}&marca=${marcaId}`;
       await this.prisma.notificacion.create({
-        data: { marcaId, usuarioId, titulo, mensaje: [o.numero, o.titulo, detalle].filter(Boolean).join(' · ').slice(0, 140), enlace: `/oportunidades/?id=${o.id}&marca=${marcaId}` },
+        data: { marcaId, usuarioId, titulo, mensaje: [o.numero, o.titulo, detalle].filter(Boolean).join(' · ').slice(0, 140), enlace },
       });
+      // También por correo, firmado por el CRM; el envío no frena el guardado.
+      void this.mail?.sendAvisoCrm([usuarioId], { asunto: `${titulo}: ${o.titulo}`.slice(0, 120), titulo, parrafos: [`${o.numero} · ${o.titulo}`, ...(detalle ? [detalle] : [])], enlace });
     } catch (e) {
       this.logger.warn(`No se pudo avisar «${titulo}» de ${o.numero}: ${(e as Error).message}`);
     }

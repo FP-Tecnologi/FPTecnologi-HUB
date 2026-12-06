@@ -73,12 +73,11 @@ interface ResultGroup {
 }
 
 /** `visible`: solo lo que el menú lateral muestra a este usuario (rol, marca activa, Administración). */
-function buildItems(visible: (n: (typeof manifest.nodes)[number]) => boolean, conAlias: boolean): Item[] {
+function buildItems(visible: (n: (typeof manifest.nodes)[number]) => boolean): Item[] {
   const items: Item[] = [];
   // Pages (every in-menu leaf with a real slug)
   for (const node of manifest.nodes) {
-    // En Comercial las páginas de otras secciones solo están como alias (el original queda oculto allí).
-    if (node.alias && !conAlias) continue;
+    if (node.alias) continue;
     if (node.parent === null) continue; // skip bare section groups as page rows
     if (!visible(node)) continue;
     const trail = manifest.trail(node);
@@ -190,7 +189,7 @@ export function CommandPalette({
   const panelRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const ctx = useVistaMenu();
-  const items = useMemo(() => buildItems((n) => visibleEnDashboard(n, ctx), ctx.comercialMode), [ctx]);
+  const items = useMemo(() => buildItems((n) => visibleEnDashboard(n, ctx)), [ctx]);
   useFocusTrap(panelRef, open);
 
   const groups = useMemo(

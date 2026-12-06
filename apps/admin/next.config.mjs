@@ -51,7 +51,13 @@ const nextConfig = {
     ];
   },
   async redirects() {
-    return RUTAS_EN_ES;
+    // El CRM y la vista Comercial ya no viven en el dashboard: los enlaces viejos llevan al CRM aparte.
+    const crm = (process.env.NEXT_PUBLIC_CRM_URL ?? (process.env.NODE_ENV === 'development' ? 'http://localhost:3010' : 'https://crm.fptecnologi.com')).replace(/\/$/, '');
+    return [
+      ...RUTAS_EN_ES,
+      { source: '/crm/:ruta*', destination: `${crm}/`, permanent: false },
+      { source: '/comercial/:ruta*', destination: `${crm}/`, permanent: false },
+    ];
   },
   // Menos RAM en el build: el contenedor de AI App Hosting mata el proceso ("Killed") si se pasa de memoria.
   experimental: { webpackMemoryOptimizations: true, cpus: 1 },

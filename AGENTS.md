@@ -104,13 +104,13 @@ Soporte técnico/Postventa, Logística/Almacén, Finanzas/Facturación (fase
 futura), Cliente/portal (fase futura). Detalle en
 [`docs/documentacion-tecnica.md`](docs/documentacion-tecnica.md#6-roles-y-permisos).
 
-## Vista Comercial (dashboard)
+## Comercial fuera del dashboard (2026-12-05)
 
-Tercer modo del selector del menú (junto a Administración y cada marca) para roles `comercial`, `jefe_comercial`, `direccion` y super admin. Sección `COMERCIAL` del
-`nav-manifest.json`: Inicio comercial, CRM (movido aquí), Captación, Campañas y mailing, Material de venta. Las páginas de otros grupos entran por **nodos `alias`** (misma
-ruta, otro grupo); el original lleva `ocultoAComercial` y se oculta en la vista de marca solo para esos roles. `AuthContext`: `comercialMode`, `esComercial`,
-`setActiveMarcaId(id, { mantenerVista })`. Cada página muestra «Marca: X» (PageHead). CRM multimarca: `/crm/global/{oportunidades,agenda,reportes}` (sin `MarcaRolGuard`; marcas y
-roles del token, el filtro solo recorta). El front elige alcance con `useAlcanceMarcas` (Esta marca / Todas mis marcas) y abre fichas de otra marca con `setMarcaForzada` (`useFichaOportunidad`).
+La vista Comercial del dashboard se quitó: el CRM, la captación y el material de venta viven en `apps/crm`. El dashboard solo enlaza al CRM (`src/lib/crm.ts`,
+`NEXT_PUBLIC_CRM_URL`): opción «CRM comercial» del selector, «Ver en CRM»/«Pasar al CRM», avisos del CRM en la campana y la tarjeta de seguimiento; `/crm/*` y
+`/comercial/*` redirigen al CRM (`next.config.mjs`). Los correos del CRM (acceso desde el CRM, bienvenida e invitación de roles `comercial`/`jefe_comercial`,
+avisos de oportunidades, recordatorios y resumen del día, chat de la web para asesores) salen con el mismo remitente pero firmados «CRM FPTecnologi»
+(`MARCA_CRM`, `sendAvisoCrm` en `MailService`) y enlazan a `CRM_ORIGIN`.
 
 ## CRM comercial (`apps/crm`, crm.fptecnologi.com)
 

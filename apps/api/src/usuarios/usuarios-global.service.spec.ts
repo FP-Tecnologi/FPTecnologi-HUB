@@ -7,7 +7,7 @@ function armar(marcasEncontradas: string[]) {
     rol: { findUnique: vi.fn().mockResolvedValue({ id: 'r1', nombre: 'comercial' }) },
     usuario: { findUnique: vi.fn().mockResolvedValue(null), create: vi.fn().mockResolvedValue({ id: 'u1', email: 'a@b.com', nombre: 'A' }) },
   };
-  const mail = { sendWelcome: vi.fn(), marcaDe: vi.fn() };
+  const mail = { sendWelcomeEquipo: vi.fn() };
   const invitaciones = { crear: vi.fn() };
   // El orden de los parámetros sigue al constructor del servicio.
   const servicio = new UsuariosGlobalService(prisma as never, {} as never, mail as never, invitaciones as never);
