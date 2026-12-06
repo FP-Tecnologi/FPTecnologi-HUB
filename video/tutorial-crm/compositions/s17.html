@@ -1,0 +1,49 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; background: #0b1120; font-family: Montserrat, sans-serif; overflow: hidden; }
+    #root .plano { position: absolute; inset: 0; overflow: hidden; }
+    #root .cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+    #root .cam img, #root .deriva { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #root .marco { position: absolute; border: 4px solid #3fc3ff; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(5, 10, 20, 0.45), 0 0 28px rgba(63, 195, 255, 0.55); }
+    #root .paso { position: absolute; left: 96px; top: 64px; z-index: 20; display: flex; align-items: center; gap: 14px; padding: 12px 24px 12px 12px; border-radius: 999px;
+      background: rgba(8, 14, 28, 0.88); border: 1px solid rgba(63, 195, 255, 0.35); color: #fff; font-size: 28px; font-weight: 700; }
+    #root .paso b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #008dc5; font-size: 28px; }
+    #root .sub { position: absolute; left: 50%; bottom: 76px; z-index: 20; width: 1480px; margin-left: -740px; text-align: center; }
+    #root .sub.arriba { bottom: auto; top: 150px; }
+    #root .sub p { display: inline; padding: 10px 22px; line-height: 1.75; border-radius: 12px; background: rgba(8, 14, 28, 0.9); color: #fff; font-size: 38px; font-weight: 600;
+      box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    #root .titulo { position: absolute; left: 50%; top: 50%; z-index: 30; width: 1300px; margin: -150px 0 0 -650px; padding: 56px 64px; border-radius: 28px; text-align: center;
+      background: rgba(8, 14, 28, 0.92); border: 1px solid rgba(63, 195, 255, 0.4); }
+    #root .titulo span { color: #3fc3ff; font-size: 30px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    #root .titulo h1 { margin-top: 18px; color: #fff; font-size: 84px; font-weight: 800; line-height: 1.1; }
+  </style>
+  <div id="root" data-composition-id="s17" data-width="1920" data-height="1080">
+    
+    <div id="s17-p0" class="clip plano" data-start="0" data-duration="13.94" style="z-index:1">
+      <div id="s17-cam0" class="cam"><div id="s17-d0" class="deriva" style="transform-origin:1137.5px 618px">
+        <img id="s17-img0" src="assets/capturas/18-presentaciones.png" alt="" />
+        <div id="s17-m0-0" class="marco" style="left:374px;top:268px;width:1527px;height:259px"></div><div id="s17-m0-1" class="marco" style="left:374px;top:535px;width:1527px;height:166px"></div>
+      </div></div>
+    </div>
+    
+    <div id="s17-paso" class="paso"><b>17</b>Presentaciones</div>
+    <div id="s17-sub0" class="sub"><p>En Presentaciones eliges una plantilla de tu marca y tocas «Personalizar»: se llena con tus datos y los del cliente, y la descargas lista.</p></div><div id="s17-sub1" class="sub"><p>Las que guardes quedan en «Mis presentaciones».</p></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s17-img0", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power1.out" }, 0);
+    tl.fromTo("#s17-d0", { scale: 1 }, { scale: 1.03, duration: 13.94, ease: "none" }, 0);
+    tl.set("#s17-cam0", { scale: 1, x: 0, y: 0 }, 0);
+    tl.to("#s17-cam0", { scale: 1, x: 0, y: 0, duration: 1.1, ease: "power2.inOut" }, 0.25);
+    tl.fromTo("#s17-m0-0", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, 1.15);
+    tl.to("#s17-m0-0", { opacity: 0, duration: 0.3 }, 7.99);
+    tl.to("#s17-cam0", { scale: 1, x: 0, y: 0, duration: 1.1, ease: "power2.inOut" }, 8.34);
+    tl.fromTo("#s17-m0-1", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, 9.24);
+    tl.to("#s17-m0-1", { opacity: 0, duration: 0.3 }, 13.59);
+    tl.fromTo("#s17-paso", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 0.2);
+    tl.fromTo("#s17-sub0", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.35);
+    tl.to("#s17-sub0", { opacity: 0, duration: 0.2 }, 9.76);
+    tl.fromTo("#s17-sub1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 9.96);
+    window.__timelines["s17"] = tl;
+  </script>
+</template>

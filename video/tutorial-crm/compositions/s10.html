@@ -9,6 +9,7 @@
       background: rgba(8, 14, 28, 0.88); border: 1px solid rgba(63, 195, 255, 0.35); color: #fff; font-size: 28px; font-weight: 700; }
     #root .paso b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #008dc5; font-size: 28px; }
     #root .sub { position: absolute; left: 50%; bottom: 76px; z-index: 20; width: 1480px; margin-left: -740px; text-align: center; }
+    #root .sub.arriba { bottom: auto; top: 150px; }
     #root .sub p { display: inline; padding: 10px 22px; line-height: 1.75; border-radius: 12px; background: rgba(8, 14, 28, 0.9); color: #fff; font-size: 38px; font-weight: 600;
       box-decoration-break: clone; -webkit-box-decoration-break: clone; }
     #root .titulo { position: absolute; left: 50%; top: 50%; z-index: 30; width: 1300px; margin: -150px 0 0 -650px; padding: 56px 64px; border-radius: 28px; text-align: center;
@@ -18,27 +19,31 @@
   </style>
   <div id="root" data-composition-id="s10" data-width="1920" data-height="1080">
     
-    <div id="s10-p0" class="clip plano" data-start="0" data-duration="7.03" style="z-index:1">
-      <div id="s10-cam0" class="cam"><div id="s10-d0" class="deriva" style="transform-origin:1509px 54.5px">
-        <img id="s10-img0" src="assets/capturas/02-inicio.png" alt="" />
-        <div id="s10-m0-1" class="marco" style="left:1456px;top:26px;width:106px;height:57px"></div>
+    <div id="s10-p0" class="clip plano" data-start="0" data-duration="14.06" style="z-index:1">
+      <div id="s10-cam0" class="cam"><div id="s10-d0" class="deriva" style="transform-origin:1791.5px 861px">
+        <img id="s10-img0" src="assets/capturas/11-chat.png" alt="" />
+        <div id="s10-m0-0" class="marco" style="left:889px;top:268px;width:1012px;height:656px"></div><div id="s10-m0-1" class="marco" style="left:1712px;top:828px;width:159px;height:66px"></div>
       </div></div>
     </div>
     
-    <div id="s10-paso" class="paso"><b>10</b>¿Dudas?</div>
-    <div id="s10-sub" class="sub"><p>El botón Tutorial te guía en cada pantalla. ¡A vender!</p></div>
+    <div id="s10-paso" class="paso"><b>10</b>Chat de la web</div>
+    <div id="s10-sub0" class="sub"><p>Si eres asesora del chat, en Chat de la web ves lo que los clientes conversan con el asistente.</p></div><div id="s10-sub1" class="sub"><p>Cuando alguien pide hablar con una persona, te llega un aviso: toca «Retomar» y respóndele tú misma.</p></div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s10-img0", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power1.out" }, 0);
-    tl.fromTo("#s10-d0", { scale: 1 }, { scale: 1.03, duration: 7.03, ease: "none" }, 0);
+    tl.fromTo("#s10-d0", { scale: 1 }, { scale: 1.03, duration: 14.06, ease: "none" }, 0);
     tl.set("#s10-cam0", { scale: 1, x: 0, y: 0 }, 0);
     tl.to("#s10-cam0", { scale: 1, x: 0, y: 0, duration: 1.1, ease: "power2.inOut" }, 0.25);
-    tl.to("#s10-cam0", { scale: 2.2, x: -2304, y: 0, duration: 1.1, ease: "power2.inOut" }, 1.40);
-    tl.fromTo("#s10-m0-1", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, 2.30);
-    tl.to("#s10-m0-1", { opacity: 0, duration: 0.3 }, 6.68);
+    tl.fromTo("#s10-m0-0", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, 1.15);
+    tl.to("#s10-m0-0", { opacity: 0, duration: 0.3 }, 8.85);
+    tl.to("#s10-cam0", { scale: 2.2, x: -2304, y: -1296, duration: 1.1, ease: "power2.inOut" }, 9.20);
+    tl.fromTo("#s10-m0-1", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, 10.10);
+    tl.to("#s10-m0-1", { opacity: 0, duration: 0.3 }, 13.71);
     tl.fromTo("#s10-paso", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 0.2);
-    tl.fromTo("#s10-sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.35);
+    tl.fromTo("#s10-sub0", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.35);
+    tl.to("#s10-sub0", { opacity: 0, duration: 0.2 }, 6.49);
+    tl.fromTo("#s10-sub1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 6.69);
     window.__timelines["s10"] = tl;
   </script>
 </template>

@@ -1,34 +1,22 @@
 // Genera index.html y compositions/sNN.html del tutorial a partir de ESCENAS (capturas, foco, voz y subtítulo).
 // Uso: node generar.mjs   (lee la duración de cada voz con ffprobe)
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const W = 1920, H = 1080, PAUSA = 0.35, COLA = 0.7;
 const dur = (f) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString());
 
-// Cada toma: captura, desde qué segundo de la escena y a qué recuadro [x, y, ancho, alto] va la cámara (null = pantalla completa).
-const ESCENAS = [
-  { id: 's01', paso: 'Ingresar', texto: 'Entra en crm.fptecnologi.com con el mismo correo y contraseña del dashboard.', titulo: 'Cómo usar el CRM comercial',
-    tomas: [{ img: '01-ingresar', t: 0, foco: null }, { img: '01-ingresar', t: 3.4, foco: [148, 410, 504, 330] }] },
-  { id: 's02', paso: 'Inicio', texto: 'Inicio te muestra tu seguimiento: lo vencido, lo de hoy, los cierres cercanos y tu meta del mes.',
-    tomas: [{ img: '02-inicio', t: 0, foco: [384, 440, 1507, 430] }, { img: '02-inicio', t: 4.6, foco: [384, 895, 1010, 185] }] },
-  { id: 's03', paso: 'Nuevo cliente', texto: 'En Empresas y contactos toca Nueva empresa. Escribe el RUC o DNI: la razón social y la dirección se llenan solas.',
-    tomas: [{ img: '03-empresas', t: 0, foco: [1726, 270, 165, 46] }, { img: '04-empresa-nueva', t: 2.8, foco: [534, 276, 418, 46] }, { img: '05-empresa-ruc', t: 5.4, foco: [534, 250, 852, 377] }] },
-  { id: 's04', paso: 'Oportunidades', texto: 'Cada venta es una oportunidad: en su ficha guardas el monto, la etapa y la próxima acción con su fecha.',
-    tomas: [{ img: '07-ficha', t: 0, foco: [384, 200, 1100, 230] }, { img: '07-ficha', t: 2.6, foco: [414, 367, 684, 51] }, { img: '07-ficha', t: 4.6, foco: [414, 845, 873, 85] }] },
-  { id: 's05', paso: 'Actividades', texto: 'Registra cada llamada, reunión o WhatsApp. Así tú y tu jefe saben en qué va cada cliente.',
-    tomas: [{ img: '07b-actividades', t: 0, foco: [384, 493, 933, 382] }, { img: '07b-actividades', t: 3.8, foco: [384, 905, 933, 175] }] },
-  { id: 's06', paso: 'Embudo', texto: 'En el Embudo ves tus oportunidades por etapa. Arrastra una tarjeta para avanzarla hasta Ganado.',
-    tomas: [{ img: '08-embudo', t: 0, foco: [384, 380, 1507, 130] }, { img: '08-embudo', t: 3, foco: [384, 540, 1507, 525] }] },
-  { id: 's07', paso: 'Agenda', texto: 'La Agenda junta tus tareas y próximas acciones. Con «Ver en mi calendario» las llevas a Google, Outlook o tu celular.',
-    tomas: [{ img: '09-agenda', t: 0, foco: [883, 500, 1007, 580] }, { img: '10-calendario', t: 3.6, foco: [1180, 243, 405, 424] }] },
-  { id: 's08', paso: 'Chat de la web', texto: 'Si atiendes el chat de la web, aquí ves lo que escriben los clientes. Toca Retomar y respóndeles tú misma.',
-    tomas: [{ img: '11-chat', t: 0, foco: [900, 280, 990, 500] }, { img: '11-chat', t: 4, foco: [1722, 838, 139, 46] }] },
-  { id: 's09', paso: 'Reportes', texto: 'En Reportes mides lo que ganaste, tu conversión y lo que tienes en camino.',
-    tomas: [{ img: '12-reportes', t: 0, foco: [384, 348, 1507, 147] }] },
-  { id: 's10', paso: '¿Dudas?', texto: 'El botón Tutorial te guía en cada pantalla. ¡A vender!',
-    tomas: [{ img: '02-inicio', t: 0, foco: null }, { img: '02-inicio', t: 1.4, foco: [1466, 36, 86, 37] }] },
-];
+// El guion (voz, subtítulo y tomas) está en guion.json; los recuadros con nombre, en assets/capturas/focos.json (los mide capturar.cjs).
+const ESCENAS = JSON.parse(readFileSync('guion.json', 'utf8')).escenas;
+const FOCOS = JSON.parse(readFileSync('assets/capturas/focos.json', 'utf8'));
+/** Recuadro de la toma, recortado a la pantalla (una tabla larga puede seguir debajo del borde). */
+function recuadro(foco) {
+  if (!foco) return null;
+  const r = typeof foco === 'string' ? FOCOS[foco] : foco;
+  if (!r) throw new Error(`foco desconocido: ${foco}`);
+  const x = Math.max(0, r[0]), y = Math.max(0, r[1]);
+  return [x, y, Math.min(r[2], W - x - 8), Math.min(r[3], H - y - 8)];
+}
 
 /** Cámara: escala y desplazamiento (origen arriba a la izquierda) que centran el recuadro sin dejar bordes vacíos. */
 function camara(foco) {
@@ -39,7 +27,9 @@ function camara(foco) {
   return { s: +s.toFixed(3), x: Math.round(clamp(W / 2 - (fx + fw / 2) * s, W - W * s)), y: Math.round(clamp(H / 2 - (fy + fh / 2) * s, H - H * s)) };
 }
 
-function escena(e, n, total) {
+function escena(e, n, total, voz) {
+  // Tiempos de toma: fracción de la voz, más la pausa inicial.
+  e.tomas = e.tomas.map((t) => ({ ...t, t: +(t.f === 0 ? 0 : PAUSA + t.f * voz).toFixed(2), foco: recuadro(t.foco) }));
   // Las tomas con la misma captura comparten un solo plano; la cámara viaja entre sus focos.
   const planos = [];
   for (const t of e.tomas) {
@@ -79,12 +69,28 @@ function escena(e, n, total) {
     });
   });
 
-  const titulo = e.titulo ? `<div id="${e.id}-titulo" class="titulo"><span>Tutorial · Equipo comercial</span><h1>${e.titulo}</h1></div>` : '';
-  if (e.titulo) {
+  const titulo = e.grupo ? `<div id="${e.id}-titulo" class="titulo"><span>${e.etiqueta}</span><h1>${e.grupo}</h1></div>` : '';
+  // La primera escena ya muestra su título al cuadro 0 (miniatura); las demás partes lo hacen entrar.
+  if (e.grupo && n > 1) tweens.push(`tl.fromTo("#${e.id}-titulo", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 0);`);
+  if (e.grupo) {
     tweens.push(`tl.to("#${e.id}-titulo", { opacity: 0, y: -20, duration: 0.4, ease: "power2.in" }, 3.0);`);
   }
   if (n > 1) tweens.push(`tl.fromTo("#${e.id}-paso", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 0.2);`);
-  tweens.push(`tl.fromTo("#${e.id}-sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, ${PAUSA});`);
+  // Subtítulo por frases, cada una el tiempo proporcional a su largo dentro de la voz.
+  // Frases cortas (menos de 40 letras) se juntan con la siguiente para que se alcancen a leer.
+  const frases = (e.sub ?? e.voz).split(/(?<=[.!?]»?)\s+/).map((x) => x.trim()).filter(Boolean)
+    .reduce((acc, x) => { const u = acc[acc.length - 1]; if (u !== undefined && u.length < 40) acc[acc.length - 1] = `${u} ${x}`; else acc.push(x); return acc; }, []);
+  const largo = frases.reduce((a, x) => a + x.length, 0);
+  let ti = PAUSA;
+  frases.forEach((x, k) => {
+    const d = (x.length / largo) * voz;
+    tweens.push(`tl.fromTo("#${e.id}-sub${k}", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, ${ti.toFixed(2)});`);
+    if (k + 1 < frases.length) tweens.push(`tl.to("#${e.id}-sub${k}", { opacity: 0, duration: 0.2 }, ${(ti + d - 0.2).toFixed(2)});`);
+    ti += d;
+  });
+  // Si algún recuadro resaltado queda en la franja de abajo, el subtítulo de esta escena va arriba para no taparlo.
+  const tapa = e.tomas.some((t) => { if (!t.foco) return false; const c = camara(t.foco); return t.foco[1] * c.s + c.y > 560 && (t.foco[1] + t.foco[3]) * c.s + c.y > 860; });
+  const subs = frases.map((x, k) => `<div id="${e.id}-sub${k}" class="sub${tapa ? ' arriba' : ''}"><p>${x}</p></div>`).join('');
 
   return `<template>
   <style>
@@ -97,6 +103,7 @@ function escena(e, n, total) {
       background: rgba(8, 14, 28, 0.88); border: 1px solid rgba(63, 195, 255, 0.35); color: #fff; font-size: 28px; font-weight: 700; }
     #root .paso b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #008dc5; font-size: 28px; }
     #root .sub { position: absolute; left: 50%; bottom: 76px; z-index: 20; width: 1480px; margin-left: -740px; text-align: center; }
+    #root .sub.arriba { bottom: auto; top: 150px; }
     #root .sub p { display: inline; padding: 10px 22px; line-height: 1.75; border-radius: 12px; background: rgba(8, 14, 28, 0.9); color: #fff; font-size: 38px; font-weight: 600;
       box-decoration-break: clone; -webkit-box-decoration-break: clone; }
     #root .titulo { position: absolute; left: 50%; top: 50%; z-index: 30; width: 1300px; margin: -150px 0 0 -650px; padding: 56px 64px; border-radius: 28px; text-align: center;
@@ -108,7 +115,7 @@ function escena(e, n, total) {
     ${html}
     ${titulo}
     <div id="${e.id}-paso" class="paso"><b>${n}</b>${e.paso}</div>
-    <div id="${e.id}-sub" class="sub"><p>${e.texto}</p></div>
+    ${subs}
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
@@ -124,8 +131,8 @@ let t = 0;
 const hosts = [], voces = [];
 ESCENAS.forEach((e, i) => {
   const voz = dur(`assets/voz/${e.id}.mp3`);
-  const total = +(PAUSA + voz + COLA).toFixed(2);
-  writeFileSync(`compositions/${e.id}.html`, escena(e, i + 1, total));
+  const total = +(PAUSA + voz + COLA + (i === ESCENAS.length - 1 ? 1.5 : 0)).toFixed(2);
+  writeFileSync(`compositions/${e.id}.html`, escena(e, i + 1, total, voz));
   hosts.push(`      <div id="${e.id}" data-composition-id="${e.id}" data-composition-src="compositions/${e.id}.html" data-start="${t.toFixed(2)}" data-duration="${total}" data-track-index="1" data-track-kind="graphics" data-width="${W}" data-height="${H}" style="z-index:${i + 1}"></div>`);
   voces.push(`      <audio id="voz-${e.id}" class="clip" src="assets/voz/${e.id}.mp3" data-start="${(t + PAUSA).toFixed(2)}" data-duration="${voz.toFixed(2)}" data-track-index="2" data-volume="1"></audio>`);
   t += total;

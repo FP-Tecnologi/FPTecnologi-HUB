@@ -30,7 +30,7 @@ export function BotonTutorial() {
   );
 }
 
-/** Video tutorial (1 min 20 s, voz y subtítulos) en un <dialog> nativo; también lo abre la bienvenida. */
+/** Video tutorial (unos 6 min en 3 partes, voz y subtítulos; fuente en video/tutorial-crm) en un <dialog> nativo; también lo abre la bienvenida. */
 export function BotonVideo() {
   const dialogo = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);

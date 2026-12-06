@@ -9,6 +9,7 @@
       background: rgba(8, 14, 28, 0.88); border: 1px solid rgba(63, 195, 255, 0.35); color: #fff; font-size: 28px; font-weight: 700; }
     #root .paso b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #008dc5; font-size: 28px; }
     #root .sub { position: absolute; left: 50%; bottom: 76px; z-index: 20; width: 1480px; margin-left: -740px; text-align: center; }
+    #root .sub.arriba { bottom: auto; top: 150px; }
     #root .sub p { display: inline; padding: 10px 22px; line-height: 1.75; border-radius: 12px; background: rgba(8, 14, 28, 0.9); color: #fff; font-size: 38px; font-weight: 600;
       box-decoration-break: clone; -webkit-box-decoration-break: clone; }
     #root .titulo { position: absolute; left: 50%; top: 50%; z-index: 30; width: 1300px; margin: -150px 0 0 -650px; padding: 56px 64px; border-radius: 28px; text-align: center;
@@ -18,29 +19,36 @@
   </style>
   <div id="root" data-composition-id="s02" data-width="1920" data-height="1080">
     
-    <div id="s02-p0" class="clip plano" data-start="0" data-duration="8.11" style="z-index:1">
-      <div id="s02-cam0" class="cam"><div id="s02-d0" class="deriva" style="transform-origin:889px 987.5px">
+    <div id="s02-p0" class="clip plano" data-start="0" data-duration="17.39" style="z-index:1">
+      <div id="s02-cam0" class="cam"><div id="s02-d0" class="deriva" style="transform-origin:1137.5px 984.5px">
         <img id="s02-img0" src="assets/capturas/02-inicio.png" alt="" />
-        <div id="s02-m0-0" class="marco" style="left:374px;top:430px;width:1527px;height:450px"></div><div id="s02-m0-1" class="marco" style="left:374px;top:885px;width:1030px;height:205px"></div>
+        <div id="s02-m0-1" class="marco" style="left:374px;top:423px;width:1527px;height:456px"></div><div id="s02-m0-2" class="marco" style="left:374px;top:887px;width:1527px;height:195px"></div>
       </div></div>
     </div>
-    
+    <div id="s02-titulo" class="titulo"><span>Parte 1</span><h1>Parte 1 · Tu día en el CRM</h1></div>
     <div id="s02-paso" class="paso"><b>2</b>Inicio</div>
-    <div id="s02-sub" class="sub"><p>Inicio te muestra tu seguimiento: lo vencido, lo de hoy, los cierres cercanos y tu meta del mes.</p></div>
+    <div id="s02-sub0" class="sub arriba"><p>Parte 1: tu día en el CRM. Inicio es tu tablero del día.</p></div><div id="s02-sub1" class="sub arriba"><p>En Seguimiento ves lo vencido, lo de hoy y los cierres de los próximos 7 días; toca cualquiera para abrirlo.</p></div><div id="s02-sub2" class="sub arriba"><p>Más abajo, el avance de tu meta del mes en cada marca.</p></div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s02-img0", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power1.out" }, 0);
-    tl.fromTo("#s02-d0", { scale: 1 }, { scale: 1.03, duration: 8.11, ease: "none" }, 0);
+    tl.fromTo("#s02-d0", { scale: 1 }, { scale: 1.03, duration: 17.39, ease: "none" }, 0);
     tl.set("#s02-cam0", { scale: 1, x: 0, y: 0 }, 0);
     tl.to("#s02-cam0", { scale: 1, x: 0, y: 0, duration: 1.1, ease: "power2.inOut" }, 0.25);
-    tl.fromTo("#s02-m0-0", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, 1.15);
-    tl.to("#s02-m0-0", { opacity: 0, duration: 0.3 }, 4.25);
-    tl.to("#s02-cam0", { scale: 1.179, x: -88, y: -193, duration: 1.1, ease: "power2.inOut" }, 4.60);
-    tl.fromTo("#s02-m0-1", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, 5.50);
-    tl.to("#s02-m0-1", { opacity: 0, duration: 0.3 }, 7.76);
+    tl.to("#s02-cam0", { scale: 1, x: 0, y: 0, duration: 1.1, ease: "power2.inOut" }, 4.44);
+    tl.fromTo("#s02-m0-1", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, 5.34);
+    tl.to("#s02-m0-1", { opacity: 0, duration: 0.3 }, 12.26);
+    tl.to("#s02-cam0", { scale: 1, x: 0, y: 0, duration: 1.1, ease: "power2.inOut" }, 12.61);
+    tl.fromTo("#s02-m0-2", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, 13.51);
+    tl.to("#s02-m0-2", { opacity: 0, duration: 0.3 }, 17.04);
+    tl.fromTo("#s02-titulo", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 0);
+    tl.to("#s02-titulo", { opacity: 0, y: -20, duration: 0.4, ease: "power2.in" }, 3.0);
     tl.fromTo("#s02-paso", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 0.2);
-    tl.fromTo("#s02-sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.35);
+    tl.fromTo("#s02-sub0", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.35);
+    tl.to("#s02-sub0", { opacity: 0, duration: 0.2 }, 4.35);
+    tl.fromTo("#s02-sub1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 4.55);
+    tl.to("#s02-sub1", { opacity: 0, duration: 0.2 }, 12.45);
+    tl.fromTo("#s02-sub2", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 12.65);
     window.__timelines["s02"] = tl;
   </script>
 </template>
