@@ -249,9 +249,12 @@ export function CrmEmpresas() {
         <Modal ancho={760} titulo={editE === 'nueva' ? (padreDeNueva ? `Nueva sede de ${padreDeNueva.razonSocial}` : 'Nueva empresa') : editE.razonSocial} onClose={() => setEditE(null)}>
           <form className="ax-card__body" style={{ paddingTop: 0, display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-3)' }} onSubmit={guardarE}>
             {modalErr && <Alerta>{modalErr}</Alerta>}
-            {campo(fe, setFe as never, 'razonSocial', fe.empresaPadreId ? 'Nombre de la sede o subempresa *' : 'Razón social *', { maxLength: 160, placeholder: fe.empresaPadreId ? 'Ej. Sede Arequipa' : undefined })}
-            <div style={fila}>{campo(fe, setFe as never, 'ruc', fe.empresaPadreId ? 'RUC (si es distinto al de la principal)' : 'RUC', { inputMode: 'numeric', maxLength: 11 })}{campo(fe, setFe as never, 'rubro', 'Rubro', { maxLength: 80, placeholder: 'Ej. Educación, Minería' })}</div>
-            <BotonConsulta numero={fe.ruc} onRuc={(d) => setFe((v) => ({ ...v, razonSocial: v.empresaPadreId && v.razonSocial ? v.razonSocial : d.razonSocial, direccion: v.direccion || d.direccion || '' }))} />
+            {/* Primero el número: al completar un RUC (11) o un DNI (8) se buscan solos el nombre y la dirección. */}
+            <div style={fila}>{campo(fe, setFe as never, 'ruc', fe.empresaPadreId ? 'RUC o DNI (si es distinto al de la principal)' : 'RUC o DNI', { inputMode: 'numeric', maxLength: 11, placeholder: 'RUC (11 dígitos) o DNI (8)', onChange: (e) => setFe({ ...fe, ruc: e.target.value.replace(/\D/g, '') }) })}{campo(fe, setFe as never, 'rubro', 'Rubro', { maxLength: 80, placeholder: 'Ej. Educación, Minería' })}</div>
+            <BotonConsulta auto numero={fe.ruc}
+              onRuc={(d) => setFe((v) => ({ ...v, razonSocial: v.empresaPadreId && v.razonSocial ? v.razonSocial : d.razonSocial, direccion: v.direccion || d.direccion || '' }))}
+              onDni={(d) => setFe((v) => ({ ...v, razonSocial: v.empresaPadreId && v.razonSocial ? v.razonSocial : d.nombreCompleto }))} />
+            {campo(fe, setFe as never, 'razonSocial', fe.empresaPadreId ? 'Nombre de la sede o subempresa *' : 'Razón social o nombre *', { maxLength: 160, placeholder: fe.empresaPadreId ? 'Ej. Sede Arequipa' : undefined })}
             <div style={fila}>{campo(fe, setFe as never, 'telefono', 'Teléfono', { maxLength: 40 })}{campo(fe, setFe as never, 'web', 'Web', { maxLength: 200 })}</div>
             {campo(fe, setFe as never, 'direccion', 'Dirección', { maxLength: 200 })}
             <div className="ax-field"><label className="ax-label" htmlFor="crm-padre">Es sede o subempresa de</label>
@@ -314,9 +317,11 @@ export function CrmEmpresas() {
         <Modal titulo={editC === 'nuevo' ? 'Nuevo contacto' : `Editar ${editC.nombre}`} onClose={() => setEditC(null)}>
           <form className="ax-card__body" style={{ paddingTop: 0, display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-3)' }} onSubmit={guardarC}>
             {modalErr && <Alerta>{modalErr}</Alerta>}
+            {/* Primero el DNI: al completar los 8 dígitos se busca solo el nombre en RENIEC. */}
+            {campo(fc, setFc as never, 'documento', 'DNI o RUC', { maxLength: 15, inputMode: 'numeric', placeholder: 'DNI (8 dígitos)' })}
+            <BotonConsulta auto numero={fc.documento} onDni={(d) => setFc((v) => ({ ...v, nombre: d.nombreCompleto }))} />
             <div style={fila}>{campo(fc, setFc as never, 'nombre', 'Nombre *', { maxLength: 160 })}{campo(fc, setFc as never, 'cargo', 'Cargo', { maxLength: 80 })}</div>
-            <div style={fila}>{campo(fc, setFc as never, 'email', 'Correo', { type: 'email', maxLength: 120 })}{campo(fc, setFc as never, 'celular', 'Celular', { maxLength: 30 })}{campo(fc, setFc as never, 'documento', 'DNI / RUC', { maxLength: 15 })}</div>
-            <BotonConsulta numero={fc.documento} onDni={(d) => setFc((v) => ({ ...v, nombre: d.nombreCompleto }))} />
+            <div style={fila}>{campo(fc, setFc as never, 'email', 'Correo', { type: 'email', maxLength: 120 })}{campo(fc, setFc as never, 'celular', 'Celular', { maxLength: 30 })}</div>
             <div className="ax-field"><label className="ax-label" htmlFor="crm-cemp">Empresa o sede</label>
               <Select id="crm-cemp" className="ax-select" value={fc.empresaId} onChange={(e) => setFc({ ...fc, empresaId: e.target.value })}>
                 <option value="">Sin empresa</option>{todas.map((e) => <option key={e.id} value={e.id}>{nombreCompleto(e)}</option>)}

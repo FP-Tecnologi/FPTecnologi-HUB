@@ -791,9 +791,9 @@ export function NuevaOportunidad({ onClose, onCreada }: { onClose: () => void; o
           </div>
         ) : (
           <div style={fila}>
-            <div className="ax-field"><label className="ax-label" htmlFor="no-emp">Empresa</label><input id="no-emp" className="ax-input" maxLength={160} value={f.empresa} onChange={set('empresa')} /></div>
             <div className="ax-field"><label className="ax-label" htmlFor="no-ruc">RUC</label><input id="no-ruc" className="ax-input" inputMode="numeric" maxLength={11} value={f.ruc} onChange={(e) => setF({ ...f, ruc: e.target.value.replace(/\D/g, '') })} /></div>
-            <BotonConsulta numero={f.ruc} onRuc={(d) => setF((v) => ({ ...v, empresa: d.razonSocial }))} />
+            <div className="ax-field"><label className="ax-label" htmlFor="no-emp">Empresa</label><input id="no-emp" className="ax-input" maxLength={160} value={f.empresa} onChange={set('empresa')} /></div>
+            <BotonConsulta auto numero={f.ruc} onRuc={(d) => setF((v) => ({ ...v, empresa: d.razonSocial }))} />
           </div>
         )}
         {contactoSel ? (
