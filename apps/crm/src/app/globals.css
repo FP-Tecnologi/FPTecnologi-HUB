@@ -66,3 +66,7 @@
 /* Chat de la web: bandeja y conversación lado a lado; apiladas cuando no hay ancho (celular, tablet con menú). */
 .crm-chat { display: grid; grid-template-columns: minmax(280px, 1fr) 2fr; gap: var(--ax-space-4); }
 @media (max-width: 1099.98px) { .crm-chat { grid-template-columns: 1fr; } .crm-chat > section:first-child { height: auto !important; max-height: 360px; } }
+
+/* Video tutorial: <dialog> centrado con fondo oscuro. */
+.crm-video { margin: auto; }
+.crm-video::backdrop { background: rgb(0 0 0 / .7); }

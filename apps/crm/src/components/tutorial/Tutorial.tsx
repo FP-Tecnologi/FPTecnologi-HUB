@@ -13,6 +13,7 @@ import { Icon } from '@/components/Icon';
 import { TUTORIALES, type Paso } from './pasos';
 
 const EVENTO = 'crm:tutorial';
+const EVENTO_VIDEO = 'crm:video';
 const BIENVENIDA = 'crm:bienvenida';
 const clave = (ruta: string) => `crm:tutorial:${ruta}`;
 
@@ -26,6 +27,32 @@ export function BotonTutorial() {
     <button type="button" data-tutorial="abrir" className="ax-btn ax-btn--secondary ax-btn--sm" onClick={() => window.dispatchEvent(new Event(EVENTO))}>
       Tutorial
     </button>
+  );
+}
+
+/** Video tutorial (1 min 20 s, voz y subtítulos) en un <dialog> nativo; también lo abre la bienvenida. */
+export function BotonVideo() {
+  const dialogo = useRef<HTMLDialogElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const abrir = () => { dialogo.current?.showModal(); void video.current?.play().catch(() => {}); };
+    window.addEventListener(EVENTO_VIDEO, abrir);
+    return () => window.removeEventListener(EVENTO_VIDEO, abrir);
+  }, []);
+  return (
+    <>
+      <button type="button" className="ax-btn ax-btn--secondary ax-btn--sm" onClick={() => window.dispatchEvent(new Event(EVENTO_VIDEO))}>
+        Video
+      </button>
+      <dialog ref={dialogo} className="crm-video" aria-label="Video tutorial del CRM" onClose={() => video.current?.pause()}
+        onClick={(e) => { if (e.target === e.currentTarget) dialogo.current?.close(); }}
+        style={{ width: 'min(960px, 94vw)', padding: 0, border: 0, borderRadius: 'var(--ax-radius-xl)', background: '#000', overflow: 'hidden' }}>
+        <video ref={video} src="/tutorial/tutorial-crm.mp4" poster="/tutorial/tutorial-crm.jpg" controls playsInline preload="none" style={{ display: 'block', width: '100%' }} />
+        <form method="dialog" style={{ position: 'absolute', top: 8, right: 8 }}>
+          <button className="ax-btn ax-btn--secondary ax-btn--sm" aria-label="Cerrar video">Cerrar</button>
+        </form>
+      </dialog>
+    </>
   );
 }
 
@@ -81,10 +108,13 @@ function Bienvenida({ nombre, onEmpezar, onCerrar }: { nombre: string; onEmpezar
           </ul>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button type="button" className="ax-btn ax-btn--ghost" onClick={onCerrar}>Ahora no</button>
-            <button type="button" className="ax-btn ax-btn--primary ax-btn--lg" onClick={onEmpezar}>Hacer el recorrido (1 min)</button>
+            <span className="flex flex-wrap gap-2">
+              <button type="button" className="ax-btn ax-btn--secondary ax-btn--lg" onClick={() => { onCerrar(); window.dispatchEvent(new Event(EVENTO_VIDEO)); }}>Ver el video</button>
+              <button type="button" className="ax-btn ax-btn--primary ax-btn--lg" onClick={onEmpezar}>Hacer el recorrido (1 min)</button>
+            </span>
           </div>
           <p style={{ fontSize: 'var(--ax-text-xs)', color: 'var(--ax-text-subtle)' }}>
-            Puedes repetirlo cuando quieras con el botón «Tutorial» de arriba. Cada módulo tiene el suyo.
+            Puedes repetirlo cuando quieras con los botones «Tutorial» y «Video» de arriba. Cada módulo tiene el suyo.
           </p>
         </div>
       </div>

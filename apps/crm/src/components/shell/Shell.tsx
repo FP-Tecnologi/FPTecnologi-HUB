@@ -18,7 +18,7 @@ import { Avatar } from '@/components/Avatar';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useFocusTrap } from '@/hooks/useFocusTrap';
 import { Campana } from '@/components/shell/Campana';
-import { BotonTutorial, Tutorial } from '@/components/tutorial/Tutorial';
+import { BotonTutorial, BotonVideo, Tutorial } from '@/components/tutorial/Tutorial';
 
 /** Menú del CRM. Para agregar una pantalla: su ruta aquí (con barra final) y un ícono de components/Icon.tsx. */
 const MENU: { seccion: string; items: { href: string; titulo: string; icono: string; roles?: string[]; asesorChat?: true }[] }[] = [
@@ -182,6 +182,7 @@ function Header({ onMenu, apariencia }: { onMenu: () => void; apariencia: Return
       </button>
       <span className="ax-header__spacer"></span>
       <BotonTutorial />
+      <BotonVideo />
       <Campana />
       <button type="button" className="ax-theme-toggle ax-icon-btn" onClick={apariencia.alternarTema} aria-pressed={apariencia.oscuro} aria-label="Modo oscuro">
         {apariencia.oscuro ? SOL : LUNA}
