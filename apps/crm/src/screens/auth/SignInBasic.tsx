@@ -11,6 +11,10 @@ import {
 } from './authShared';
 import { useAuth, ApiError } from '@/lib/auth';
 import { tokenStore } from '@/lib/api';
+import { Briefcase, CalendarClock, Filter, FolderOpen } from 'lucide-react';
+
+// Ilustración del panel: forma de embudo, sin datos reales.
+const ETAPAS = [['Prospecto', 100], ['Propuesta', 72], ['Negociación', 48], ['Ganada', 30]] as const;
 
 // Términos y privacidad: los de la web pública (fptecnologi.com), no una copia dentro del dashboard.
 const WEB = (process.env.NEXT_PUBLIC_WEB_PUBLICA_URL ?? 'https://fptecnologi.com').replace(/\/$/, '');
@@ -79,13 +83,16 @@ function SignInBasicInner() {
       <div className="crm-login">
       <main className="crm-login__form" id="ax-main">
         <div style={{ inlineSize: '100%', maxInlineSize: 420, display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-5)' }}>
-          <BrandInline />
+          <div className="crm-login__marca">
+            <BrandInline logoWidth={140} />
+            <span className="crm-login__sello"><Briefcase aria-hidden="true" />CRM Comercial</span>
+          </div>
 
           <section role="region" aria-label="Iniciar sesión en el CRM">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-5)' }}>
               <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-1)' }}>
-                <h1 style={{ margin: 0, fontFamily: 'var(--ax-font-display)', fontSize: 'var(--ax-text-3xl, 2rem)', fontWeight: 'var(--ax-weight-semibold)', color: 'var(--ax-text-strong)', letterSpacing: '-.015em' }}>Iniciar sesión</h1>
-                <p style={{ margin: 0, fontSize: 'var(--ax-text-sm)', color: 'var(--ax-text-muted)' }}>CRM comercial — usa la misma cuenta del dashboard.</p>
+                <h1 style={{ margin: 0, fontFamily: 'var(--ax-font-display)', fontSize: 'var(--ax-text-2xl, 1.75rem)', fontWeight: 'var(--ax-weight-semibold)', color: 'var(--ax-text-strong)', letterSpacing: '-.015em' }}>Iniciar sesión</h1>
+                <p style={{ margin: 0, fontSize: 'var(--ax-text-sm)', color: 'var(--ax-text-muted)' }}>Entra al espacio del equipo comercial con tu cuenta del dashboard.</p>
               </header>
 
               {claveActualizada && !error && (
@@ -148,12 +155,19 @@ function SignInBasicInner() {
       </main>
 
       <aside className="crm-login__hero" aria-hidden="true">
-        <span className="crm-login__crm">CRM</span>
-        <p className="crm-login__lema">Comercial · FPTecnologi</p>
+        <span className="crm-login__etiqueta"><Briefcase />CRM Comercial · FPTecnologi</span>
+        <p className="crm-login__titulo">Todas tus ventas, en un solo lugar.</p>
+        <p className="crm-login__texto">Clientes, oportunidades y seguimiento de cada marca que atiendes, listos para tu día.</p>
+        <div className="crm-login__embudo">
+          <span className="crm-login__embudo-tit">Tu embudo de ventas</span>
+          {ETAPAS.map(([n, w]) => (
+            <div key={n} className="crm-login__etapa"><span>{n}</span><i style={{ inlineSize: `${w}%` }} /></div>
+          ))}
+        </div>
         <ul className="crm-login__puntos">
-          <li>Embudo y oportunidades de todas tus marcas</li>
-          <li>Agenda con recordatorios de reuniones y tareas</li>
-          <li>Material de venta, folletos y tarjeta digital</li>
+          <li><Filter />Embudo y oportunidades de todas tus marcas</li>
+          <li><CalendarClock />Agenda con recordatorios de reuniones y tareas</li>
+          <li><FolderOpen />Material de venta, folletos y tarjeta digital</li>
         </ul>
       </aside>
       </div>
