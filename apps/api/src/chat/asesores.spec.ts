@@ -32,7 +32,8 @@ describe('asesores', () => {
 describe('bandeja del chat en el CRM', () => {
   const crm = (perfiles: { marcaId: string }[]) => {
     const findMany = vi.fn(async () => perfiles.map((p) => ({ ...p, marca: { nombre: p.marcaId.toUpperCase() } })));
-    const chat = new ChatService({ chatAsesor: { findMany }, chatConversacion: { findMany: vi.fn(async () => []) } } as never, {} as never);
+    const marca = { findMany: vi.fn(async ({ where }: { where: { id: { in: string[] } } }) => where.id.in.map((id) => ({ id, nombre: id.toUpperCase() }))) };
+    const chat = new ChatService({ chatAsesor: { findMany }, marca, chatConversacion: { findMany: vi.fn(async () => []) } } as never, {} as never);
     return { ctrl: new ChatCrmController(chat), findMany };
   };
   const u = { sub: 'u1', email: 'x@x.pe', marcas: [{ marcaId: 'm1', rol: 'comercial' }, { marcaId: 'm2', rol: 'comercial' }] };
@@ -46,5 +47,11 @@ describe('bandeja del chat en el CRM', () => {
     const { ctrl, findMany } = crm([{ marcaId: 'm2' }]);
     expect(await ctrl.marcas(u)).toEqual([{ marcaId: 'm2', nombre: 'M2' }]);
     expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { marcaId: { in: ['m1', 'm2'] }, usuarioId: 'u1', activo: true } }));
+  });
+
+  it('el administrador de la marca ve su chat sin perfil de asesor', async () => {
+    const admin = { ...u, marcas: [{ marcaId: 'm1', rol: 'admin' }, { marcaId: 'm2', rol: 'comercial' }] };
+    expect(await crm([]).ctrl.marcas(admin)).toEqual([{ marcaId: 'm1', nombre: 'M1' }]);
+    await expect(crm([]).ctrl.conversacion('m2', 'c1', admin)).rejects.toThrow('No atiendes');
   });
 });

@@ -19,7 +19,7 @@ vienen de la **API central** (`NEXT_PUBLIC_API_URL`) con la misma cuenta del das
 - **CORS:** la API acepta el origen `CRM_ORIGIN` (en local, `http://localhost:3010`).
 - **RUC y DNI:** `components/ConsultaDocumento.tsx` (`BotonConsulta`) trae datos de SUNAT/RENIEC solo cuando el comercial pulsa el botón (tope mensual del proveedor; API `DECOLECTA_TOKEN`).
 - **Calendario:** «Ver en mi calendario» en la Agenda (`components/SuscribirCalendario.tsx`) suscribe el .ics privado de la API (`GET /crm/global/calendario` da el token; `/public/crm/calendario/<token>.ics`).
-- **Chat de la web:** `/chat/` (`screens/pages/chat/ChatWeb.tsx`, copia de la bandeja del dashboard sobre `/crm/chat/*`). El menú lo muestra solo si `GET /crm/chat/marcas` trae alguna marca, es decir, si el usuario tiene un perfil `ChatAsesor` activo vinculado (se asigna en el dashboard). Cada conversación se abre con el `x-marca-id` de su marca.
+- **Chat de la web:** `/chat/` (`screens/pages/chat/ChatWeb.tsx`, copia de la bandeja del dashboard sobre `/crm/chat/*`). El menú lo muestra solo si `GET /crm/chat/marcas` trae alguna marca: las de su perfil `ChatAsesor` activo (se asigna en el dashboard) y las marcas donde es `admin`. Cada conversación se abre con el `x-marca-id` de su marca.
 - **Comerciales** (`/comerciales`: super admin con `/usuarios/global`; jefe comercial y admin de marca con `/equipo-comercial`, con límites en la API) y **Mi perfil** (`/perfil`, `GET/PATCH /usuarios/me`).
 - **Tutorial guiado** (`components/tutorial/`): pasos por ruta en `pasos.ts`; se abre solo la primera vez en cada módulo y con el botón
   «Tutorial» de la cabecera. La primera vez en el CRM, Inicio muestra antes una bienvenida con el nombre (`crm:bienvenida`); en los textos `{nombre}` se

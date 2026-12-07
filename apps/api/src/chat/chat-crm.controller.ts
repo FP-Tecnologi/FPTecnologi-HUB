@@ -8,19 +8,21 @@ import type { AuthenticatedUser } from '../auth/types/authenticated-user.js';
 
 /**
  * CRM: bandeja del chat de la web para los comerciales que la marca asignó como asesores del chat (perfil `ChatAsesor`
- * vinculado a su usuario). El rol de la marca no basta: sin perfil activo no ven nada. La lista junta todas sus marcas;
+ * vinculado a su usuario) y para los administradores de cada marca, que siempre la ven. Los demás roles sin perfil activo no ven nada. La lista junta todas sus marcas;
  * abrir, retomar, responder o cerrar una conversación va con el `x-marca-id` de esa conversación (MarcaRolGuard).
  */
+const adminDe = (u: AuthenticatedUser) => u.marcas.filter((m) => m.rol === 'admin').map((m) => m.marcaId);
+
 @Controller('crm/chat')
 export class ChatCrmController {
   constructor(private readonly chat: ChatService) {}
 
   private misMarcas(u: AuthenticatedUser) {
-    return this.chat.marcasAsesor(u.sub, u.marcas.map((m) => m.marcaId));
+    return this.chat.marcasAsesor(u.sub, u.marcas.map((m) => m.marcaId), adminDe(u));
   }
 
   private async asegurar(marcaId: string, u: AuthenticatedUser) {
-    const marcas = await this.chat.marcasAsesor(u.sub, [marcaId]);
+    const marcas = await this.chat.marcasAsesor(u.sub, [marcaId], adminDe(u).filter((id) => id === marcaId));
     if (!marcas.length) throw new ForbiddenException('No atiendes el chat de la web de esta marca');
   }
 

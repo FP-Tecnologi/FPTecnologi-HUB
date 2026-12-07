@@ -39,7 +39,7 @@ const MENU: { seccion: string; items: { href: string; titulo: string; icono: str
       { href: '/cotizaciones/', titulo: 'Cotizaciones', icono: 'article', roles: ['comercial', 'jefe_comercial', 'admin'] },
       { href: '/presupuestos/', titulo: 'Presupuestos', icono: 'files', roles: ['comercial', 'jefe_comercial', 'admin'] },
       { href: '/agenda/', titulo: 'Agenda', icono: 'book', roles: ['comercial', 'jefe_comercial', 'admin'] },
-      // Solo quien la marca asignó como asesor del chat de su web (perfil vinculado a su usuario).
+      // Quien la marca asignó como asesor del chat de su web y los administradores de la marca.
       { href: '/chat/', titulo: 'Chat de la web', icono: 'messages', asesorChat: true },
       { href: '/reportes/', titulo: 'Reportes', icono: 'article' },
     ],

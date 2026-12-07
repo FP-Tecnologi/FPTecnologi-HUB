@@ -66,13 +66,19 @@ export class ChatService {
   // ------------------------------------------------------- dashboard (bandeja)
 
   /** Marcas donde el usuario atiende el chat de la web (perfil de asesor activo vinculado a él), entre las suyas. */
-  async marcasAsesor(usuarioId: string, marcas: string[]) {
+  /** Marcas cuyo chat atiende el usuario en el CRM: las de su perfil de asesor activo y, siempre, las que administra (`adminDe`). */
+  async marcasAsesor(usuarioId: string, marcas: string[], adminDe: string[] = []) {
     if (!marcas.length) return [];
-    const rows = await this.prisma.chatAsesor.findMany({
-      where: { marcaId: { in: marcas }, usuarioId, activo: true },
-      select: { marcaId: true, marca: { select: { nombre: true } } },
-    });
-    return rows.map((r) => ({ marcaId: r.marcaId, nombre: r.marca.nombre }));
+    const [rows, admin] = await Promise.all([
+      this.prisma.chatAsesor.findMany({
+        where: { marcaId: { in: marcas }, usuarioId, activo: true },
+        select: { marcaId: true, marca: { select: { nombre: true } } },
+      }),
+      adminDe.length ? this.prisma.marca.findMany({ where: { id: { in: adminDe } }, select: { id: true, nombre: true } }) : [],
+    ]);
+    const porMarca = new Map(rows.map((r) => [r.marcaId, r.marca.nombre]));
+    for (const m of admin) porMarca.set(m.id, m.nombre);
+    return [...porMarca].map(([marcaId, nombre]) => ({ marcaId, nombre }));
   }
 
   /** Una marca (dashboard) o varias (bandeja del asesor en el CRM). */
