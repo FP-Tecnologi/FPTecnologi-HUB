@@ -63,7 +63,7 @@ Prisma (en `apps/api`, requiere `.env` con `DATABASE_URL`; ver `.env.example`):
   push main; volver a develop). No preguntar antes. Si algo no está bien, no pasa a `main`.
 - **Repos espejo**: el HUB (este, `FP-Tecnologi/FPTecnologi-HUB`) tiene TODO (API, dashboard, webs). Cada web pública tiene además un
   repo espejo con **solo esa web en su raíz**: `apps/web-fptecnologi` → `fptecnologi-web`, `apps/fimav-web` → `fimav-peru` (privado),
-  `apps/quamtu-web` → `quamtu-web` (privado), `apps/kelqa-web` → `kelqa-web`, `apps/imaninki-web` → `imaninki-web`, `apps/imc-web` → `imc-web` (privado), `apps/crm` → `crm` (público; CRM comercial, no es web pública). Cada vez que un cambio toque una de esas apps, tras subir a `develop` y `main` del
+  `apps/quamtu-web` → `quamtu-web` (público), `apps/kelqa-web` → `kelqa-web`, `apps/imaninki-web` → `imaninki-web`, `apps/imc-web` → `imc-web` (privado), `apps/crm` → `crm` (público; CRM comercial, no es web pública). Cada vez que un cambio toque una de esas apps, tras subir a `develop` y `main` del
   HUB, publicar su espejo (main y develop del repo quedan iguales): `TMPDIR=/tmp bash scripts/publicar-snapshot.sh` (fptecnologi),
   `... publicar-snapshot.sh fimav-web fimav-peru Fimav`, `... publicar-snapshot.sh quamtu-web quamtu-web Quamtu`, `... publicar-snapshot.sh kelqa-web kelqa-web Kelqa`, `... publicar-snapshot.sh imaninki-web imaninki-web Imaninki`, `... publicar-snapshot.sh imc-web imc-web "Company IMC"`, `... publicar-snapshot.sh crm crm CRM`. Nunca editar a mano
   esos repos. El script no crea repos: deben existir y la cuenta de git debe poder escribir en ellos.
