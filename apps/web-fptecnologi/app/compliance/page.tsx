@@ -61,9 +61,14 @@ export default async function CompliancePage() {
                     {c.parrafos.map((p) => <p key={p}>{p}</p>)}
                   </div>
                 ))}
-                <a href={DELL_TERMINOS.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline">
-                  <ExternalLink className="h-4 w-4" /> Ver los Términos y Condiciones completos de Dell Technologies
-                </a>
+                <div className="flex flex-col gap-2">
+                  <a href={DELL_TERMINOS.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline">
+                    <ExternalLink className="h-4 w-4" /> Ver los Términos y Condiciones completos de Dell Technologies
+                  </a>
+                  <a href={DELL_TERMINOS.codigoConducta} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline">
+                    <ExternalLink className="h-4 w-4" /> Código de conducta para Partners de Dell Technologies (PDF)
+                  </a>
+                </div>
               </div>
             </section>
             {docs.length > 0 && (

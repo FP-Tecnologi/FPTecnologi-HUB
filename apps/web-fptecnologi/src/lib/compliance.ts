@@ -87,6 +87,7 @@ export const COMPLIANCE_MD = COMPLIANCE.map((c) =>
  */
 export const DELL_TERMINOS = {
   url: 'https://www.delltechnologies.com/partner/es-pe/partner/terms-and-conditions.htm#LatesVersion',
+  codigoConducta: 'https://www.delltechnologies.com/assetlink/doc/es-pe/dell-technologies-partner-code-of-conduct-es-mx-dl1kayc-original.pdf',
   clausulas: [
     {
       titulo: '7.1 Conducta comercial',

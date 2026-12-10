@@ -199,7 +199,7 @@ LIBRO DE RECLAMACIONES (reclamaciones): Ley 29571, consulta por código y docume
     {
       id: 'documentos',
       claves: ['compliance', 'etica', 'anticorrupcion', 'conducta', 'cumplimiento', 'catalogo', 'catalogos', 'brochure', 'pdf', 'folleto', 'blog', 'articulo', 'noticias', 'privacidad', 'terminos', 'condiciones', 'datos personales'],
-      texto: `COMPLIANCE (compliance): ${compliance.hero.descripcion} Secciones: ${seccionesCompliance.join(', ')}. Documentos: ${compliance.documentos.items.map((d) => d.titulo).join('; ')}.
+      texto: `COMPLIANCE (compliance): ${compliance.hero.descripcion} Secciones: ${[...seccionesCompliance, 'Términos de Dell Technologies para partners (cláusulas 7.1 conducta comercial, 7.2 leyes anticorrupción y 7.3.C sanciones, más enlace al Código de conducta para Partners de Dell)'].join(', ')}. Documentos: ${compliance.documentos.items.map((d) => d.titulo).join('; ')}.
 CATÁLOGOS PDF (catalogos): ${catalogos.lista.items.map((c) => c.titulo).join(', ')}.
 ${blog}
 LEGALES: ${legal.map((d) => `${d.titulo} ${d.destacado} (/legal/${d.slug})`).join('; ')}.`,
