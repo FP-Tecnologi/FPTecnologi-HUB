@@ -1,8 +1,9 @@
-import { Download } from 'lucide-react';
+import { Download, ExternalLink } from 'lucide-react';
 import { PageHero } from '@/components/site/PageHero';
 import { LegalLayout } from '@/components/site/LegalLayout';
 import { Footer } from '@/components/home/Footer';
 import { seccionesDeMarkdown } from '@/lib/legal';
+import { DELL_TERMINOS } from '@/lib/compliance';
 import { getPagina, urlArchivo } from '@/lib/paginasContenido';
 import { metaSeo } from '@/lib/seo';
 
@@ -17,7 +18,7 @@ export default async function CompliancePage() {
   const c = await getPagina('compliance');
   const secciones = seccionesDeMarkdown(c.contenido.texto);
   const docs = c.documentos.items.filter((d) => d.titulo && d.archivo);
-  const indice = [...secciones.map(({ id, titulo }) => ({ id, titulo })), ...(docs.length ? [{ id: 'documentos', titulo: 'Documentos para descargar' }] : [])];
+  const indice = [...secciones.map(({ id, titulo }) => ({ id, titulo })), { id: 'dell', titulo: 'Términos de Dell Technologies' }, ...(docs.length ? [{ id: 'documentos', titulo: 'Documentos para descargar' }] : [])];
   return (
     <>
       <PageHero
@@ -44,6 +45,27 @@ export default async function CompliancePage() {
                 </div>
               </section>
             ))}
+            <section id="dell" className="scroll-mt-28">
+              <h2 className="flex items-baseline gap-3 font-display text-xl font-bold text-ink sm:text-2xl">
+                <span className="title-shimmer-light text-base">{String(secciones.length + 1).padStart(2, '0')}</span>
+                Términos de Dell Technologies para partners
+              </h2>
+              <div className="mt-3 space-y-5 border-l-2 border-brand-primary/15 pl-5 text-[15px] leading-relaxed text-ink/70">
+                <p>
+                  Como partner de Dell Technologies, cumplimos los Términos y Condiciones de su programa de partners de canal (MCLA). Reproducimos las cláusulas de conducta,
+                  anticorrupción y sanciones que nos aplican, donde “Usted” se refiere al partner.
+                </p>
+                {DELL_TERMINOS.clausulas.map((c) => (
+                  <div key={c.titulo} className="space-y-2">
+                    <h3 className="font-display text-base font-bold text-ink">{c.titulo}</h3>
+                    {c.parrafos.map((p) => <p key={p}>{p}</p>)}
+                  </div>
+                ))}
+                <a href={DELL_TERMINOS.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 hover:underline">
+                  <ExternalLink className="h-4 w-4" /> Ver los Términos y Condiciones completos de Dell Technologies
+                </a>
+              </div>
+            </section>
             {docs.length > 0 && (
               <section id="documentos" className="scroll-mt-28">
                 <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">Documentos para descargar</h2>
