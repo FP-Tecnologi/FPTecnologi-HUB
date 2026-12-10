@@ -5,7 +5,7 @@ import { SITIO } from '@/lib/seo';
 export const dynamic = 'force-static';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const rutas = ['/', '/equipos', '/lineas-turing', '/configuraciones', '/empresas', '/cotizar', '/blog', '/tickets', '/libro-de-reclamaciones'];
+  const rutas = ['/', '/equipos', '/lineas-turing', '/configuraciones', '/empresas', '/cotizar', '/blog', '/tickets', '/libro-de-reclamaciones', '/legal/privacidad', '/legal/terminos', '/legal/cookies'];
   const articulos = await getArticulos();
   return [
     ...rutas.map((r) => ({ url: `${SITIO}${r === '/' ? r : `${r}/`}`, changeFrequency: r === '/' ? 'weekly' as const : 'monthly' as const, priority: r === '/' ? 1 : r === '/equipos' ? 0.8 : 0.4 })),

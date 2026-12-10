@@ -8,7 +8,7 @@
  */
 import { contacto } from './contenido';
 
-export const LEGAL_SLUGS = ["privacidad","terminos","devoluciones"] as const;
+export const LEGAL_SLUGS = ["privacidad","terminos","devoluciones","cookies"] as const;
 export type LegalSlug = (typeof LEGAL_SLUGS)[number];
 
 export const LEGAL_DEFAULTS: Record<LegalSlug, { titulo: string; texto: string }> = {
@@ -38,7 +38,7 @@ Usamos tus datos para responder tu solicitud: preparar y enviarte la cotización
 
 ## Banco de datos y consentimiento
 
-De acuerdo con la Ley N.° 29733, Ley de Protección de Datos Personales, y su Reglamento (Decreto Supremo N.° 003-2013-JUS), tus datos se incorporarán a un banco de datos de titularidad de Imaninki una vez que nos des tu consentimiento al enviarlos.
+De acuerdo con la Ley N.° 29733, Ley de Protección de Datos Personales, y su Reglamento (Decreto Supremo N.° 016-2024-JUS), tus datos se incorporarán a un banco de datos de titularidad de Imaninki una vez que nos des tu consentimiento al enviarlos.
 
 ## Por cuánto tiempo los conservamos
 
@@ -123,6 +123,30 @@ Cuando corresponda un reembolso, Imaninki devuelve el monto pagado por el mismo 
 ## Cancelaciones
 
 Una vez realizada la compra, el pedido no puede cancelarse ni modificarse, salvo lo dispuesto en esta política o por ley.`,
+  },
+  cookies: {
+    titulo: "Política de cookies",
+    texto: `Esta política explica qué datos guarda este sitio en tu navegador y para qué, conforme a la Ley N.° 29733, Ley de Protección de Datos Personales, y su Reglamento.
+
+## Qué son las cookies
+
+Las cookies y el almacenamiento local son pequeños archivos o datos que un sitio web guarda en tu navegador para recordar información entre una visita y otra.
+
+## Qué usamos
+
+Usamos únicamente almacenamiento necesario para que el sitio funcione, como recordar si ya cerraste el aviso de WhatsApp. No usamos cookies de publicidad ni herramientas que te sigan en otros sitios. Contamos las visitas de forma anónima, sin cookies.
+
+## Contenido de terceros
+
+Algunas secciones enlazan o incrustan servicios externos, como WhatsApp, mapas de Google o videos de YouTube. Al usarlos, esos proveedores pueden guardar sus propias cookies según sus políticas de privacidad.
+
+## Cómo controlarlas
+
+Puedes borrar o bloquear las cookies y el almacenamiento local desde la configuración de tu navegador. Si lo haces, algunas funciones del sitio pueden dejar de recordar tus preferencias.
+
+## Contacto
+
+Si tienes dudas sobre esta política, escríbenos a {{correo}}.`,
   },
 };
 

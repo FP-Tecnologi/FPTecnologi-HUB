@@ -69,6 +69,7 @@ export const CMS_DEFAULTS = {
     privacidad: LEGAL_DEFAULTS.privacidad,
     terminos: LEGAL_DEFAULTS.terminos,
     devoluciones: LEGAL_DEFAULTS.devoluciones,
+    cookies: LEGAL_DEFAULTS.cookies,
   },
   catalogos: {
     banner: {

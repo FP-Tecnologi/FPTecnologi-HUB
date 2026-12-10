@@ -118,6 +118,7 @@ const LEGALES = base('legal', 'Textos legales', '/legal/privacidad', [
   sec('privacidad', 'Política de privacidad', LEGAL_CAMPOS),
   sec('terminos', 'Términos y condiciones', LEGAL_CAMPOS),
   sec('devoluciones', 'Devoluciones y cambios', LEGAL_CAMPOS),
+  sec('cookies', 'Política de cookies', LEGAL_CAMPOS),
   sec('preguntas-frecuentes', 'Preguntas frecuentes', LEGAL_CAMPOS),
 ]);
 

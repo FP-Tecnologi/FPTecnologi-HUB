@@ -103,6 +103,7 @@ export const CMS_DEFAULTS = {
     privacidad: legalMd('privacidad'),
     terminos: legalMd('terminos'),
     devoluciones: legalMd('devoluciones'),
+    cookies: legalMd('cookies'),
     'preguntas-frecuentes': legalMd('preguntas-frecuentes'),
   },
 };

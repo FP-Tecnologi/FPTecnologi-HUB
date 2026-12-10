@@ -14,6 +14,7 @@ const legales = [
   { href: '/legal/privacidad', texto: 'Política de privacidad' },
   { href: '/legal/terminos', texto: 'Términos y condiciones' },
   { href: '/legal/devoluciones', texto: 'Devoluciones' },
+  { href: '/legal/cookies', texto: 'Política de cookies' },
   { href: '/legal/preguntas-frecuentes', texto: 'Preguntas frecuentes' },
 ];
 

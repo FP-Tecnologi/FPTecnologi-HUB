@@ -3,6 +3,13 @@ import { Icono, Chevrones } from "./ui";
 import { NAV } from "@/lib/datos";
 import type { Empresa } from "@/lib/cms";
 
+const LEGALES = [
+  ["Libro de Reclamaciones", "/libro-de-reclamaciones/"],
+  ["Política de privacidad", "/legal/privacidad/"],
+  ["Términos y condiciones", "/legal/terminos/"],
+  ["Política de cookies", "/legal/cookies/"],
+] as const;
+
 export default function Pie({ empresa }: { empresa: Empresa }) {
   return (
     <footer className="relative overflow-hidden bg-[#232327] text-white">
@@ -30,7 +37,12 @@ export default function Pie({ empresa }: { empresa: Empresa }) {
           </ul>
         </div>
       </div>
-      <div className="relative border-t border-white/10 px-5 py-5 text-center text-sm text-white/50">© 2025 {empresa.nombre} Todos los derechos reservados.</div>
+      <div className="relative border-t border-white/10 px-5 py-5 text-center text-sm text-white/50">
+        <nav aria-label="Legales" className="mb-3 flex flex-wrap justify-center gap-x-5 gap-y-2">
+          {LEGALES.map(([t, h]) => <Enlace key={h} href={h} className="text-white/70 hover:text-naranja">{t}</Enlace>)}
+        </nav>
+        © 2025 {empresa.nombre} Todos los derechos reservados.
+      </div>
     </footer>
   );
 }

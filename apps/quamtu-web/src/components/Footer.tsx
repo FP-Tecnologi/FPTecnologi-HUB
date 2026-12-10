@@ -26,6 +26,9 @@ const COLUMNAS = [
       { href: '/#contacto', texto: 'Contacto' },
       { href: '/tickets', texto: 'Soporte (tickets)' },
       { href: '/libro-de-reclamaciones', texto: 'Libro de Reclamaciones' },
+      { href: '/legal/privacidad', texto: 'Política de privacidad' },
+      { href: '/legal/terminos', texto: 'Términos y condiciones' },
+      { href: '/legal/cookies', texto: 'Política de cookies' },
     ],
   },
 ];

@@ -57,6 +57,7 @@ const LEGALES = base('legal', 'Textos legales', '/legal/privacidad', [
   sec('privacidad', 'Política de privacidad', [T('titulo', 'Título'), { ...TA('texto', 'Texto'), ayuda: 'Párrafos separados por una línea en blanco. «## Título» = subtítulo. Marcadores: {{titular}} (razón social, RUC y domicilio de Admin → Marcas), {{correo}} y {{telefono}}.' } as CampoDe]),
   sec('terminos', 'Términos y condiciones', [T('titulo', 'Título'), TA('texto', 'Texto')]),
   sec('devoluciones', 'Devoluciones y cambios', [T('titulo', 'Título'), TA('texto', 'Texto')]),
+  sec('cookies', 'Política de cookies', [T('titulo', 'Título'), TA('texto', 'Texto')]),
 ]);
 
 const CONTACTO = base('contacto', 'Contacto', '/contacto', [
