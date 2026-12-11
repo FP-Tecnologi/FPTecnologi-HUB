@@ -63,7 +63,7 @@ export default function Header({ lineas, conCatalogos = false }: { lineas: Linea
                   <li key={l.id}>
                     <Link href={`/lineas/${l.id}`} className="group flex items-center gap-3 rounded-md p-2.5 transition duration-300 hover:bg-niebla">
                       <span className="icono-caja grid size-12 shrink-0 place-items-center rounded-md bg-niebla group-hover:bg-white">
-                        <img src={l.productos[0].img} alt="" className="max-h-10 max-w-10 object-contain" />
+                        {l.productos[0]?.img && <img src={l.productos[0].img} alt="" className="max-h-10 max-w-10 object-contain" />}
                       </span>
                       <span>
                         <b className="block text-sm text-tinta group-hover:text-rojo-hondo">{l.nombre}</b>

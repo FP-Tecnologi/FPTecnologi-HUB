@@ -29,7 +29,8 @@ export const getLineas = cache(async (): Promise<Linea[]> => {
   if (!MARCA_ID) return LINEAS_BASE;
   const [cats, prods] = await Promise.all([pedir<ApiCategoria[]>('categorias'), pedir<{ data: ApiProducto[] }>('productos?limit=100')]);
   const categorias = (cats ?? []).filter((c) => c.slug);
-  if (!categorias.length) return LINEAS_BASE;
+  // Si la API no respondió los productos (lenta o cortó la conexión), mejor el respaldo que líneas vacías.
+  if (!categorias.length || !prods) return LINEAS_BASE;
   const productos = [...(prods?.data ?? [])].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   return categorias.map((c) => {
     const fotos = c.galeria ?? [];

@@ -69,7 +69,7 @@ export default async function Inicio() {
                 <li key={l.id} className="entrada" style={retraso(560 + i * 110)}>
                   <Link href={`/lineas/${l.id}`} className="group flex items-center gap-4 rounded-2xl bg-white/[0.06] p-3 transition duration-300 hover:translate-x-1 hover:bg-white hover:text-tinta">
                     <span className="icono-caja grid size-20 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-white to-niebla">
-                      <img loading="lazy" decoding="async" src={l.productos[0].img} alt="" className="h-16 w-16 object-contain transition-transform duration-500 group-hover:scale-110" />
+                      {l.productos[0]?.img && <img loading="lazy" decoding="async" src={l.productos[0].img} alt="" className="h-16 w-16 object-contain transition-transform duration-500 group-hover:scale-110" />}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="text-xs font-bold text-kelqa-claro group-hover:text-kelqa-hondo">0{i + 1}</span>
