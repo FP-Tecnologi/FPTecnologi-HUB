@@ -11,7 +11,7 @@ import { PageHead } from '../../components/shell/PageHead';
 import { Modal } from '../../components/ui/Modal';
 import { confirmar } from '../../components/ui/Dialogos';
 import { useAuth, ApiError } from '../../context/AuthContext';
-import { api, obtenerArchivoPrivado } from '../../lib/api';
+import { api, API_URL, obtenerArchivoPrivado } from '../../lib/api';
 
 interface Recurso {
   id: string;
@@ -73,6 +73,10 @@ function colorExt(ext: string): { bg: string; fg: string } {
   if (['html', 'eml'].includes(ext)) return { bg: '#fae8ff', fg: '#a21caf' };
   return { bg: '#fef3c7', fg: '#b45309' };
 }
+
+/** Formatos que abre el visor gratuito de Microsoft Office (lee el archivo desde un enlace público de la API). */
+const EXT_OFFICE = new Set(['pptx', 'ppt', 'docx', 'doc', 'xlsx', 'xls']);
+const visorOffice = (modo: 'view' | 'embed', url: string) => `https://view.officeapps.live.com/op/${modo}.aspx?src=${encodeURIComponent(url)}`;
 
 const urls = new Map<string, string>(); // miniaturas ya descargadas (blob URL) durante la sesión
 
@@ -208,6 +212,25 @@ export function RecursosEquipo() {
     }
   }
 
+  async function compartir(r: Recurso, activar: boolean) {
+    setError('');
+    let url = '';
+    try {
+      const { enlace } = await api.patch<{ enlace: string | null }>(`/presentaciones/recursos/${r.id}`, { compartir: activar });
+      const etiquetas = [...r.etiquetas.filter((e) => e !== 'compartido'), ...(activar ? ['compartido'] : [])];
+      setDatos((d) => ({ ...d, items: d.items.map((x) => (x.id === r.id ? { ...x, etiquetas } : x)) }));
+      setAbierto((a) => (a ? { ...a, etiquetas } : a));
+      if (!enlace) return setAviso('El enlace del cliente dejó de funcionar.');
+      url = EXT_OFFICE.has(r.ext) ? visorOffice('view', `${API_URL}${enlace}`) : `${API_URL}${enlace}`;
+      await navigator.clipboard.writeText(url);
+      setAviso('Enlace del cliente copiado: lo abre cualquiera que lo tenga, sin cuenta.');
+    } catch (e) {
+      // El portapapeles puede negarse: entonces se muestra el enlace para copiarlo a mano.
+      if (url) setAviso(url);
+      else setError(e instanceof ApiError ? e.message : 'No se pudo compartir.');
+    }
+  }
+
   async function borrar(r: Recurso) {
     if (!await confirmar(`¿Borrar «${r.titulo}»? Se elimina para todo el equipo y no se puede deshacer.`)) return;
     try {
@@ -327,7 +350,7 @@ export function RecursosEquipo() {
         </section>
       </div>
 
-      {abierto && <Detalle r={abierto} onCerrar={() => setAbierto(null)} onDescargar={() => descargar(abierto)} onCopiar={() => copiarEnlace(abierto)} onEditar={() => { setEditando(abierto); setAbierto(null); }} onBorrar={() => borrar(abierto)} />}
+      {abierto && <Detalle r={abierto} aviso={aviso} onCompartir={(c) => compartir(abierto, c)} onCerrar={() => { setAbierto(null); setAviso(''); }} onDescargar={() => descargar(abierto)} onCopiar={() => copiarEnlace(abierto)} onEditar={() => { setEditando(abierto); setAbierto(null); }} onBorrar={() => borrar(abierto)} />}
       {editando && <Editar r={editando} marcas={datos.marcas} onCerrar={() => setEditando(null)} onGuardado={async () => { setEditando(null); setAviso('Cambios guardados.'); await cargar(); }} onError={setError} />}
       {subiendoAbierto && <Subir marcas={datos.marcas} onCerrar={() => setSubiendoAbierto(false)} onTerminado={async (n) => { setSubiendoAbierto(false); setAviso(`${n} archivo${n === 1 ? '' : 's'} subido${n === 1 ? '' : 's'}: ya los ve todo el equipo.`); await cargar(); }} />}
     </>
@@ -335,7 +358,7 @@ export function RecursosEquipo() {
 }
 
 /** Vista previa + toda la información del archivo y sus acciones. */
-function Detalle({ r, onCerrar, onDescargar, onCopiar, onEditar, onBorrar }: { r: Recurso; onCerrar: () => void; onDescargar: () => void; onCopiar: () => void; onEditar: () => void; onBorrar: () => void }) {
+function Detalle({ r, onCerrar, onDescargar, onCopiar, onCompartir, aviso, onEditar, onBorrar }: { r: Recurso; aviso: string; onCerrar: () => void; onCompartir: (compartir: boolean) => void; onDescargar: () => void; onCopiar: () => void; onEditar: () => void; onBorrar: () => void }) {
   const [src, setSrc] = useState<string | null>(null);
   const [fallo, setFallo] = useState(false);
   useEffect(() => {
@@ -348,16 +371,38 @@ function Detalle({ r, onCerrar, onDescargar, onCopiar, onEditar, onBorrar }: { r
 
   const fila = (k: string, v: string | null) => v ? <div style={{ display: 'flex', gap: 8, fontSize: 'var(--ax-text-sm)' }}><dt style={{ color: 'var(--ax-text-subtle)', minWidth: 110 }}>{k}</dt><dd style={{ margin: 0, overflowWrap: 'anywhere' }}>{v}</dd></div> : null;
   const video = ['mp4', 'webm'].includes(r.ext);
+  const office = EXT_OFFICE.has(r.ext);
+  const compartido = r.etiquetas.includes('compartido');
+  const [visor, setVisor] = useState('');
+  async function verOffice() {
+    // Microsoft descarga el archivo desde internet: con la API en este equipo no puede.
+    if (/\/\/(localhost|127\.)/.test(API_URL)) return setVisor('local');
+    try {
+      const { enlace } = await api.get<{ enlace: string }>(`/presentaciones/recursos/${r.id}/temporal`);
+      setVisor(visorOffice('embed', `${API_URL}${enlace}`));
+    } catch {
+      setFallo(true);
+    }
+  }
   return (
     <Modal titulo={r.titulo} subtitulo={`${r.nombreOriginal} · ${peso(r.bytes)}`} onCerrar={onCerrar} tamano="lg"
       pie={<>
         {r.puedeGestionar && <button type="button" className="ax-btn ax-btn--danger" onClick={onBorrar}>Borrar</button>}
         {r.puedeGestionar && <button type="button" className="ax-btn" onClick={onEditar}>Editar</button>}
-        <button type="button" className="ax-btn" onClick={onCopiar}>Copiar enlace</button>
+        <button type="button" className="ax-btn" onClick={onCopiar}>Enlace del equipo</button>
+        {compartido && <button type="button" className="ax-btn" onClick={() => onCompartir(false)}>Dejar de compartir</button>}
+        <button type="button" className="ax-btn" onClick={() => onCompartir(true)}>{compartido ? 'Copiar enlace del cliente' : 'Compartir con cliente'}</button>
         <button type="button" className="ax-btn ax-btn--primary" onClick={onDescargar}>Descargar ({peso(r.bytes)})</button>
       </>}>
       <div style={{ minHeight: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--ax-surface-sunken, #f1f5f9)', borderRadius: 8, overflow: 'hidden' }}>
-        {!r.previsualizable ? <Miniatura r={r} alto={200} />
+        {office && !fallo ? (
+          visor === 'local' ? <p style={{ color: 'var(--ax-text-muted)' }}>La vista previa de Office solo funciona con la API publicada en internet.</p>
+          : visor ? <iframe src={visor} title={r.titulo} style={{ width: '100%', height: 460, border: 0 }} />
+          : <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: 16 }}>
+              <button type="button" className="ax-btn ax-btn--primary" onClick={() => void verOffice()}>Ver aquí</button>
+              <span style={{ fontSize: 'var(--ax-text-xs)', color: 'var(--ax-text-subtle)' }}>Se abre con el visor de Microsoft Office.</span>
+            </div>
+        ) : !r.previsualizable ? <Miniatura r={r} alto={200} />
           : fallo ? <p style={{ color: 'var(--ax-text-muted)' }}>No se pudo cargar la vista previa.</p>
           : !src ? <p style={{ color: 'var(--ax-text-muted)' }}>Cargando vista previa…</p>
           : r.ext === 'pdf' ? <iframe src={src} title={r.titulo} style={{ width: '100%', height: 460, border: 0 }} />
@@ -366,6 +411,7 @@ function Detalle({ r, onCerrar, onDescargar, onCopiar, onEditar, onBorrar }: { r
           // eslint-disable-next-line @next/next/no-img-element
           : <img src={src} alt={r.titulo} style={{ maxWidth: '100%', maxHeight: 460, objectFit: 'contain' }} />}
       </div>
+      {aviso && <p role="status" style={{ margin: 0, overflowWrap: 'anywhere', fontWeight: 600 }}>{aviso}</p>}
       {r.descripcion && <p style={{ margin: 0 }}>{r.descripcion}</p>}
       <dl style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
         {fila('Tipo', CATEGORIAS[r.categoria] ?? r.categoria)}

@@ -49,6 +49,24 @@ describe('PresentacionesService', () => {
     expect(r.end).toHaveBeenCalled();
   });
 
+  it('el enlace temporal abre sin compartir, pero vence y no se puede alargar', async () => {
+    process.env.JWT_ACCESS_SECRET = 'prueba';
+    const fila = { etiquetas: [] as string[], subidoPorId: 'u', ext: 'pptx', mime: 'x', nombreOriginal: 'a.pptx', archivo: { datos: new Uint8Array([1]) } };
+    const s = new PresentacionesService({ recursoEquipo: { findUnique: vi.fn(async () => fila) } } as never);
+    const equipo = { sub: 'otro', email: 'a@b.pe', marcas: [{ marcaId: 'm', rol: 'comercial' }] } as never;
+    const token = (await s.enlaceTemporal(equipo, 'abc')).enlace.split('/').pop()!;
+    const r = res();
+    await s.enviarPublica(token, r as never);
+    expect(r.end).toHaveBeenCalled();
+    const [id, vence, firma] = token.split('.');
+    await expect(s.enviarPublica(`${id}.${Number(vence) + 1}.${firma}`, res() as never)).rejects.toThrow('no válido');
+    vi.spyOn(Date, 'now').mockReturnValue(Number(vence) + 1);
+    await expect(s.enviarPublica(token, res() as never)).rejects.toThrow('ya no está disponible');
+    vi.restoreAllMocks();
+    fila.etiquetas.push('privado');
+    await expect(s.enlaceTemporal(equipo, 'abc')).rejects.toThrow('no encontrado');
+  });
+
   it('no deja entrar a un cliente', async () => {
     await expect(new PresentacionesService({} as never).plantillas({ sub: 'u', email: 'a@b.pe', marcas: [{ marcaId: 'm', rol: 'cliente' }] } as never)).rejects.toThrow('solo para el equipo');
   });

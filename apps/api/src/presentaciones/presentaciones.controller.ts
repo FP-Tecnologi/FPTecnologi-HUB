@@ -10,6 +10,9 @@ import { PresentacionesService } from './presentaciones.service.js';
 class ValoresDto {
   @IsObject() valores!: Record<string, unknown>;
 }
+class CompartirDto {
+  @IsBoolean() compartir!: boolean;
+}
 class CambiosDto {
   @IsOptional() @IsBoolean() compartir?: boolean;
   @IsOptional() @IsBoolean() equipo?: boolean;
@@ -45,6 +48,16 @@ export class PresentacionesController {
   @Get('mias')
   mias(@CurrentUser() u: AuthenticatedUser) {
     return this.presentaciones.mias(u);
+  }
+
+  @Patch('recursos/:id')
+  compartirRecurso(@CurrentUser() u: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string, @Body() dto: CompartirDto) {
+    return this.presentaciones.compartirRecurso(u, id, dto.compartir);
+  }
+
+  @Get('recursos/:id/temporal')
+  enlaceTemporal(@CurrentUser() u: AuthenticatedUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.presentaciones.enlaceTemporal(u, id);
   }
 
   @Patch(':id')

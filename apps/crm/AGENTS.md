@@ -1,6 +1,6 @@
 # apps/crm — CRM comercial (crm.fptecnologi.com)
 
-Herramienta del equipo comercial, separada del dashboard. **Presentaciones** (`/presentaciones`, API `/presentaciones`): rellena plantillas .pptx de Recursos (tipo Plantillas/Presentaciones) con marcadores `{{…}}`; lo guardado es un recurso con etiquetas `generada`/`privado`/`compartido`, sin tabla propia.
+Herramienta del equipo comercial, separada del dashboard. **Presentaciones** (`/presentaciones`, API `/presentaciones`): rellena plantillas .pptx de Recursos (tipo Plantillas/Presentaciones) con marcadores `{{…}}`; lo guardado es un recurso con etiquetas `generada`/`privado`/`compartido`, sin tabla propia. En `/recursos`, cualquier recurso se puede compartir con el cliente (mismo enlace firmado `/public/presentaciones/…`) y los de Office se ven con el visor de Microsoft (enlace temporal de 10 min; no funciona con la API en localhost).
 
 **Instalable y consulta sin internet:** `public/sw.js` guarda las pantallas y `src/lib/offline.ts` (IndexedDB) las consultas de la lista `GUARDABLES`; solo lectura, se borra al cerrar sesión. Una pantalla nueva se agrega a `PANTALLAS` del sw. Los cambios sin internet (cola de sincronización) aún no existen.
 

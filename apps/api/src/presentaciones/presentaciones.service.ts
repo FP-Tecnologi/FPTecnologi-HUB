@@ -118,19 +118,46 @@ export class PresentacionesService {
     return `${id}.${this.firma(id)}`;
   }
 
-  /** Descarga pública: solo con la firma correcta y mientras siga compartida. */
+  /** Cualquier recurso del equipo (no solo las generadas). Uno «privado» solo lo maneja quien lo creó. */
+  private async recurso(user: AuthenticatedUser, id: string) {
+    this.exigirEquipo(user);
+    const r = await this.prisma.recursoEquipo.findUnique({ where: { id }, select: { etiquetas: true, subidoPorId: true } });
+    if (!r || (r.etiquetas.includes('privado') && r.subidoPorId !== user.sub)) throw new NotFoundException('Recurso no encontrado');
+    return r;
+  }
+
+  /** Enlace para el cliente: se crea o se quita. */
+  async compartirRecurso(user: AuthenticatedUser, id: string, compartir: boolean) {
+    const e = new Set((await this.recurso(user, id)).etiquetas);
+    compartir ? e.add('compartido') : e.delete('compartido');
+    await this.prisma.recursoEquipo.update({ where: { id }, data: { etiquetas: [...e] }, select: { id: true } });
+    return { enlace: compartir ? `/public/presentaciones/${this.token(id)}` : null };
+  }
+
+  /** Enlace que vence en 10 minutos, para que el visor de Office pueda leer un archivo sin compartirlo. */
+  async enlaceTemporal(user: AuthenticatedUser, id: string) {
+    await this.recurso(user, id);
+    const vence = Date.now() + 10 * 60_000;
+    return { enlace: `/public/presentaciones/${id}.${vence}.${this.firma(`${id}.${vence}`)}` };
+  }
+
+  /** Descarga pública: con firma correcta y mientras siga compartida, o con un enlace temporal sin vencer. */
   async enviarPublica(token: string, res: Response) {
-    const [id = '', firma = ''] = token.split('.');
-    const esperada = Buffer.from(this.firma(id));
-    const dada = Buffer.from(firma);
+    const partes = token.split('.');
+    const [id = ''] = partes;
+    const vence = partes.length === 3 ? Number(partes[1]) : null;
+    const esperada = Buffer.from(this.firma(vence === null ? id : `${id}.${partes[1]}`));
+    const dada = Buffer.from(partes[partes.length - 1] ?? '');
     if (dada.length !== esperada.length || !timingSafeEqual(dada, esperada)) throw new NotFoundException('Enlace no válido');
     const r = await this.prisma.recursoEquipo.findUnique({ where: { id }, include: { archivo: true } });
-    if (!r?.archivo || !r.etiquetas.includes('compartido')) throw new NotFoundException('Este enlace ya no está disponible');
+    const vigente = vence === null ? !!r?.etiquetas.includes('compartido') : vence > Date.now();
+    if (!r?.archivo || !vigente) throw new NotFoundException('Este enlace ya no está disponible');
     const datos = Buffer.from(r.archivo.datos);
-    res.setHeader('Content-Type', MIME);
+    res.setHeader('Content-Type', r.mime);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'private, no-store');
-    res.setHeader('Content-Disposition', `attachment; filename="presentacion.pptx"; filename*=UTF-8''${encodeURIComponent(r.nombreOriginal)}`);
+    // El PDF se abre en el navegador; lo demás se descarga.
+    res.setHeader('Content-Disposition', `${r.ext === 'pdf' ? 'inline' : 'attachment'}; filename="recurso.${r.ext}"; filename*=UTF-8''${encodeURIComponent(r.nombreOriginal)}`);
     res.setHeader('Content-Length', String(datos.length));
     res.end(datos);
   }
