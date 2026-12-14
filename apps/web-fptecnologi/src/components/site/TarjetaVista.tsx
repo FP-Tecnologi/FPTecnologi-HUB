@@ -165,7 +165,8 @@ export function TarjetaVista({ t }: { t: DatosTarjeta }) {
             </div>
           )}
           {qr && <Qr svg={qr} label="Código QR de esta tarjeta" className="mt-6 h-28 w-28 rounded-xl bg-white p-2 shadow-md" />}
-          <Image src="/logo-fptecnologi.svg" alt={t.empresa} width={130} height={32} className={`mt-8 h-7 w-auto opacity-80 ${t.estilo === 'oscuro' ? 'brightness-0 invert' : ''}`} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={urlLogo} alt={t.empresa} className={`mt-8 h-7 w-auto max-w-[60%] object-contain opacity-80 ${t.estilo === 'oscuro' ? 'brightness-0 invert' : ''}`} />
           {pieWeb && <div className="mt-3">{pieWeb}</div>}
         </main>
       </div>
@@ -193,7 +194,8 @@ export function TarjetaVista({ t }: { t: DatosTarjeta }) {
     <div className={`relative isolate min-h-screen overflow-hidden ${e.fondo}`} style={varsMarca}>
       <Decor estilo={t.estilo} />
       <header className="mx-auto flex max-w-5xl items-center justify-between px-5 pt-5">
-        <Image src="/logo-fptecnologi.svg" alt={t.empresa} width={150} height={36} className={`h-8 w-auto ${t.estilo === 'oscuro' ? 'brightness-0 invert' : ''}`} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={urlLogo} alt={t.empresa} className={`h-8 w-auto max-w-[60%] object-contain ${t.estilo === 'oscuro' ? 'brightness-0 invert' : ''}`} />
         <span className={`text-xs font-semibold uppercase tracking-[0.18em] ${e.suave}`}>Tarjeta digital</span>
       </header>
 

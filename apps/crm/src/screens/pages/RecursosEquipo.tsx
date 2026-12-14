@@ -107,7 +107,7 @@ function Miniatura({ r, alto = 120 }: { r: Recurso; alto?: number }) {
 
   const c = colorExt(r.ext);
   return (
-    <div ref={caja} style={{ height: alto, background: src ? 'repeating-conic-gradient(var(--ax-surface-sunken, #f1f5f9) 0% 25%, var(--ax-surface, #fff) 0% 50%) 50% / 16px 16px' : c.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: 'var(--ax-radius-md, 8px)' }}>
+    <div ref={caja} style={{ height: alto, background: src && /blanco$/i.test(r.variante ?? '') && !/^fondo/i.test(r.variante ?? '') ? '#3a3f45' : src ? 'repeating-conic-gradient(var(--ax-surface-sunken, #f1f5f9) 0% 25%, var(--ax-surface, #fff) 0% 50%) 50% / 16px 16px' : c.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: 'var(--ax-radius-md, 8px)' }}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt="" style={{ maxWidth: '88%', maxHeight: '88%', objectFit: 'contain' }} />
@@ -300,26 +300,37 @@ export function RecursosEquipo() {
               {datos.items.length === 0 ? <><p style={{ margin: 0 }}>Aún no hay recursos. Sube el primero: logos, plantillas de correo, documentos modelo…</p><button type="button" className="ax-btn ax-btn--primary" style={{ marginBlockStart: 12 }} onClick={() => setSubiendoAbierto(true)}>Subir archivos</button></> : <p style={{ margin: 0 }}>Nada coincide con los filtros.</p>}
             </div></div>
           ) : vista === 'tarjetas' ? (
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 'var(--ax-space-4)' }}>
-              {visibles.map((r) => (
-                <li key={r.id} className="ax-card" style={{ display: 'flex', flexDirection: 'column' }}>
-                  <button type="button" onClick={() => setAbierto(r)} aria-label={`Ver ${r.titulo}`} style={{ border: 0, background: 'none', padding: 'var(--ax-space-2)', cursor: 'pointer' }}><Miniatura r={r} /></button>
-                  <div style={{ padding: '0 var(--ax-space-3) var(--ax-space-3)', display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
-                    <button type="button" onClick={() => setAbierto(r)} style={{ background: 'none', border: 0, padding: 0, textAlign: 'left', cursor: 'pointer', fontWeight: 600, color: 'var(--ax-text-strong)', overflowWrap: 'anywhere' }}>{r.titulo}</button>
-                    <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                      <span className="ax-badge ax-badge--neutral">{CATEGORIAS[r.categoria] ?? r.categoria}</span>
-                      {r.marcaNombre && <span className="ax-badge ax-badge--accent">{r.marcaNombre}</span>}
-                      {r.variante && <span className="ax-badge">{r.variante}</span>}
-                    </div>
-                    <div style={{ fontSize: 'var(--ax-text-xs)', color: 'var(--ax-text-subtle)' }}>.{r.ext} · {peso(r.bytes)}</div>
-                    <div style={{ marginBlockStart: 'auto', display: 'flex', gap: 6, paddingBlockStart: 6 }}>
-                      <button type="button" className="ax-btn ax-btn--sm ax-btn--primary" onClick={() => descargar(r)}><span className="ax-btn__label">Descargar</span></button>
-                      <button type="button" className="ax-btn ax-btn--sm" onClick={() => setAbierto(r)}><span className="ax-btn__label">Detalle</span></button>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-5)' }}>
+              {/* Cada tipo en su bloque: logos, imágenes, presentaciones, documentos… */}
+              {Object.entries(CATEGORIAS).map(([clave, nombre]) => {
+                const lista = visibles.filter((r) => r.categoria === clave);
+                return lista.length === 0 ? null : (
+                  <section key={clave} aria-label={nombre} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--ax-space-3)' }}>
+                    <h2 style={{ margin: 0, fontSize: 'var(--ax-text-md)', color: 'var(--ax-text-strong)' }}>{nombre} <span style={{ color: 'var(--ax-text-subtle)', fontWeight: 400 }}>({lista.length})</span></h2>
+                    <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 'var(--ax-space-4)' }}>
+                      {lista.map((r) => (
+                        <li key={r.id} className="ax-card" style={{ display: 'flex', flexDirection: 'column' }}>
+                          <button type="button" onClick={() => setAbierto(r)} aria-label={`Ver ${r.titulo}`} style={{ border: 0, background: 'none', padding: 'var(--ax-space-2)', cursor: 'pointer' }}><Miniatura r={r} /></button>
+                          <div style={{ padding: '0 var(--ax-space-3) var(--ax-space-3)', display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
+                            <button type="button" onClick={() => setAbierto(r)} style={{ background: 'none', border: 0, padding: 0, textAlign: 'left', cursor: 'pointer', fontWeight: 600, color: 'var(--ax-text-strong)', overflowWrap: 'anywhere' }}>{r.titulo}</button>
+                            <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                              <span className="ax-badge ax-badge--neutral">{CATEGORIAS[r.categoria] ?? r.categoria}</span>
+                              {r.marcaNombre && <span className="ax-badge ax-badge--accent">{r.marcaNombre}</span>}
+                              {r.variante && <span className="ax-badge">{r.variante}</span>}
+                            </div>
+                            <div style={{ fontSize: 'var(--ax-text-xs)', color: 'var(--ax-text-subtle)' }}>.{r.ext} · {peso(r.bytes)}</div>
+                            <div style={{ marginBlockStart: 'auto', display: 'flex', gap: 6, paddingBlockStart: 6 }}>
+                              <button type="button" className="ax-btn ax-btn--sm ax-btn--primary" onClick={() => descargar(r)}><span className="ax-btn__label">Descargar</span></button>
+                              <button type="button" className="ax-btn ax-btn--sm" onClick={() => setAbierto(r)}><span className="ax-btn__label">Detalle</span></button>
+                            </div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
           ) : (
             <div className="ax-card"><div className="ax-table-wrap">
               <table className="ax-table ax-table--hover">

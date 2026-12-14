@@ -10,7 +10,14 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const texto = (t: string | undefined) => (t ?? '').trim() || null;
 
 /** Colores y logo de marcas con identidad propia. Quamtu: azul #238DC1, azul profundo #385CAD y logo blanco. */
-const IDENTIDAD_BASE = [{ clave: 'quamtu', primario: '#238DC1', secundario: '#385CAD', logo: '/brand/quamtu-blanco.png' }];
+// Los logos (versión para fondo claro) están en `public/brand/marcas/` de la web FPTecnologi, el CRM y el dashboard.
+const IDENTIDAD_BASE: { clave: string; logo: string; primario?: string; secundario?: string }[] = [
+  { clave: 'quamtu', primario: '#238DC1', secundario: '#385CAD', logo: '/brand/marcas/quamtu.png' },
+  { clave: 'fimav', primario: '#c91f1f', secundario: '#38383c', logo: '/brand/marcas/fimav.svg' },
+  { clave: 'kelqa', primario: '#1b898f', secundario: '#2b3537', logo: '/brand/marcas/kelqa.svg' },
+  { clave: 'imaninki', primario: '#c4162a', secundario: '#0d0d0e', logo: '/brand/marcas/imaninki.svg' },
+  { clave: 'imc', primario: '#0056aa', secundario: '#ffaa07', logo: '/brand/marcas/imc.svg' },
+];
 
 @Injectable()
 export class TarjetasService {
