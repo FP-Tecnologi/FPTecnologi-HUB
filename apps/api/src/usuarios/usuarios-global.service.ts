@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Logger, ServiceUnavailableException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthService } from '../auth/auth.service.js';
@@ -138,7 +138,12 @@ export class UsuariosGlobalService {
       data: { email, passwordHash: await bcrypt.hash(d.password, 10), ...datos, bienvenidaVista: false, superAdmin: !!d.superAdmin, marcas: { create: asignaciones } },
       select: { id: true, email: true, nombre: true },
     });
-    await this.mail.sendWelcomeEquipo(u.email, u.nombre, rol.nombre, marcaId);
+    try {
+      await this.mail.sendWelcomeEquipo(u.email, u.nombre, rol.nombre, marcaId);
+    } catch (error) {
+      new Logger('UsuariosGlobalService').error(`No se pudo enviar la bienvenida a ${u.email}`, error as Error);
+      throw new ServiceUnavailableException('La cuenta se creó, pero el correo de bienvenida no salió. Revisa la configuración de correo.');
+    }
     if (d.enviarCambio) await this.auth.requestPasswordReset(u.email);
     return { creado: true, invitado: false, email };
   }

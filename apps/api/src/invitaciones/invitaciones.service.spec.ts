@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ServiceUnavailableException } from '@nestjs/common';
 import { InvitacionesService } from './invitaciones.service.js';
 
 const vigente = {
@@ -34,5 +35,18 @@ describe('InvitacionesService.aceptar', () => {
   it('rechaza invitaciones vencidas', async () => {
     prisma.invitacion.findUnique.mockResolvedValue({ ...vigente, expiresAt: new Date(0) });
     await expect(service.aceptar({ token: 't', password: 'password-largo' })).rejects.toThrow('venció');
+  });
+});
+
+describe('InvitacionesService.crear', () => {
+  it('avisa si el correo de invitación no sale', async () => {
+    const prisma = {
+      rol: { findUnique: vi.fn().mockResolvedValue({ id: 'r1', nombre: 'comercial' }) },
+      usuarioMarcaRol: { findFirst: vi.fn().mockResolvedValue(null) },
+      invitacion: { deleteMany: vi.fn(), create: vi.fn().mockResolvedValue(vigente) },
+    };
+    const mail = { sendInvitacion: vi.fn().mockRejectedValue(new Error('535')) };
+    const service = new InvitacionesService(prisma as never, mail as never);
+    await expect(service.crear('m1', { email: 'a@b.com', rolId: 'r1' })).rejects.toThrow(ServiceUnavailableException);
   });
 });

@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { createHash, randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -137,7 +137,13 @@ export class InvitacionesService {
       include: { marca: true, rol: true },
     });
     const url = `${process.env.WEB_ORIGIN ?? 'http://localhost:3000'}/auth/invitacion?token=${token}`;
-    await this.mail.sendInvitacion(email, inv.marca.nombre, inv.rol.nombre, url, VIGENCIA_DIAS, inv.marcaId);
+    // La invitación queda guardada aunque el correo falle: se puede reenviar desde la lista.
+    try {
+      await this.mail.sendInvitacion(email, inv.marca.nombre, inv.rol.nombre, url, VIGENCIA_DIAS, inv.marcaId);
+    } catch (error) {
+      new Logger(InvitacionesService.name).error(`No se pudo enviar la invitación a ${email}`, error as Error);
+      throw new ServiceUnavailableException('La invitación quedó pendiente, pero el correo no salió. Revisa la configuración de correo y usa «Reenviar».');
+    }
     return inv;
   }
 }

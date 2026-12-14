@@ -133,10 +133,12 @@ export class MailService {
     await this.send(to, welcomeEmail(nombre, marca, entrar), marca);
   }
 
-  /** Bienvenida de un miembro nuevo del equipo: si su rol es solo comercial, firmada por el CRM y con el botón para entrar a él. */
+  /** Bienvenida de un miembro nuevo del equipo: si su rol es solo comercial, firmada por el CRM y con el botón para entrar a él. El error se propaga. */
   async sendWelcomeEquipo(to: string, nombre: string | null, rol: string, marcaId: string): Promise<void> {
-    if (ROLES_SOLO_CRM.includes(rol)) return this.sendWelcome(to, nombre, MARCA_CRM, `${CRM_URL}/ingresar/`);
-    await this.sendWelcome(to, nombre, await this.marcaDe(marcaId));
+    const crm = ROLES_SOLO_CRM.includes(rol);
+    const marca = crm ? MARCA_CRM : await this.marcaDe(marcaId);
+    const { subject, html } = welcomeEmail(nombre, marca, crm ? `${CRM_URL}/ingresar/` : undefined);
+    await this.sendConError(to, subject, html, undefined, marca);
   }
 
   /**
@@ -196,7 +198,8 @@ export class MailService {
   async sendInvitacion(to: string, nombreMarca: string, rol: string, url: string, dias: number, marcaId?: string | null): Promise<void> {
     const crm = ROLES_SOLO_CRM.includes(rol);
     const marca = crm ? MARCA_CRM : ((await this.marcaDe(marcaId)) ?? { nombre: nombreMarca });
-    await this.send(to, invitacionEmail(nombreMarca, rol, url, dias, marca, crm ? 'el CRM comercial' : 'el dashboard'), marca);
+    const { subject, html } = invitacionEmail(nombreMarca, rol, url, dias, marca, crm ? 'el CRM comercial' : 'el dashboard');
+    await this.sendConError(to, subject, html, undefined, marca);
   }
 
   /** Aviso genérico por correo (no lanza si el envío falla: `send` solo registra el error). Con `d.marca` firma esa marca. */
