@@ -12,6 +12,8 @@ const SEGURIDAD = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Paquete autónomo (con sus node_modules) para hostings que no pueden instalar ni compilar: lo activa .github/workflows/paquete.yml.
+  output: process.env.NEXT_STANDALONE ? 'standalone' : undefined,
   // CDN solo para archivos: con CDN_URL (p. ej. https://cdn.midominio.com) el JS/CSS de /_next/static se pide a ese subdominio. Sin la variable no cambia nada.
   assetPrefix: process.env.CDN_URL || undefined,
   async headers() {

@@ -1,0 +1,48 @@
+# Corre en el repo espejo (imaninki-web): compila en Linux y deja el paquete listo en la rama `deploy`,
+# que cPanel solo descarga y arranca (sin NPM Install ni build en el servidor).
+name: Paquete para cPanel
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: paquete
+  cancel-in-progress: true
+jobs:
+  paquete:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_STANDALONE: '1'
+      - run: bash scripts/empaquetar.sh "$RUNNER_TEMP/paquete"
+      - name: Arrancar el paquete y pedir la portada
+        working-directory: ${{ runner.temp }}/paquete
+        run: |
+          PORT=3999 node server.cjs &
+          curl -fsS --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:3999/
+          kill $!
+          rm -rf app/.next/cache
+      - name: Publicar en la rama deploy
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone -q --depth 1 --branch deploy "$url" "$RUNNER_TEMP/deploy" \
+            || { git init -q -b deploy "$RUNNER_TEMP/deploy" && git -C "$RUNNER_TEMP/deploy" remote add origin "$url"; }
+          cd "$RUNNER_TEMP/deploy"
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r "$RUNNER_TEMP/paquete/." .
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A -f
+          git diff --cached --quiet || git commit -q -m "Paquete de ${GITHUB_SHA::7}"
+          git push -q origin deploy
