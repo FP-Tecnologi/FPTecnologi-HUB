@@ -302,3 +302,11 @@ App de Node desplegada desde GitHub, como el dashboard (cPanel → Websites & Ap
 ## Calendario de la agenda (2026-12-05)
 
 No necesita configuración: el enlace `.ics` usa la URL pública de la API. Google Calendar solo lo lee si la API está en una dirección pública con HTTPS.
+
+## Imaninki (imaninki.com): paquete compilado en GitHub (2026-12-14)
+
+Ese hosting no puede instalar ni compilar (NPM Install termina en `Killed`; las apps Node nuevas fallan con código 127), así que **no** se usa «Run NPM Install» ni `build` en el servidor.
+
+1. Cada push a `main` del espejo `imaninki-web` corre `.github/workflows/paquete.yml`, que compila en Linux, prueba el arranque y deja el paquete en la rama `deploy`.
+2. cPanel (tema clásico) → Git Version Control → `imaninki-web` (rama `deploy`) → *Update from Remote*.
+3. Setup Node.js App → *Restart*. Raíz `imaninki-web`, archivo de inicio `server.cjs`, Node 22, Production.
