@@ -125,7 +125,7 @@ export function groupsInSection(section: string): NavNode[] {
  * FPTecnologi (y cualquier marca que no esté aquí) ve todos los módulos, menos los marcados `marcas` de otra marca.
  */
 export const MODULOS_POR_MARCA: Record<string, string[]> = {
-  quamtu: ['marca.webquamtu', 'marca.blogs', 'marca.cotizador', 'cotizador.leads', 'marca.herramientas', 'web.tickets', 'marca.libro', 'marca.equipo'],
+  quamtu: ['marca.webquamtu', 'marca.garantias', 'marca.blogs', 'marca.cotizador', 'cotizador.leads', 'marca.herramientas', 'web.tickets', 'marca.libro', 'marca.equipo'],
   kelqa: ['marca.webkelqa', 'marca.blogs', 'marca.ecommerce', 'ecommerce.productos', 'ecommerce.catalogo', 'marca.herramientas', 'web.tickets', 'web.contactos', 'marca.libro', 'marca.equipo'],
   imaninki: ['marca.webimaninki', 'marca.blogs', 'marca.ecommerce', 'ecommerce.productos', 'ecommerce.catalogo', 'marca.herramientas', 'web.tickets', 'web.contactos', 'marca.libro', 'marca.equipo'],
   imc: ['marca.webimc', 'marca.blogs'],

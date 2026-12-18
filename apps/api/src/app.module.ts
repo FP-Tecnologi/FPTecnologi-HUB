@@ -26,6 +26,7 @@ import { InvitacionesModule } from './invitaciones/invitaciones.module.js';
 import { PresentacionesModule } from './presentaciones/presentaciones.module.js';
 import { EquipoComercialModule } from './equipo-comercial/equipo-comercial.module.js';
 import { CotizadorModule } from './cotizador/cotizador.module.js';
+import { GarantiasModule } from './garantias/garantias.module.js';
 import { LibroReclamacionesModule } from './libro-reclamaciones/libro-reclamaciones.module.js';
 import { ClientesTiendaModule } from './clientes-tienda/clientes-tienda.module.js';
 import { CampanasModule } from './campanas/campanas.module.js';
@@ -76,6 +77,7 @@ import { AsistenteModule } from './asistente/asistente.module.js';
     ContenidoModule,
     CotizadorModule,
     LibroReclamacionesModule,
+    GarantiasModule,
     ContactoWebModule,
     BbvaModule,
     EnviosModule,

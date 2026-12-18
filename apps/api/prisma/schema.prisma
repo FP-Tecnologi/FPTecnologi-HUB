@@ -53,6 +53,7 @@ model Marca {
   blogArticulos      BlogArticulo[]
   leadsCotizador     LeadCotizador[]
   hojasReclamacion   HojaReclamacion[]
+  ventasGarantia VentaGarantia[]
   contactosWeb       ContactoWeb[]
   suscriptores       SuscriptorBoletin[]
   mailingsAprobacion MailingAprobacion[]
@@ -714,6 +715,31 @@ enum EstadoHoja {
   RECIBIDO
   EN_PROCESO
   RESPONDIDO
+}
+
+/// Venta registrada para controlar la garantía: corre desde fechaVenta durante `meses`.
+model VentaGarantia {
+  id              String    @id @default(uuid())
+  marcaId         String
+  marca           Marca     @relation(fields: [marcaId], references: [id])
+  numeroParte     String
+  numeroSerie     String
+  cliente         String
+  tipoDocumento   String // DNI | RUC | CE
+  nroDocumento    String
+  email           String
+  comprobante     String?
+  fechaVenta      DateTime  @db.Date
+  meses           Int
+  fechaFin        DateTime  @db.Date
+  registradoPor   String
+  correoEnviadoAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([marcaId, numeroSerie])
+  @@index([marcaId, fechaFin])
+  @@index([marcaId, nroDocumento])
 }
 
 model HojaReclamacion {

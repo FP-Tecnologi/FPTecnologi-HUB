@@ -42,6 +42,7 @@ const TENANT_MODELS = new Set([
   'LeadCotizador',
   'ContactoWeb',
   'HojaReclamacion',
+  'VentaGarantia',
   'Ticket',
   'TicketMensaje',
   'Socio',

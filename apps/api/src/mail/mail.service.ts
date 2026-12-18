@@ -207,6 +207,12 @@ export class MailService {
     await this.send(to, avisoEmail(d), d.marca);
   }
 
+  /** Constancia de garantía. A diferencia de `sendAviso`, lanza si el correo no sale: el panel lo muestra. */
+  async sendGarantia(to: string, d: Parameters<typeof avisoEmail>[0]): Promise<void> {
+    const { subject, html } = avisoEmail(d);
+    await this.sendConError(to, subject, html, undefined, d.marca);
+  }
+
   async sendCodigoCuenta(to: string, codigo: string, minutos: number, marcaId?: string | null): Promise<void> {
     const marca = await this.marcaDe(marcaId);
     await this.send(to, codigoCuentaEmail(codigo, minutos, marca), marca);
