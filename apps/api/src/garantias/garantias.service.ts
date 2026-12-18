@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { BadRequestException, ConflictException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MailService } from '../mail/mail.service.js';
@@ -9,16 +10,19 @@ export type EstadoGarantia = 'VIGENTE' | 'POR_VENCER' | 'VENCIDA';
 // Tope de intentos fallidos por serie, sin depender de la IP (X-Forwarded-For se puede inventar): frena adivinar el documento.
 const MAX_FALLOS = 8;
 const VENTANA_FALLOS_MS = 60 * 60_000;
-const MAX_SERIES_VIGILADAS = 10_000; // tope de memoria: lleno, no se admiten series nuevas
+const CASILLAS_DESCONOCIDAS = 65_536; // series inexistentes: comparten casillas fijas, sin crecer la memoria
 const NO_ENCONTRADA = 'No encontramos una garantía con esos datos';
 const BLOQUEADA = 'Demasiados intentos de consulta. Intenta en una hora o escríbenos por WhatsApp.';
 const norm = (s: string) => s.trim().toUpperCase();
+const casilla = (clave: string) => createHash('sha256').update(clave).digest().readUInt32BE(0) % CASILLAS_DESCONOCIDAS;
 const fechaPe = (d: Date) => d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
 const conVigencia = (v: VentaGarantia) => ({ ...v, ...vigencia(v.fechaFin) });
 
 @Injectable()
 export class GarantiasService {
+  // Las series vendidas tienen contador propio (acotado por las ventas); las inexistentes, casillas compartidas.
   private readonly fallos = new Map<string, { n: number; reinicia: number }>();
+  private readonly fallosDesconocidas = new Map<number, { n: number; reinicia: number }>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -102,31 +106,27 @@ export class GarantiasService {
 
   /** Público. Mismo mensaje exista o no la serie, y sin datos personales en la respuesta. */
   async consultar(marcaId: string, numeroSerie: string, documento: string) {
-    const cubo = this.reservarIntento(`${marcaId}|${norm(numeroSerie)}`);
-    const v = await this.prisma.ventaGarantia.findFirst({ where: { marcaId, numeroSerie: norm(numeroSerie) } });
-    if (!v || norm(v.nroDocumento) !== norm(documento)) throw new NotFoundException(NO_ENCONTRADA);
-    cubo.n--; // acertó: no cuenta como fallo
+    const serie = norm(numeroSerie);
+    const v = await this.prisma.ventaGarantia.findFirst({ where: { marcaId, numeroSerie: serie } });
+    // Desde aquí no hay `await`: contar y comparar es atómico aunque lleguen muchas a la vez.
+    const clave = `${marcaId}|${serie}`;
+    const cubo = v ? this.contador(this.fallos, clave) : this.contador(this.fallosDesconocidas, casilla(clave));
+    // Mismo aviso exista o no la serie. Quien conozca una serie ajena puede bloquear su consulta una hora.
+    if (cubo.n >= MAX_FALLOS) throw new HttpException(BLOQUEADA, HttpStatus.TOO_MANY_REQUESTS);
+    if (!v || norm(v.nroDocumento) !== norm(documento)) {
+      cubo.n++;
+      throw new NotFoundException(NO_ENCONTRADA);
+    }
     return { numeroParte: v.numeroParte, numeroSerie: v.numeroSerie, fechaVenta: v.fechaVenta, fechaFin: v.fechaFin, meses: v.meses, ...vigencia(v.fechaFin) };
   }
 
-  /**
-   * Cuenta el intento ANTES de ir a la base, para que varios simultáneos no pasen juntos el tope. Se bloquea igual
-   * exista o no la serie. Quien conozca una serie ajena puede bloquear su consulta una hora: se avisa al afectado.
-   */
-  private reservarIntento(clave: string) {
+  private contador<K>(mapa: Map<K, { n: number; reinicia: number }>, clave: K) {
     const ahora = Date.now();
-    let cubo = this.fallos.get(clave);
+    let cubo = mapa.get(clave);
     if (!cubo || cubo.reinicia <= ahora) {
-      // Nunca se descarta un contador vigente (reiniciaría el tope): solo los vencidos, y si no hay sitio se rechaza.
-      if (this.fallos.size >= MAX_SERIES_VIGILADAS) for (const [k, c] of this.fallos) if (c.reinicia <= ahora) this.fallos.delete(k);
-      if (this.fallos.size >= MAX_SERIES_VIGILADAS) throw new HttpException(BLOQUEADA, HttpStatus.TOO_MANY_REQUESTS);
       cubo = { n: 0, reinicia: ahora + VENTANA_FALLOS_MS };
-      this.fallos.set(clave, cubo);
+      mapa.set(clave, cubo);
     }
-    if (cubo.n >= MAX_FALLOS) {
-      throw new HttpException(BLOQUEADA, HttpStatus.TOO_MANY_REQUESTS);
-    }
-    cubo.n++;
     return cubo;
   }
 

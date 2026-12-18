@@ -34,20 +34,17 @@ describe('GarantiasService.consultar', () => {
     await expect(s.consultar('m1', 'sn0001', '12345678')).rejects.toThrow('Demasiados intentos');
   });
 
-  it('los intentos simultáneos no pasan el tope', async () => {
-    const findFirst = vi.fn().mockResolvedValue(venta);
-    const s = new GarantiasService({ ventaGarantia: { findFirst } } as never, {} as never);
-    await Promise.allSettled(Array.from({ length: 30 }, () => s.consultar('m1', 'SN0001', '00000000')));
-    expect(findFirst).toHaveBeenCalledTimes(8);
+  it('de muchos intentos simultáneos solo 8 comprueban el documento', async () => {
+    const s = servicio(venta);
+    const r = await Promise.all(Array.from({ length: 30 }, () => s.consultar('m1', 'SN0001', '00000000').catch((e: Error) => e.message)));
+    expect(r.filter((m) => String(m).includes('No encontramos'))).toHaveLength(8);
   });
 
-  it('con la lista llena no olvida una serie bloqueada', async () => {
-    const s = servicio(null);
-    const probar = (serie: string) => s.consultar('m1', serie, '00000000').catch((e: Error) => e.message);
-    for (let i = 0; i < 8; i++) await probar('BLOQUEADA1');
-    for (let i = 0; i < 10_000; i++) await probar(`OTRA${i}`);
-    expect(await probar('BLOQUEADA1')).toContain('Demasiados intentos');
-    expect(await probar('NUEVA0001')).toContain('Demasiados intentos');
+  it('inundar con series inexistentes no bloquea a una serie vendida', async () => {
+    const findFirst = vi.fn(({ where }: { where: { numeroSerie: string } }) => Promise.resolve(where.numeroSerie === 'SN0001' ? venta : null));
+    const s = new GarantiasService({ ventaGarantia: { findFirst } } as never, {} as never);
+    for (let i = 0; i < 20_000; i++) await s.consultar('m1', `OTRA${i}`, '00000000').catch(() => null);
+    await expect(s.consultar('m1', 'SN0001', '12345678')).resolves.toMatchObject({ numeroSerie: 'SN0001' });
   });
 
   it('da el mismo error si la serie no existe o el documento no coincide', async () => {
