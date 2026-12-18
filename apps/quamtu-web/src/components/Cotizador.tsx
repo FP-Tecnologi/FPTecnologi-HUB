@@ -1,16 +1,14 @@
 'use client';
-import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, ClipboardList, Loader2, MessageCircle, Minus, Plus, Search, Trash2, X } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, ClipboardList, Loader2, MessageCircle, Minus, Plus, Trash2 } from 'lucide-react';
+import Link from 'next/link';
 import { waUrl } from '@/lib/contacto';
-import { CDN_PC, EQUIPOS, type Equipo } from '@/lib/equipos';
 import { hubJson } from '@/lib/hub';
-import IconoTipo from './IconoTipo';
 
-type Linea = { clave: string; nombre: string; detalle?: string; cantidad: number };
+type Linea = { clave: string; nombre: string; cantidad: number };
 type Tipo = 'JURIDICA' | 'NATURAL';
 
-const TIPOS = ['Todos', ...Array.from(new Set(EQUIPOS.map((e) => e.tipo)))];
-const lineaDe = (e: Equipo): Linea => ({ clave: e.codigo, nombre: `${e.modelo} (${e.codigo})`, detalle: [e.cpu, e.ram, e.almacenamiento].join(' · '), cantidad: 1 });
+const lineaDe = (codigo: string): Linea => ({ clave: codigo, nombre: codigo, cantidad: 1 });
 
 const PLAZOS = ['Lo antes posible', 'En 1 a 2 semanas', 'En 1 mes', 'Solo estoy comparando opciones'];
 const campo = 'w-full rounded-lg border border-line bg-bg/60 px-4 py-3 text-base text-white outline-none transition placeholder:text-[color:var(--c-ph)] focus:border-cyan';
@@ -18,12 +16,8 @@ const campo = 'w-full rounded-lg border border-line bg-bg/60 px-4 py-3 text-base
 export type Banner = { titulo: string; acento: string; texto: string };
 
 export default function Cotizador({ banner, inicial }: { banner: Banner; inicial?: string }) {
-  const [lineas, setLineas] = useState<Linea[]>(() => {
-    const e = inicial ? EQUIPOS.find((x) => x.codigo === inicial) : undefined;
-    return e ? [lineaDe(e)] : [];
-  });
-  const [tipo, setTipo] = useState('Todos');
-  const [q, setQ] = useState('');
+  const [lineas, setLineas] = useState<Linea[]>(() => (inicial ? [lineaDe(inicial.slice(0, 60))] : []));
+  const [parte, setParte] = useState('');
   const [f, setF] = useState({ tipo: 'JURIDICA' as Tipo, nombres: '', apellidos: '', doc: '', empresa: '', email: '', celular: '', plazo: PLAZOS[0], factura: true, mensaje: '', website: '' });
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [enviando, setEnviando] = useState(false);
@@ -39,13 +33,13 @@ export default function Cotizador({ banner, inicial }: { banner: Banner; inicial
   };
 
   const unidades = lineas.reduce((a, l) => a + l.cantidad, 0);
-  const lista = useMemo(() => {
-    const t = q.toLowerCase().trim();
-    return EQUIPOS.filter((e) => (tipo === 'Todos' || e.tipo === tipo) && (!t || `${e.codigo} ${e.modelo} ${e.cpu} ${e.ram} ${e.almacenamiento}`.toLowerCase().includes(t)));
-  }, [tipo, q]);
-
-  const cantidadDe = (clave: string) => lineas.find((l) => l.clave === clave)?.cantidad ?? 0;
-  const poner = (l: Linea) => setLineas((ls) => (ls.some((x) => x.clave === l.clave) ? ls.map((x) => (x.clave === l.clave ? { ...x, cantidad: x.cantidad + 1 } : x)) : [...ls, l]));
+  const agregar = () => {
+    const codigo = parte.trim().toUpperCase();
+    if (codigo.length < 5) return setErrores({ lineas: 'Escribe el número de parte tal como aparece en el catálogo.' });
+    setLineas((ls) => (ls.some((x) => x.clave === codigo) ? ls.map((x) => (x.clave === codigo ? { ...x, cantidad: x.cantidad + 1 } : x)) : [...ls, lineaDe(codigo)]));
+    setParte('');
+    setErrores({});
+  };
   const cambiar = (clave: string, d: number) =>
     setLineas((ls) => ls.map((l) => (l.clave === clave ? { ...l, cantidad: Math.max(0, l.cantidad + d) } : l)).filter((l) => l.cantidad > 0));
   const quitar = (clave: string) => setLineas((ls) => ls.filter((l) => l.clave !== clave));
@@ -64,7 +58,7 @@ export default function Cotizador({ banner, inicial }: { banner: Banner; inicial
     return Object.keys(e).length === 0;
   };
 
-  const detalleTexto = () => lineas.map((l) => `• ${l.cantidad} × ${l.nombre}${l.detalle ? `\n   ${l.detalle}` : ''}`).join('\n');
+  const detalleTexto = () => lineas.map((l) => `• ${l.cantidad} × ${l.nombre}`).join('\n');
 
   const mensajeWa = () =>
     `Hola Quamtu, solicito una cotización:\n\n*Equipos*\n${detalleTexto()}\n\n*Mis datos*\n${f.nombres} ${f.apellidos}${f.empresa ? ` — ${f.empresa}` : ''}\n${f.tipo === 'JURIDICA' ? 'RUC' : 'DNI'}: ${f.doc}\nCorreo: ${f.email}\nCelular: ${f.celular}\nPlazo: ${f.plazo}\nFactura: ${f.factura ? 'Sí' : 'No'}${f.mensaje ? `\nNotas: ${f.mensaje}` : ''}`;
@@ -106,7 +100,6 @@ export default function Cotizador({ banner, inicial }: { banner: Banner; inicial
 
   const set = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
   const err = (k: string) => (errores[k] ? <p className="mt-1 text-xs text-red-400">{errores[k]}</p> : null);
-  const chip = (activo: boolean) => `min-h-11 shrink-0 rounded-full border px-4 py-2 font-display text-xs transition ${activo ? 'border-cyan bg-cyan/15 text-claro' : 'border-line text-slate-400 hover:border-slate-500'}`;
 
   if (resultado)
     return (
@@ -149,38 +142,10 @@ export default function Cotizador({ banner, inicial }: { banner: Banner; inicial
           {paso === 1 && (
           <section className="glass rounded-2xl p-4 sm:p-6">
             <h2 className="font-display text-xl font-bold"><span className="text-claro">1.</span> Elige tus equipos</h2>
-            <div className="relative mt-4">
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar equipo" placeholder="Buscar por código, modelo o procesador…" className={`${campo} pl-11 pr-11 [&::-webkit-search-cancel-button]:hidden`} />
-              <Search size={17} aria-hidden className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-claro" />
-              {q && <button type="button" onClick={() => setQ('')} aria-label="Borrar búsqueda" className="absolute right-1.5 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-slate-400 transition hover:bg-cyan/15 hover:text-claro"><X size={16} /></button>}
-            </div>
-            <div className="sin-barra mt-3 flex gap-2 overflow-x-auto pb-1">
-              {TIPOS.map((t) => (
-                <button key={t} type="button" aria-pressed={tipo === t} onClick={() => setTipo(t)} className={`${chip(tipo === t)} inline-flex items-center gap-2`}><IconoTipo tipo={t} size={15} />{t}</button>
-              ))}
-            </div>
-            <div className="mt-4 grid max-h-[560px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-              {lista.slice(0, 60).map((e) => {
-                const n = cantidadDe(e.codigo);
-                return (
-                  <div key={e.codigo} className={`flex items-center gap-3 rounded-xl border p-3 ${n ? 'border-cyan bg-cyan/10' : 'border-line bg-bg/50'}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={CDN_PC + e.imagen} alt="" loading="lazy" width={56} height={56} className="h-14 w-14 shrink-0 rounded-lg bg-white/5 object-contain" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold">{e.modelo}</p>
-                      <p className="truncate font-mono text-xs text-claro">{e.codigo}</p>
-                      <p className="truncate text-xs text-slate-400">{e.cpu} · {e.ram}</p>
-                    </div>
-                    {n ? (
-                      <Paso n={n} onMenos={() => cambiar(e.codigo, -1)} onMas={() => cambiar(e.codigo, 1)} />
-                    ) : (
-                      <button type="button" onClick={() => poner(lineaDe(e))} aria-label={`Agregar ${e.modelo} ${e.codigo}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-claro/50 text-claro hover:bg-cyan/20"><Plus size={16} /></button>
-                    )}
-                  </div>
-                );
-              })}
-              {!lista.length && <p className="col-span-full py-6 text-center text-sm text-slate-400">Sin resultados.</p>}
-              {lista.length > 60 && <p className="col-span-full py-2 text-center text-xs text-slate-400">Mostrando 60 de {lista.length}: afina la búsqueda para ver otros.</p>}
+            <p className="mt-3 text-slate-300">Copia el número de parte del <Link href="/catalogo" target="_blank" className="font-bold text-claro underline underline-offset-4">catálogo</Link> y agrégalo aquí.</p>
+            <div className="mt-4 flex gap-2">
+              <input value={parte} onChange={(e) => setParte(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); agregar(); } }} maxLength={60} aria-label="Número de parte" placeholder="Ej.: TW71281SPGV16-14K-WP-MT-S" className={campo} />
+              <button type="button" onClick={agregar} className="btn-borde inline-flex shrink-0 items-center gap-2 rounded-lg px-5 font-display text-xs"><Plus size={16} aria-hidden /> AGREGAR</button>
             </div>
             {errores.lineas && <p className="mt-3 text-sm text-red-400">{errores.lineas}</p>}
             <button type="button" onClick={() => irA(2)} className="btn-neon mt-6 flex items-center gap-2 rounded-full px-8 py-3.5 font-display text-sm">

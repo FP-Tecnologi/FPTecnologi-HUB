@@ -3,12 +3,12 @@
  * Los textos vienen del CMS (página «inicio» del dashboard): se editan una vez y se ven en todas las páginas que las usan.
  */
 import Link from 'next/link';
-import { ArrowRight, ClipboardList, Cpu, Fan, Gauge, Handshake, HardDrive, MapPin, MemoryStick, MessageCircle, MonitorPlay, MousePointerClick, PackageCheck, PlugZap, ShieldCheck, Wrench } from 'lucide-react';
+import { ArrowRight, ClipboardList, Cpu, Fan, Gauge, Handshake, HardDrive, MemoryStick, MessageCircle, MonitorPlay, MousePointerClick, PackageCheck, PlugZap, ShieldCheck, Wrench } from 'lucide-react';
 import Reveal from './Reveal';
 import { waUrl } from '@/lib/contacto';
 import { CASOS } from '@/lib/contenido';
 import { getPagina, lineas as porLinea } from '@/lib/cms';
-import { CDN_PC, EQUIPOS, type Equipo } from '@/lib/equipos';
+import { FOTOS } from '@/lib/fotos';
 
 type Mas = { href: string; texto: string };
 
@@ -50,12 +50,9 @@ const VerMas = ({ mas, centro }: { mas?: Mas; centro?: boolean }) =>
   ) : null;
 
 /** Encabezado de una página interna (los textos vienen de su página del CMS). */
-export function Banner({ b, fondo }: { b: { etiqueta: string; titulo: string; acento: string; texto: string }; fondo: string }) {
+export function Banner({ b }: { b: { etiqueta: string; titulo: string; acento: string; texto: string } }) {
   return (
     <section className="tema-oscuro relative isolate overflow-hidden pb-20 pt-32 md:pt-40">
-      <div className="absolute inset-0 -z-20 bg-cover bg-center opacity-50" style={{ backgroundImage: `url(${fondo})` }} />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-bg via-bg/80 to-bg/40" />
-      <div className="marco pointer-events-none absolute inset-4 -z-10 hidden md:block" aria-hidden />
       <div className="mx-auto max-w-7xl px-5">
         {b.etiqueta && <p style={{ ['--i' as string]: 0 }} className="entra mb-5 inline-block border border-claro/40 px-4 py-1 font-display text-xs tracking-[0.3em] text-claro">{b.etiqueta}</p>}
         <h1 style={{ ['--i' as string]: 1 }} className="entra titulo-b max-w-4xl font-display text-[2.35rem] font-bold leading-[1.05] text-white sm:text-5xl md:text-6xl">
@@ -71,8 +68,6 @@ export async function Aliado({ mas }: { mas?: Mas }) {
   const a = (await getPagina('inicio')).organizaciones;
   return (
     <section id="organizaciones" className="tema-oscuro relative isolate scroll-mt-16 overflow-hidden py-24">
-      <div className="absolute inset-0 -z-20 bg-cover bg-center opacity-45" style={{ backgroundImage: 'url(/brand/datacenter.webp)' }} />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-bg via-bg/70 to-bg" />
       <Reveal className="mx-auto max-w-6xl px-5">
         <Titulo t={a.titulo} a={a.acento} className="text-center" />
         <p data-r className="mx-auto mt-6 max-w-4xl text-center text-lg text-slate-300">{a.texto}</p>
@@ -116,7 +111,7 @@ export async function Lineas({ mas }: { mas?: Mas }) {
         <figure data-r className="relative mx-auto w-full max-w-sm">
           <div className="absolute -inset-10 -z-10 rounded-full bg-cyan/15 blur-[90px]" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/gabinete-turing.jpg" alt="Gabinete Quamtu de la línea Turing con frente de rejilla" width={390} height={620} loading="lazy" className="h-auto w-full rounded-xl border border-line" />
+          <img src={FOTOS.turing} alt="Computadora de escritorio Quamtu Turing" width={390} height={620} loading="lazy" className="h-auto w-full rounded-xl border border-line" />
         </figure>
       </Reveal>
     </section>
@@ -127,11 +122,10 @@ export async function Energia() {
   const e = (await getPagina('inicio')).energia;
   return (
     <section className="tema-oscuro relative isolate overflow-hidden py-24">
-      <div className="absolute inset-0 -z-10 bg-gradient-to-br from-panel via-bg to-bg" />
       <Reveal className="mx-auto grid max-w-7xl items-center gap-12 px-5 lg:grid-cols-2 lg:gap-20">
         <div data-r className="relative mx-auto w-full max-w-xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/interior-rtx.jpg" alt="Interior de un equipo Quamtu con refrigeración líquida y tarjeta GeForce RTX" width={620} height={650} loading="lazy" className="vidrio h-auto w-full rounded-2xl p-2" />
+          <img src={FOTOS.ws} alt="Estación de trabajo Quamtu Turing WS" width={620} height={650} loading="lazy" className="vidrio h-auto w-full rounded-2xl p-6" />
         </div>
         <div>
           <h2 data-r className="titulo-b font-display text-3xl font-bold md:text-4xl">{e.titulo} <span className="titulo-neon">{e.acento}</span></h2>
@@ -159,13 +153,11 @@ export async function Enfriamiento() {
         <div className="mt-12 grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
           <div data-r className="relative mx-auto w-full max-w-md">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/gabinete-fans.jpg" alt="Gabinete Quamtu con flujo de aire optimizado y tres ventiladores" width={480} height={650} loading="lazy" className="h-auto w-full rounded-2xl border border-line" />
+            <img src={FOTOS.ws7} alt="Estación de trabajo Quamtu" width={480} height={650} loading="lazy" className="h-auto w-full rounded-2xl border border-line" />
           </div>
           <ul className="grid gap-5">
             {e.items.map((it, i) => (
-              <li key={it.t} data-r className="hud grid items-center gap-5 rounded-xl p-5 sm:grid-cols-[9rem_1fr]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={i % 2 ? '/brand/mantenimiento.webp' : '/brand/config-pc.jpg'} alt="" width={526} height={352} loading="lazy" className="h-28 w-full rounded-lg object-cover" />
+              <li key={it.t} data-r className="hud grid items-center gap-5 rounded-xl p-5 ">
                 <p><b className="block font-display text-lg text-white">{it.t}</b><span className="text-slate-300">{it.d}</span></p>
               </li>
             ))}
@@ -180,8 +172,6 @@ export async function Configuraciones({ mas }: { mas?: Mas }) {
   const c = (await getPagina('inicio')).configuraciones;
   return (
     <section id="configuraciones" className="tema-oscuro relative isolate scroll-mt-16 overflow-hidden py-24">
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-bg via-panel to-bg" />
-      <div className="marco pointer-events-none absolute inset-4 -z-10 hidden md:block" aria-hidden />
       <Reveal className="mx-auto max-w-7xl px-5">
         <Titulo t={c.titulo} a={c.acento} className="text-center" />
         <p data-r className="mx-auto mt-5 max-w-3xl text-center text-lg text-slate-300">{c.texto}</p>
@@ -201,38 +191,6 @@ export async function Configuraciones({ mas }: { mas?: Mas }) {
         <div data-r className="mt-10 flex flex-wrap justify-center gap-3">
           <Link href="/cotizar" className="btn-neon inline-flex items-center gap-2 rounded-full px-8 py-4 font-display text-sm"><ClipboardList size={18} /> COTIZAR MI CONFIGURACIÓN</Link>
           {mas && <Link href={mas.href} className="btn-borde inline-flex items-center gap-2 rounded-full px-8 py-4 font-display text-sm">{mas.texto} <ArrowRight size={16} /></Link>}
-        </div>
-      </Reveal>
-    </section>
-  );
-}
-
-/** Equipos destacados; `filtro` elige cuáles (por defecto, uno de cada línea). */
-export async function Destacados({ filtro }: { filtro?: (e: Equipo) => boolean }) {
-  const d = (await getPagina('inicio')).destacados;
-  const lista = filtro
-    ? EQUIPOS.filter(filtro).slice(0, 4)
-    : ['Turing5 2° Gen Ultra', 'Turing7 14° Gen', 'Turing7 WS Ultra', 'Turing9 WS Ultra'].map((m) => EQUIPOS.find((e) => e.modelo.includes(m))).filter((e): e is Equipo => !!e);
-  return (
-    <section className="py-24">
-      <Reveal className="mx-auto max-w-7xl px-5">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <Titulo t={d.titulo} a={d.acento} />
-          <Link data-r href="/equipos" className="btn-borde inline-flex items-center gap-2 rounded-full px-6 py-3 font-display text-xs">VER TODOS LOS EQUIPOS <ArrowRight size={15} /></Link>
-        </div>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {lista.map((e) => (
-            <Link key={e.codigo} data-r href={`/cotizar?equipo=${encodeURIComponent(e.codigo)}`} className="hud group flex flex-col overflow-hidden rounded-xl transition hover:-translate-y-1">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={CDN_PC + e.imagen} alt={`${e.modelo} ${e.codigo}`} loading="lazy" width={480} height={360} className="h-44 w-full bg-white object-contain p-3" />
-              <div className="flex flex-1 flex-col p-5">
-                <span className="font-display text-xs tracking-[0.2em] text-claro">{e.tipo.toUpperCase()}</span>
-                <h3 className="mt-1 font-display text-base font-bold normal-case text-white">{e.modelo}</h3>
-                <p className="mt-1 flex-1 text-sm text-slate-400">{e.cpu} · {e.ram} · {e.almacenamiento}</p>
-                <p className="mt-4 font-display text-sm font-bold text-claro">COTIZAR →</p>
-              </div>
-            </Link>
-          ))}
         </div>
       </Reveal>
     </section>
@@ -269,8 +227,6 @@ export async function Respaldo({ mas }: { mas?: Mas }) {
   const r = (await getPagina('inicio')).respaldo;
   return (
     <section id="respaldo" className="tema-oscuro relative isolate scroll-mt-16 overflow-hidden py-24">
-      <div className="absolute inset-0 -z-20 bg-cover bg-center opacity-50" style={{ backgroundImage: 'url(/brand/respaldo.webp)' }} />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-bg via-bg/80 to-bg/60" />
       <Reveal className="mx-auto grid max-w-7xl items-center gap-12 px-5 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
         <div>
           <Titulo t={r.titulo} a={r.acento} />
@@ -301,17 +257,11 @@ export async function Cierre() {
   const c = (await getPagina('inicio')).cierre;
   return (
     <section id="contacto" className="tema-oscuro relative isolate scroll-mt-16 overflow-hidden py-24">
-      <div className="absolute inset-0 -z-20 bg-cover bg-center opacity-60" style={{ backgroundImage: 'url(/brand/fondo-red.jpg)' }} />
-      <div className="absolute inset-0 -z-10 bg-bg/60" />
-      <div className="marco pointer-events-none absolute inset-4 -z-10 hidden md:block" aria-hidden />
       <Reveal className="mx-auto grid max-w-7xl items-center gap-10 px-5 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img data-r src="/brand/logo-blanco.png" alt="Quamtu" width={280} height={74} loading="lazy" className="h-14 w-auto" />
-          <p data-r className="vidrio mt-8 flex max-w-md items-start gap-3 rounded-2xl p-5 text-lg text-slate-200">
-            <MapPin size={22} className="mt-1 shrink-0 text-claro" aria-hidden />
-            <span><b className="block font-display text-white">Ubicación central</b>{c.ubicacion}<br /><b className="font-display text-white">Web:</b> www.quamtu.com</span>
-          </p>
+          <img data-r src="/brand/logo-color.png" alt="Quamtu" width={280} height={74} loading="lazy" className="h-14 w-auto" />
+          <p data-r className="mt-6 text-lg"><b className="font-display text-white">Web:</b> www.quamtu.com</p>
         </div>
         <div>
           <Titulo t={c.titulo} a={c.acento} />

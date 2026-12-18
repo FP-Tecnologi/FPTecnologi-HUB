@@ -7,7 +7,7 @@ export const metadata = meta('Configuraciones de equipos — Quamtu', 'Procesado
 export default async function Page() {
   return (
     <main id="contenido">
-      <Banner b={(await getPagina('configuraciones')).banner} fondo="/brand/datacenter.webp" />
+      <Banner b={(await getPagina('configuraciones')).banner} />
       <Configuraciones />
       <Energia />
       <Pasos />

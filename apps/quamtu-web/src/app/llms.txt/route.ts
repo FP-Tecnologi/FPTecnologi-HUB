@@ -15,7 +15,7 @@ Sitio: https://quamtu.com · Idioma: español (Perú) · Cobertura: Perú
 
 ## Páginas principales
 
-- [Equipos](https://quamtu.com/equipos): computadoras y estaciones de trabajo con su Nro. de Parte y ficha técnica.
+- [Catálogo](https://quamtu.com/catalogo): computadoras y estaciones de trabajo con su Nro. de Parte y ficha técnica.
 - [Cotizador](https://quamtu.com/cotizar): arma una cotización de equipos.
 - [Tickets de soporte](https://quamtu.com/tickets): soporte técnico, verificación de equipos y reclamos, con seguimiento en línea.
 - [Libro de Reclamaciones](https://quamtu.com/libro-de-reclamaciones): conforme a la Ley 29571.

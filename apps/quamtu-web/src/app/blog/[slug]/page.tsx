@@ -41,7 +41,7 @@ export default async function ArticuloPage({ params }: { params: Promise<{ slug:
         </div>
         {a.portadaUrl && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={a.portadaUrl} alt="" className="mt-8 aspect-[16/9] w-full rounded-2xl object-cover" />
+          <img src={a.portadaUrl} alt="" className="mt-8 aspect-[16/9] w-full rounded-2xl object-contain" />
         )}
         {/* El HTML sale de markdownToHtml, que escapa todo lo que escribe el autor. */}
         <div className="blog-prose mt-8" dangerouslySetInnerHTML={{ __html: markdownToHtml(a.contenido) }} />

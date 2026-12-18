@@ -30,17 +30,11 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
 };
 
-export const viewport: Viewport = { themeColor: '#060b17', width: 'device-width', initialScale: 1 };
-
-// Aplica el tema elegido (?tema=… o el recordado) antes del primer pintado, para no parpadear.
-const SCRIPT_TEMA = `(function(){try{var q=new URLSearchParams(location.search).get('tema');var t=q||localStorage.getItem('quamtu-tema');if(t==='claro'||t==='medio'||t==='oscuro'){document.documentElement.dataset.tema=t;if(q)localStorage.setItem('quamtu-tema',q)}}catch(e){}})()`;
+export const viewport: Viewport = { themeColor: '#ffffff', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-PE" data-scroll-behavior="smooth" suppressHydrationWarning className={`${play.variable} ${carlito.variable}`}>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
-      </head>
+    <html lang="es-PE" data-scroll-behavior="smooth" className={`${play.variable} ${carlito.variable}`}>
       <body>
         <a href="#contenido" className="sr-only z-[60] rounded-lg bg-white px-4 py-3 font-semibold text-slate-900 shadow-xl focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Saltar al contenido</a>
         <JsonLd datos={[organizacion, sitioWeb]} />

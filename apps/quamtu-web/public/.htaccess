@@ -19,3 +19,6 @@
   </If>
 </IfModule>
 ErrorDocument 404 /404.html
+
+# El listado de equipos pasó al catálogo
+RedirectMatch 301 ^/equipos/?$ /catalogo/

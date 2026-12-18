@@ -10,7 +10,7 @@ export const ARTICULOS_LOCALES: ArticuloLocal[] = [
     titulo: 'PC completa o armada por piezas: por qué las empresas eligen equipos integrados',
     slug: 'pc-completa-o-armada-por-piezas-equipos-integrados',
     resumen: 'Comprar componentes sueltos parece flexible, pero en una organización suma riesgos de compatibilidad, garantía y soporte. Así funciona un equipo integrado.',
-    portadaUrl: '/brand/config-pc.jpg',
+    portadaUrl: 'https://prod-pc-cdn.azureedge.net/contproveedor/Imagenes/Productos/1731737-20240818-024529.jpg',
     categoria: 'Equipos',
     etiquetas: ['PC completa', 'Empresas', 'Garantía'],
     contenido: `Para un usuario aficionado, armar una PC pieza por pieza puede ser un pasatiempo. Para una empresa, una universidad o una entidad pública, **cada equipo es una herramienta de trabajo** que tiene que funcionar desde el primer día.
@@ -32,13 +32,13 @@ export const ARTICULOS_LOCALES: ArticuloLocal[] = [
 
 En Quamtu fabricamos **PCs completas y workstations** configuradas a la medida de cada proyecto, en nuestras líneas TURING y TURING WS. No vendemos piezas sueltas: cada equipo se cotiza según el uso que tendrá.
 
-[Conoce nuestros equipos](/equipos) o [solicita tu cotización](/cotizar).`,
+[Conoce nuestros equipos](/catalogo) o [solicita tu cotización](/cotizar).`,
   },
   {
     titulo: 'Workstations para ingeniería y diseño: cómo dimensionar la configuración',
     slug: 'workstations-para-ingenieria-y-diseno',
     resumen: 'Modelado 3D, CAD, render y simulación exigen más que una PC de oficina. Cómo equilibrar procesador, memoria, gráfica y almacenamiento.',
-    portadaUrl: '/brand/interior-rtx.jpg',
+    portadaUrl: 'https://prod-pc-cdn.azureedge.net/contproveedor/Imagenes/Productos/1731736-20240818-024134.jpg',
     categoria: 'Workstations',
     etiquetas: ['Workstation', 'Ingeniería', 'Diseño'],
     contenido: `Un ingeniero que espera varios minutos a que se abra un plano o termine una simulación está perdiendo horas productivas. Una **workstation bien dimensionada** convierte esas esperas en trabajo.
@@ -66,7 +66,7 @@ Nuestra línea **TURING WS** está pensada para estas cargas. Cuéntanos qué so
     titulo: 'Equipos de cómputo para universidades y laboratorios',
     slug: 'equipos-de-computo-para-universidades-y-laboratorios',
     resumen: 'Laboratorios de cómputo, áreas administrativas e investigación tienen necesidades distintas. Cómo planificar el equipamiento de una institución educativa.',
-    portadaUrl: '/brand/gabinete-turing.jpg',
+    portadaUrl: 'https://prod-pc-cdn.azureedge.net/contproveedor/Imagenes/Productos/1731740-20240818-025123.jpg',
     categoria: 'Educación',
     etiquetas: ['Universidades', 'Laboratorios', 'Educación'],
     contenido: `Una universidad no tiene un solo tipo de usuario. Estudiantes, docentes, investigadores y personal administrativo usan la tecnología de formas muy distintas, y el equipamiento debe responder a cada caso.
@@ -98,7 +98,7 @@ En Quamtu configuramos lotes de PCs y workstations a la medida de cada instituci
     titulo: 'Refrigeración líquida o por aire: cuál conviene para un equipo de trabajo',
     slug: 'refrigeracion-liquida-o-por-aire',
     resumen: 'La temperatura define cuánto rinde un procesador bajo carga sostenida. Diferencias entre refrigeración líquida y cooler de aire en equipos profesionales.',
-    portadaUrl: '/brand/gabinete-fans.jpg',
+    portadaUrl: 'https://prod-pc-cdn.azureedge.net/contproveedor/Imagenes/Productos/1624166-20240712-163723.jpg',
     categoria: 'Tecnología',
     etiquetas: ['Refrigeración', 'Rendimiento', 'Hardware'],
     contenido: `Un procesador que se calienta demasiado reduce su velocidad para protegerse. En tareas cortas casi no se nota, pero en un render de horas o una simulación larga, **la refrigeración define el rendimiento real del equipo**.
@@ -134,7 +134,7 @@ Cada configuración de Quamtu incluye la refrigeración adecuada a su uso. [Coti
     titulo: 'Fuente de poder: el componente que protege a todos los demás',
     slug: 'fuente-de-poder-el-componente-que-protege-a-los-demas',
     resumen: 'Potencia con margen, certificación de eficiencia y calidad de componentes: por qué la fuente es una de las decisiones más importantes de un equipo.',
-    portadaUrl: '/brand/datacenter.webp',
+    portadaUrl: 'https://prod-pc-cdn.azureedge.net/contproveedor/Imagenes/Productos/1622365-20240711-110700.jpg',
     categoria: 'Tecnología',
     etiquetas: ['Fuente de poder', 'Hardware', 'Confiabilidad'],
     contenido: `Es fácil fijarse en el procesador o la tarjeta gráfica y dejar la fuente de poder para el final. Pero es la fuente la que alimenta a todos los componentes: **si falla, puede llevarse otros por delante**.
@@ -165,7 +165,7 @@ En Quamtu dimensionamos la fuente de cada equipo según su configuración y uso.
     titulo: 'Cómo pedir una cotización de equipos de cómputo para tu organización',
     slug: 'como-pedir-una-cotizacion-de-equipos-de-computo',
     resumen: 'La información que conviene tener lista para recibir una propuesta precisa, rápida y ajustada a lo que tu equipo realmente necesita.',
-    portadaUrl: '/brand/respaldo.webp',
+    portadaUrl: 'https://prod-pc-cdn.azureedge.net/contproveedor/Imagenes/Productos/1622270-20240711-100217.jpg',
     categoria: 'Cotización',
     etiquetas: ['Cotización', 'Empresas', 'Sector público'],
     contenido: `En Quamtu cada equipo se configura y se cotiza a la medida. Mientras más claro sea el requerimiento, más precisa y rápida será la propuesta.

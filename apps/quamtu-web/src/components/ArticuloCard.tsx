@@ -6,9 +6,9 @@ import { fechaLarga, PORTADA_DEFECTO, type ArticuloResumen } from '@/lib/blog';
 export default function ArticuloCard({ a }: { a: ArticuloResumen }) {
   return (
     <Link href={`/blog/${a.slug}`} className="group/card glass flex h-full w-full flex-col overflow-hidden rounded-2xl transition-[transform,border-color,box-shadow] duration-300 hover:border-claro hover:shadow-lg motion-safe:hover:-translate-y-1">
-      <div className="aspect-[16/10] overflow-hidden bg-panel">
+      <div className="aspect-[16/10] overflow-hidden bg-[#fff]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={a.portadaUrl || PORTADA_DEFECTO} alt="" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-500 motion-safe:group-hover/card:scale-105" />
+        <img src={a.portadaUrl || PORTADA_DEFECTO} alt="" loading="lazy" decoding="async" className="size-full object-contain p-3 transition-transform duration-500 motion-safe:group-hover/card:scale-105" />
       </div>
       <div className="flex flex-1 flex-col p-5">
         <span className="w-fit rounded-md bg-boton px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-white">{a.categoria}</span>

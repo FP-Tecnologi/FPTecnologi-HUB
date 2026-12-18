@@ -4,7 +4,7 @@
  * HUB_MARCA_ID o si la API no responde, la web sale con los defaults. Mismo modelo que Fimav, Kelqa e IMC.
  *
  * Web estática: el contenido se lee al compilar; un cambio del dashboard se ve al volver a compilar y subir.
- * No se editan desde aquí: el listado de equipos (lib/equipos.ts), los logos de casos de éxito ni el número de WhatsApp.
+ * No se editan desde aquí: el catálogo de equipos (Power BI), los logos de casos de éxito ni el número de WhatsApp.
  */
 import { cache } from 'react';
 
@@ -93,14 +93,12 @@ export const CMS_DEFAULTS = {
         { p: '¿Cotizan para empresas e instituciones?', r: 'Sí. Usa el cotizador: eliges equipos, indicas cantidades y tus datos (RUC o DNI, con factura si la necesitas) y un especialista te envía la cotización formal.' },
         { p: '¿Qué garantía y soporte tienen?', r: 'Ofrecemos soporte post-venta con tiempos de respuesta optimizados y repuestos originales. Las condiciones exactas de garantía de cada equipo te las indicamos en la cotización.' },
         { p: '¿Qué significa 80 Plus en las fuentes?', r: 'Es una certificación de eficiencia energética. Una fuente 80 Plus aprovecha mejor la electricidad, genera menos calor y reduce el consumo eléctrico de tu infraestructura.' },
-        { p: '¿Dónde están ubicados?', r: 'Nuestra ubicación central es Jr. Huaraz 1841, Breña, Lima. También puedes escribirnos por WhatsApp o visitar www.quamtu.com.' },
       ],
     },
     cierre: {
       titulo: 'Consulte con nuestros',
       acento: 'especialistas',
       texto: 'Pida una cotización personalizada: le recomendamos la configuración exacta para el uso que le dará a sus equipos.',
-      ubicacion: 'Jr. Huaraz 1841, Breña, Lima',
     },
   },
   lineas: {
@@ -138,7 +136,7 @@ export const CMS_DEFAULTS = {
     banner: {
       titulo: 'Cotizador',
       acento: 'de equipos',
-      texto: 'Elige los equipos, indica las cantidades y déjanos tus datos. Un especialista te enviará la cotización formal con precio final y disponibilidad.',
+      texto: 'Escribe el número de parte que viste en el catálogo, indica la cantidad y déjanos tus datos. Un especialista te enviará la cotización formal con precio final y disponibilidad.',
     },
   },
   ajustes: {
@@ -146,7 +144,6 @@ export const CMS_DEFAULTS = {
       titulo: '¿Necesitas ayuda para',
       acento: 'elegir?',
       texto: 'Nuestros especialistas te asesoran con datos técnicos, no comerciales.',
-      direccion: 'Jr. Huaraz 1841, Breña, Lima, Perú',
     },
   },
 };

@@ -7,7 +7,7 @@ export const metadata = meta('Quamtu para empresas e instituciones', 'Equipos de
 export default async function Page() {
   return (
     <main id="contenido">
-      <Banner b={(await getPagina('empresas')).banner} fondo="/brand/respaldo.webp" />
+      <Banner b={(await getPagina('empresas')).banner} />
       <Aliado />
       <Respaldo />
       <Pasos />

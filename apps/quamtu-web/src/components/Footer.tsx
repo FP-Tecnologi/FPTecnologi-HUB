@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { ArrowRight, BookOpen, ClipboardList, Globe, MapPin, MessageCircle, ShieldCheck, Truck, Wrench } from 'lucide-react';
 import { WHATSAPP, waUrl } from '@/lib/contacto';
 import AyudaPie from './AyudaPie';
-import ConmutadorTema from './ConmutadorTema';
 import { getPagina } from '@/lib/cms';
 
 const TELEFONO = `+${WHATSAPP.slice(0, 2)} ${WHATSAPP.slice(2, 5)} ${WHATSAPP.slice(5, 8)} ${WHATSAPP.slice(8)}`;
@@ -11,7 +10,7 @@ const COLUMNAS = [
   {
     titulo: 'Cotizar',
     enlaces: [
-      { href: '/equipos', texto: 'Equipos' },
+      { href: '/catalogo', texto: 'Catálogo' },
       { href: '/cotizar', texto: 'Cotizador' },
       { href: '/blog', texto: 'Blog' },
     ],
@@ -19,9 +18,10 @@ const COLUMNAS = [
   {
     titulo: 'Quamtu',
     enlaces: [
-      { href: '/lineas-turing', texto: 'Líneas Turing' },
+      { href: '/lineas-turing', texto: 'Líneas' },
       { href: '/configuraciones', texto: 'Configuraciones' },
       { href: '/empresas', texto: 'Para empresas' },
+      { href: '/garantia', texto: 'Garantía' },
       { href: '/empresas#respaldo', texto: 'Respaldo y garantía' },
       { href: '/#contacto', texto: 'Contacto' },
       { href: '/tickets', texto: 'Soporte (tickets)' },
@@ -68,9 +68,7 @@ export default async function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr]">
         <div className="sm:col-span-2 lg:col-span-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo-blanco.png" alt="Quamtu" width={160} height={42} className="logo-sobre-oscuro h-10 w-auto" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo-color.png" alt="" aria-hidden width={160} height={42} className="logo-sobre-claro h-10 w-auto" />
+          <img src="/brand/logo-color.png" alt="Quamtu" width={160} height={42} className="h-10 w-auto" />
           <p className="mt-5 max-w-sm text-slate-400">
             No construimos hardware convencional: diseñamos herramientas de ingeniería a la medida para cerrar la brecha entre la necesidad técnica y la capacidad operativa.
           </p>
@@ -100,7 +98,6 @@ export default async function Footer() {
         <div>
           <h3 className="font-display text-sm font-bold tracking-[0.2em] text-white">Contacto</h3>
           <ul className="mt-5 space-y-4 text-slate-400">
-            <li className="flex items-start gap-3"><MapPin size={18} className="mt-0.5 shrink-0 text-claro" /> {pie.direccion}</li>
             <li>
               <a href={waUrl('Hola Quamtu, quisiera más información.')} target="_blank" rel="noreferrer" className="flex items-center gap-3 transition hover:text-claro">
                 <MessageCircle size={18} className="shrink-0 text-claro" /> {TELEFONO}
@@ -118,7 +115,6 @@ export default async function Footer() {
           <Link href="/libro-de-reclamaciones" className="btn-borde inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-display text-xs">
             <BookOpen aria-hidden="true" size={15} /> LIBRO DE RECLAMACIONES
           </Link>
-          <ConmutadorTema etiqueta />
           <p>Precios y disponibilidad sujetos a cotización.</p>
         </div>
       </div>

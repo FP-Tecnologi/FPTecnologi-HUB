@@ -5,7 +5,7 @@ import { ClipboardList, Headset, HelpCircle, PackageSearch, ShoppingBag, Triangl
 import { waUrl } from '@/lib/contacto';
 
 // Botón fijo de WhatsApp. En el cotizador se oculta: ahí hay barras fijas propias.
-const VISIBLE = ['/', '/equipos'];
+const VISIBLE = ['/', '/catalogo'];
 
 type Motivo = { id: string; titulo: string; detalle: string; Icono: LucideIcon; mensaje: (producto?: string) => string };
 
