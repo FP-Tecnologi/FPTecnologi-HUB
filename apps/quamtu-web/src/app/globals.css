@@ -87,18 +87,13 @@ html, body { overflow-x: clip; }
           mask: conic-gradient(at 90px 90px, transparent 75%, #000 0) 0 0 / calc(100% - 90px) calc(100% - 90px);
 }
 
-/* Panel de vidrio con marco HUD (esquinas cian) como en el brochure */
+/* Panel de vidrio: borde fino redondeado, sin marcas en las esquinas. */
 .glass { background: var(--glass-fondo); backdrop-filter: blur(14px); border: 1px solid var(--color-line); }
 .hud {
   position: relative; background: var(--hud-fondo);
   border: 1px solid var(--hud-borde); backdrop-filter: blur(10px);
   box-shadow: var(--hud-sombra);
 }
-.hud::before, .hud::after {
-  content: ''; position: absolute; width: 14px; height: 14px; border: 2px solid var(--color-claro); pointer-events: none;
-}
-.hud::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
-.hud::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
 
 .btn-neon {
   background: linear-gradient(100deg, var(--color-boton), var(--color-violet));
@@ -150,7 +145,6 @@ html, body { overflow-x: clip; }
   header, footer, .fixed { display: none !important; }
   main { padding-top: 0 !important; }
   .hud, .glass { background: #fff !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
-  .hud::before, .hud::after { display: none; }
 }
 
 /* Texto de los artículos del blog (Markdown convertido a HTML). Usa las variables del tema para verse bien en oscuro y claro. */
