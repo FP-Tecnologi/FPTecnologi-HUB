@@ -41,6 +41,15 @@ describe('GarantiasService.consultar', () => {
     expect(findFirst).toHaveBeenCalledTimes(8);
   });
 
+  it('con la lista llena no olvida una serie bloqueada', async () => {
+    const s = servicio(null);
+    const probar = (serie: string) => s.consultar('m1', serie, '00000000').catch((e: Error) => e.message);
+    for (let i = 0; i < 8; i++) await probar('BLOQUEADA1');
+    for (let i = 0; i < 10_000; i++) await probar(`OTRA${i}`);
+    expect(await probar('BLOQUEADA1')).toContain('Demasiados intentos');
+    expect(await probar('NUEVA0001')).toContain('Demasiados intentos');
+  });
+
   it('da el mismo error si la serie no existe o el documento no coincide', async () => {
     await expect(servicio(null).consultar('m1', 'X001', '12345678')).rejects.toThrow('No encontramos');
     await expect(servicio(venta).consultar('m1', 'SN0001', '87654321')).rejects.toThrow('No encontramos');

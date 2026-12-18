@@ -9,8 +9,9 @@ export type EstadoGarantia = 'VIGENTE' | 'POR_VENCER' | 'VENCIDA';
 // Tope de intentos fallidos por serie, sin depender de la IP (X-Forwarded-For se puede inventar): frena adivinar el documento.
 const MAX_FALLOS = 8;
 const VENTANA_FALLOS_MS = 60 * 60_000;
-const MAX_SERIES_VIGILADAS = 10_000; // tope de memoria: al llenarse se olvida la más antigua
+const MAX_SERIES_VIGILADAS = 10_000; // tope de memoria: lleno, no se admiten series nuevas
 const NO_ENCONTRADA = 'No encontramos una garantía con esos datos';
+const BLOQUEADA = 'Demasiados intentos de consulta. Intenta en una hora o escríbenos por WhatsApp.';
 const norm = (s: string) => s.trim().toUpperCase();
 const fechaPe = (d: Date) => d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
 const conVigencia = (v: VentaGarantia) => ({ ...v, ...vigencia(v.fechaFin) });
@@ -116,13 +117,14 @@ export class GarantiasService {
     const ahora = Date.now();
     let cubo = this.fallos.get(clave);
     if (!cubo || cubo.reinicia <= ahora) {
-      this.fallos.delete(clave);
-      if (this.fallos.size >= MAX_SERIES_VIGILADAS) this.fallos.delete(this.fallos.keys().next().value!);
+      // Nunca se descarta un contador vigente (reiniciaría el tope): solo los vencidos, y si no hay sitio se rechaza.
+      if (this.fallos.size >= MAX_SERIES_VIGILADAS) for (const [k, c] of this.fallos) if (c.reinicia <= ahora) this.fallos.delete(k);
+      if (this.fallos.size >= MAX_SERIES_VIGILADAS) throw new HttpException(BLOQUEADA, HttpStatus.TOO_MANY_REQUESTS);
       cubo = { n: 0, reinicia: ahora + VENTANA_FALLOS_MS };
       this.fallos.set(clave, cubo);
     }
     if (cubo.n >= MAX_FALLOS) {
-      throw new HttpException('Demasiados intentos con este número de serie. Intenta en una hora o escríbenos por WhatsApp.', HttpStatus.TOO_MANY_REQUESTS);
+      throw new HttpException(BLOQUEADA, HttpStatus.TOO_MANY_REQUESTS);
     }
     cubo.n++;
     return cubo;
