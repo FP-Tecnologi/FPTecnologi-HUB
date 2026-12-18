@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MailService } from '../mail/mail.service.js';
 import type { VentaGarantia } from '../generated/prisma/client.js';
@@ -9,6 +9,7 @@ export type EstadoGarantia = 'VIGENTE' | 'POR_VENCER' | 'VENCIDA';
 // Tope de intentos fallidos por serie, sin depender de la IP (X-Forwarded-For se puede inventar): frena adivinar el documento.
 const MAX_FALLOS = 8;
 const VENTANA_FALLOS_MS = 60 * 60_000;
+const MAX_SERIES_VIGILADAS = 10_000; // tope de memoria: al llenarse se olvida la más antigua
 const NO_ENCONTRADA = 'No encontramos una garantía con esos datos';
 const norm = (s: string) => s.trim().toUpperCase();
 const fechaPe = (d: Date) => d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
@@ -100,20 +101,31 @@ export class GarantiasService {
 
   /** Público. Mismo mensaje exista o no la serie, y sin datos personales en la respuesta. */
   async consultar(marcaId: string, numeroSerie: string, documento: string) {
-    const clave = `${marcaId}|${norm(numeroSerie)}`;
-    const ahora = Date.now();
-    const previo = this.fallos.get(clave);
-    const cubo = previo && previo.reinicia > ahora ? previo : { n: 0, reinicia: ahora + VENTANA_FALLOS_MS };
-    // Superado el tope se responde igual que un dato errado, sin mirar la base.
-    if (cubo.n >= MAX_FALLOS) throw new NotFoundException(NO_ENCONTRADA);
+    const cubo = this.reservarIntento(`${marcaId}|${norm(numeroSerie)}`);
     const v = await this.prisma.ventaGarantia.findFirst({ where: { marcaId, numeroSerie: norm(numeroSerie) } });
-    if (!v || norm(v.nroDocumento) !== norm(documento)) {
-      if (this.fallos.size > 5000) for (const [k, c] of this.fallos) if (c.reinicia <= ahora) this.fallos.delete(k);
-      cubo.n++;
-      this.fallos.set(clave, cubo);
-      throw new NotFoundException(NO_ENCONTRADA);
-    }
+    if (!v || norm(v.nroDocumento) !== norm(documento)) throw new NotFoundException(NO_ENCONTRADA);
+    cubo.n--; // acertó: no cuenta como fallo
     return { numeroParte: v.numeroParte, numeroSerie: v.numeroSerie, fechaVenta: v.fechaVenta, fechaFin: v.fechaFin, meses: v.meses, ...vigencia(v.fechaFin) };
+  }
+
+  /**
+   * Cuenta el intento ANTES de ir a la base, para que varios simultáneos no pasen juntos el tope. Se bloquea igual
+   * exista o no la serie. Quien conozca una serie ajena puede bloquear su consulta una hora: se avisa al afectado.
+   */
+  private reservarIntento(clave: string) {
+    const ahora = Date.now();
+    let cubo = this.fallos.get(clave);
+    if (!cubo || cubo.reinicia <= ahora) {
+      this.fallos.delete(clave);
+      if (this.fallos.size >= MAX_SERIES_VIGILADAS) this.fallos.delete(this.fallos.keys().next().value!);
+      cubo = { n: 0, reinicia: ahora + VENTANA_FALLOS_MS };
+      this.fallos.set(clave, cubo);
+    }
+    if (cubo.n >= MAX_FALLOS) {
+      throw new HttpException('Demasiados intentos con este número de serie. Intenta en una hora o escríbenos por WhatsApp.', HttpStatus.TOO_MANY_REQUESTS);
+    }
+    cubo.n++;
+    return cubo;
   }
 
   private datos(dto: CrearVentaDto) {

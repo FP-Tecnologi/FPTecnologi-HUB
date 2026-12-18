@@ -31,7 +31,14 @@ describe('GarantiasService.consultar', () => {
   it('bloquea la serie tras 8 intentos fallidos, aunque luego llegue el documento correcto', async () => {
     const s = servicio(venta);
     for (let i = 0; i < 8; i++) await expect(s.consultar('m1', 'SN0001', '00000000')).rejects.toThrow('No encontramos');
-    await expect(s.consultar('m1', 'sn0001', '12345678')).rejects.toThrow('No encontramos');
+    await expect(s.consultar('m1', 'sn0001', '12345678')).rejects.toThrow('Demasiados intentos');
+  });
+
+  it('los intentos simultáneos no pasan el tope', async () => {
+    const findFirst = vi.fn().mockResolvedValue(venta);
+    const s = new GarantiasService({ ventaGarantia: { findFirst } } as never, {} as never);
+    await Promise.allSettled(Array.from({ length: 30 }, () => s.consultar('m1', 'SN0001', '00000000')));
+    expect(findFirst).toHaveBeenCalledTimes(8);
   });
 
   it('da el mismo error si la serie no existe o el documento no coincide', async () => {
