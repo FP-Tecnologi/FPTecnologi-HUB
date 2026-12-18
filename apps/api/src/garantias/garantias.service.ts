@@ -6,12 +6,18 @@ import type { CrearVentaDto } from './garantias.dto.js';
 import { DIAS_POR_VENCER, hoyLima, sumarMeses, vigencia } from './vigencia.js';
 
 export type EstadoGarantia = 'VIGENTE' | 'POR_VENCER' | 'VENCIDA';
+// Tope de intentos fallidos por serie, sin depender de la IP (X-Forwarded-For se puede inventar): frena adivinar el documento.
+const MAX_FALLOS = 8;
+const VENTANA_FALLOS_MS = 60 * 60_000;
+const NO_ENCONTRADA = 'No encontramos una garantía con esos datos';
 const norm = (s: string) => s.trim().toUpperCase();
 const fechaPe = (d: Date) => d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
 const conVigencia = (v: VentaGarantia) => ({ ...v, ...vigencia(v.fechaFin) });
 
 @Injectable()
 export class GarantiasService {
+  private readonly fallos = new Map<string, { n: number; reinicia: number }>();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
@@ -94,8 +100,19 @@ export class GarantiasService {
 
   /** Público. Mismo mensaje exista o no la serie, y sin datos personales en la respuesta. */
   async consultar(marcaId: string, numeroSerie: string, documento: string) {
+    const clave = `${marcaId}|${norm(numeroSerie)}`;
+    const ahora = Date.now();
+    const previo = this.fallos.get(clave);
+    const cubo = previo && previo.reinicia > ahora ? previo : { n: 0, reinicia: ahora + VENTANA_FALLOS_MS };
+    // Superado el tope se responde igual que un dato errado, sin mirar la base.
+    if (cubo.n >= MAX_FALLOS) throw new NotFoundException(NO_ENCONTRADA);
     const v = await this.prisma.ventaGarantia.findFirst({ where: { marcaId, numeroSerie: norm(numeroSerie) } });
-    if (!v || norm(v.nroDocumento) !== norm(documento)) throw new NotFoundException('No encontramos una garantía con esos datos');
+    if (!v || norm(v.nroDocumento) !== norm(documento)) {
+      if (this.fallos.size > 5000) for (const [k, c] of this.fallos) if (c.reinicia <= ahora) this.fallos.delete(k);
+      cubo.n++;
+      this.fallos.set(clave, cubo);
+      throw new NotFoundException(NO_ENCONTRADA);
+    }
     return { numeroParte: v.numeroParte, numeroSerie: v.numeroSerie, fechaVenta: v.fechaVenta, fechaFin: v.fechaFin, meses: v.meses, ...vigencia(v.fechaFin) };
   }
 

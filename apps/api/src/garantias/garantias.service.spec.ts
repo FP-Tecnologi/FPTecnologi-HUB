@@ -28,6 +28,12 @@ describe('GarantiasService.consultar', () => {
     expect(Object.keys(r)).not.toEqual(expect.arrayContaining(['cliente', 'email', 'nroDocumento']));
   });
 
+  it('bloquea la serie tras 8 intentos fallidos, aunque luego llegue el documento correcto', async () => {
+    const s = servicio(venta);
+    for (let i = 0; i < 8; i++) await expect(s.consultar('m1', 'SN0001', '00000000')).rejects.toThrow('No encontramos');
+    await expect(s.consultar('m1', 'sn0001', '12345678')).rejects.toThrow('No encontramos');
+  });
+
   it('da el mismo error si la serie no existe o el documento no coincide', async () => {
     await expect(servicio(null).consultar('m1', 'X001', '12345678')).rejects.toThrow('No encontramos');
     await expect(servicio(venta).consultar('m1', 'SN0001', '87654321')).rejects.toThrow('No encontramos');
