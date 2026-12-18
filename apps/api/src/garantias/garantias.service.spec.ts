@@ -31,13 +31,14 @@ describe('GarantiasService.consultar', () => {
   it('bloquea la serie tras 8 intentos fallidos, aunque luego llegue el documento correcto', async () => {
     const s = servicio(venta);
     for (let i = 0; i < 8; i++) await expect(s.consultar('m1', 'SN0001', '00000000')).rejects.toThrow('No encontramos');
-    await expect(s.consultar('m1', 'sn0001', '12345678')).rejects.toThrow('Demasiados intentos');
+    await expect(s.consultar('m1', 'sn0001', '12345678')).rejects.toThrow('No encontramos');
   });
 
-  it('de muchos intentos simultáneos solo 8 comprueban el documento', async () => {
+  it('de muchos intentos simultáneos todos reciben la misma respuesta', async () => {
     const s = servicio(venta);
     const r = await Promise.all(Array.from({ length: 30 }, () => s.consultar('m1', 'SN0001', '00000000').catch((e: Error) => e.message)));
-    expect(r.filter((m) => String(m).includes('No encontramos'))).toHaveLength(8);
+    expect(new Set(r).size).toBe(1);
+    await expect(s.consultar('m1', 'SN0001', '12345678')).rejects.toThrow('No encontramos');
   });
 
   it('inundar con series inexistentes no bloquea a una serie vendida', async () => {

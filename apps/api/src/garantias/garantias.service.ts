@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { BadRequestException, ConflictException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MailService } from '../mail/mail.service.js';
 import type { VentaGarantia } from '../generated/prisma/client.js';
@@ -11,8 +11,8 @@ export type EstadoGarantia = 'VIGENTE' | 'POR_VENCER' | 'VENCIDA';
 const MAX_FALLOS = 8;
 const VENTANA_FALLOS_MS = 60 * 60_000;
 const CASILLAS_DESCONOCIDAS = 65_536; // series inexistentes: comparten casillas fijas, sin crecer la memoria
-const NO_ENCONTRADA = 'No encontramos una garantía con esos datos';
-const BLOQUEADA = 'Demasiados intentos de consulta. Intenta en una hora o escríbenos por WhatsApp.';
+// Una sola respuesta para dato errado, serie inexistente y bloqueo: así no se averigua qué series existen.
+const NO_ENCONTRADA = 'No encontramos una garantía con esos datos. Tras varios intentos la consulta se pausa una hora; también puedes escribirnos por WhatsApp.';
 const norm = (s: string) => s.trim().toUpperCase();
 const casilla = (clave: string) => createHash('sha256').update(clave).digest().readUInt32BE(0) % CASILLAS_DESCONOCIDAS;
 const fechaPe = (d: Date) => d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
@@ -111,8 +111,8 @@ export class GarantiasService {
     // Desde aquí no hay `await`: contar y comparar es atómico aunque lleguen muchas a la vez.
     const clave = `${marcaId}|${serie}`;
     const cubo = v ? this.contador(this.fallos, clave) : this.contador(this.fallosDesconocidas, casilla(clave));
-    // Mismo aviso exista o no la serie. Quien conozca una serie ajena puede bloquear su consulta una hora.
-    if (cubo.n >= MAX_FALLOS) throw new HttpException(BLOQUEADA, HttpStatus.TOO_MANY_REQUESTS);
+    // Quien conozca una serie ajena puede bloquear su consulta una hora.
+    if (cubo.n >= MAX_FALLOS) throw new NotFoundException(NO_ENCONTRADA);
     if (!v || norm(v.nroDocumento) !== norm(documento)) {
       cubo.n++;
       throw new NotFoundException(NO_ENCONTRADA);
