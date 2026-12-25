@@ -1,0 +1,40 @@
+name: Revisión diaria de las webs
+
+# Solo lectura: pide cada página y falla si alguna no responde 200. GitHub avisa por correo cuando el flujo falla.
+on:
+  schedule:
+    - cron: "0 11 * * *" # 6:00 en Perú (UTC-5)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Revisar webs y API
+        run: |
+          revisar() {
+            codigo=$(curl -sS -L -m 40 -o respuesta.txt -w '%{http_code}' "$1") || true
+            [ "$codigo" = "200" ] || return 1
+            [ -z "$2" ] || grep -q "$2" respuesta.txt
+          }
+
+          caidas=""
+          while read -r url texto; do
+            if revisar "$url" "$texto" || { sleep 60; revisar "$url" "$texto"; }; then
+              echo "OK    $url"
+            else
+              echo "::error::Caída: $url (código $codigo)"
+              caidas="$caidas $url"
+            fi
+          done <<'LISTA'
+          https://fptecnologi.com/
+          https://admin.fptecnologi.com/
+          https://crm.fptecnologi.com/
+          https://fimavperu.com/
+          https://lawngreen-buffalo-772085.hostingersite.com/health "status":"ok"
+          LISTA
+
+          [ -z "$caidas" ]
